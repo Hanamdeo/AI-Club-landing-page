@@ -254,16 +254,16 @@ export default function TeamHierarchyTree() {
             </div>
           </div>
 
-          {/* 6-Column Grid with Horizontal Bus */}
+          {/* 7-Column Grid with Horizontal Bus */}
           <div className="relative w-full pt-6">
             {/* Bus Line spanning across columns */}
-            <div className="bus-line hidden lg:block absolute top-0 left-[8.33%] right-[8.33%] h-[1.5px] bg-white/30" />
+            <div className="bus-line hidden xl:block absolute top-0 left-[7.14%] right-[7.14%] h-[1.5px] bg-white/30" />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3 sm:gap-4">
               {TEAM_HIERARCHY_TREE.levels[2].rows[0].members.map((member) => (
                 <div key={member.id} className="relative">
                   {/* Vertical stem connecting node to bus */}
-                  <div className="hidden lg:block absolute -top-6 left-1/2 -translate-x-1/2 w-[1.5px] h-6 bg-white/30" />
+                  <div className="hidden xl:block absolute -top-6 left-1/2 -translate-x-1/2 w-[1.5px] h-6 bg-white/30" />
                   <MemberNodeCard
                     member={member}
                     compact

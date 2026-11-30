@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Linkedin } from 'lucide-react';
+import { Linkedin, Github, Mail } from 'lucide-react';
 
 /**
  * 8 Organic Blob Shape presets mirroring the asymmetric artistic shapes in the design reference.
@@ -105,31 +105,45 @@ export default function CadreOrganicCard({ member, index = 0 }) {
         {member.name}
       </h3>
 
-      {/* 4. Contact / LinkedIn Link */}
-      {member.linkedin ? (
-        <a
-          href={member.linkedin}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-[#0A66C2] hover:text-[#2884E0] transition-colors group/link cursor-pointer px-2 py-0.5 rounded-md hover:bg-[#0A66C2]/10"
-        >
-          <Linkedin className="w-3.5 h-3.5 text-[#0A66C2] group-hover/link:text-[#2884E0] transition-colors shrink-0" />
-          <span className="underline underline-offset-4 decoration-[#0A66C2]/60 group-hover/link:decoration-[#2884E0]">
-            LinkedIn Profile
+      {/* 4. Contact & Social Links */}
+      <div className="flex items-center justify-center gap-2 mt-1">
+        {member.linkedin && (
+          <a
+            href={member.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${member.name} LinkedIn`}
+            className="p-1.5 rounded-lg bg-white/5 border border-white/10 text-[#0A66C2] hover:text-[#2884E0] hover:bg-[#0A66C2]/15 hover:border-[#0A66C2]/40 transition-all cursor-pointer shadow-sm hover:scale-110"
+          >
+            <Linkedin className="w-3.5 h-3.5" />
+          </a>
+        )}
+        {member.github && (
+          <a
+            href={member.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${member.name} GitHub`}
+            className="p-1.5 rounded-lg bg-white/5 border border-white/10 text-slate-300 hover:text-white hover:bg-white/10 hover:border-white/30 transition-all cursor-pointer shadow-sm hover:scale-110"
+          >
+            <Github className="w-3.5 h-3.5" />
+          </a>
+        )}
+        {member.email && (
+          <a
+            href={`mailto:${member.email}`}
+            aria-label={`Email ${member.name}`}
+            className="p-1.5 rounded-lg bg-white/5 border border-white/10 text-slate-300 hover:text-white hover:bg-white/10 hover:border-white/30 transition-all cursor-pointer shadow-sm hover:scale-110"
+          >
+            <Mail className="w-3.5 h-3.5" />
+          </a>
+        )}
+        {!member.linkedin && !member.github && !member.email && (
+          <span className="text-[11px] font-mono text-slate-400">
+            {member.department || 'MITS Gwalior'}
           </span>
-        </a>
-      ) : member.email ? (
-        <a
-          href={`mailto:${member.email}`}
-          className="inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-400 hover:text-white transition-colors px-2 py-0.5"
-        >
-          <span>{member.email}</span>
-        </a>
-      ) : (
-        <span className="text-[11px] font-mono text-slate-400">
-          {member.department || 'MITS Gwalior'}
-        </span>
-      )}
+        )}
+      </div>
     </div>
   );
 }
