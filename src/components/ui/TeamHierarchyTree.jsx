@@ -13,17 +13,21 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { TEAM_HIERARCHY_TREE } from '@/data/team';
 import { audioManager } from '@/utils/audioManager';
+import MemberPhoto from '@/components/ui/MemberPhoto';
+import { useTeamPhotos } from '@/hooks/useTeamPhotos';
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-export default function TeamHierarchyTree() {
+export default function TeamHierarchyTree({ photos: externalPhotos }) {
   const containerRef = useRef(null);
   const treeRef = useRef(null);
   const spineRef = useRef(null);
   const progressBarRef = useRef(null);
   const [selectedMember, setSelectedMember] = useState(null);
+  const { photos: fetchedPhotos } = useTeamPhotos();
+  const photos = externalPhotos || fetchedPhotos;
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -185,6 +189,7 @@ export default function TeamHierarchyTree() {
           <div className="max-w-[340px] sm:max-w-[360px] mx-auto mb-8 sm:mb-10">
             <MemberNodeCard
               member={TEAM_HIERARCHY_TREE.levels[0].rows[0].members[0]}
+              photoUrl={photos[TEAM_HIERARCHY_TREE.levels[0].rows[0].members[0]?.id] || null}
               prominent
               onClick={() => setSelectedMember(TEAM_HIERARCHY_TREE.levels[0].rows[0].members[0])}
             />
@@ -194,6 +199,7 @@ export default function TeamHierarchyTree() {
           <div className="max-w-[340px] sm:max-w-[360px] mx-auto">
             <MemberNodeCard
               member={TEAM_HIERARCHY_TREE.levels[0].rows[1].members[0]}
+              photoUrl={photos[TEAM_HIERARCHY_TREE.levels[0].rows[1].members[0]?.id] || null}
               prominent
               onClick={() => setSelectedMember(TEAM_HIERARCHY_TREE.levels[0].rows[1].members[0])}
             />
@@ -229,6 +235,7 @@ export default function TeamHierarchyTree() {
                   <div className="hidden sm:block absolute -top-6 left-1/2 -translate-x-1/2 w-[1.5px] h-6 bg-white/30" />
                   <MemberNodeCard
                     member={member}
+                    photoUrl={photos[member.id] || null}
                     onClick={() => setSelectedMember(member)}
                   />
                 </div>
@@ -266,6 +273,7 @@ export default function TeamHierarchyTree() {
                   <div className="hidden xl:block absolute -top-6 left-1/2 -translate-x-1/2 w-[1.5px] h-6 bg-white/30" />
                   <MemberNodeCard
                     member={member}
+                    photoUrl={photos[member.id] || null}
                     compact
                     onClick={() => setSelectedMember(member)}
                   />
@@ -301,6 +309,7 @@ export default function TeamHierarchyTree() {
                   <div className="hidden lg:block absolute -top-6 left-1/2 -translate-x-1/2 w-[1.5px] h-6 bg-white/25" />
                   <MemberNodeCard
                     member={member}
+                    photoUrl={photos[member.id] || null}
                     compact
                     onClick={() => setSelectedMember(member)}
                   />
@@ -318,6 +327,7 @@ export default function TeamHierarchyTree() {
                   <div className="hidden lg:block absolute -top-6 left-1/2 -translate-x-1/2 w-[1.5px] h-6 bg-white/25" />
                   <MemberNodeCard
                     member={member}
+                    photoUrl={photos[member.id] || null}
                     compact
                     onClick={() => setSelectedMember(member)}
                   />
@@ -346,8 +356,14 @@ export default function TeamHierarchyTree() {
             </button>
 
             <div className="flex items-center gap-3.5 sm:gap-4 mb-4 sm:mb-5 pr-8">
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#14181C] border border-white/30 flex items-center justify-center text-xl sm:text-2xl font-bold font-barlow-condensed text-white shadow-[0_0_16px_rgba(255,255,255,0.15)] shrink-0">
-                {selectedMember.initials}
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden bg-[#14181C] border border-white/30 flex items-center justify-center text-xl sm:text-2xl font-bold font-barlow-condensed text-white shadow-[0_0_16px_rgba(255,255,255,0.15)] shrink-0">
+                <MemberPhoto
+                  src={photos[selectedMember.id] || selectedMember.image || null}
+                  name={selectedMember.name}
+                  initials={selectedMember.initials}
+                  imgClassName="w-full h-full object-cover"
+                  fallbackClassName="w-full h-full flex items-center justify-center text-xl sm:text-2xl font-bold font-barlow-condensed text-white select-none"
+                />
               </div>
               <div className="min-w-0">
                 <span className="text-[9px] sm:text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/10 border border-white/20 text-slate-300 uppercase block truncate max-w-fit">
@@ -400,7 +416,7 @@ export default function TeamHierarchyTree() {
  * Individual Node Card representing a member in the hierarchy.
  * Opacity is set to 100% by default so it never stays invisible during load.
  */
-function MemberNodeCard({ member, prominent = false, compact = false, onClick }) {
+function MemberNodeCard({ member, photoUrl = null, prominent = false, compact = false, onClick }) {
   if (!member) return null;
 
   return (
@@ -414,9 +430,9 @@ function MemberNodeCard({ member, prominent = false, compact = false, onClick })
           : 'p-5 sm:p-6 border-white/25 hover:border-white/60 shadow-[0_6px_24px_rgba(0,0,0,0.5)] hover:shadow-[0_0_22px_rgba(255,255,255,0.18)]'
       } hover:-translate-y-1`}
     >
-      {/* Node Silhouette / Initials Avatar */}
+      {/* Node Profile Photo / Initials Avatar */}
       <div
-        className={`rounded-full flex items-center justify-center border transition-all duration-300 ${
+        className={`rounded-full overflow-hidden flex items-center justify-center border transition-all duration-300 ${
           prominent
             ? 'w-16 h-16 mb-3 bg-[#14181C] border-white/30 text-white font-barlow-condensed font-bold text-2xl shadow-[0_0_16px_rgba(255,255,255,0.15)] group-hover:scale-105'
             : compact
@@ -424,17 +440,13 @@ function MemberNodeCard({ member, prominent = false, compact = false, onClick })
             : 'w-12 h-12 mb-2.5 bg-[#14181C] border-white/30 text-white font-barlow-condensed font-bold text-base shadow-[0_0_12px_rgba(255,255,255,0.1)] group-hover:scale-105'
         }`}
       >
-        <svg
-          viewBox="0 0 212 212"
-          className="w-full h-full p-2.5 text-slate-400 group-hover:text-white transition-colors"
-          aria-hidden="true"
-        >
-          <circle cx="106" cy="82" r="38" fill="currentColor" />
-          <path
-            d="M28 212c0-46 34-74 78-74s78 28 78 74z"
-            fill="currentColor"
-          />
-        </svg>
+        <MemberPhoto
+          src={photoUrl || member.image || null}
+          name={member.name}
+          initials={member.initials}
+          imgClassName="w-full h-full object-cover"
+          fallbackClassName="w-full h-full flex items-center justify-center select-none"
+        />
       </div>
 
       {/* Role Monospace Pill */}

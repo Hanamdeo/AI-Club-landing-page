@@ -6,6 +6,8 @@ import { Users, ArrowRight, ArrowDown, MessageSquare, ShieldCheck } from 'lucide
 import { TEAM_MEMBERS } from '@/data/team';
 import { DISCUSSIONS } from '@/data/discussions';
 import { audioManager } from '@/utils/audioManager';
+import MemberPhoto from '@/components/ui/MemberPhoto';
+import { useTeamPhotos } from '@/hooks/useTeamPhotos';
 
 /**
  * Zone 03: Community Zone
@@ -13,6 +15,7 @@ import { audioManager } from '@/utils/audioManager';
  * Content revealed: Group discussions, workshops and club culture.
  */
 export default function Zone3Community({ onNextZone }) {
+  const { photos } = useTeamPhotos();
   const activeDiscussions = useMemo(() => DISCUSSIONS.slice(0, 3), []);
   const leadershipCadre = useMemo(
     () => TEAM_MEMBERS.filter((m) => m.category === 'lead' || m.level === 'L1').slice(0, 3),
@@ -94,8 +97,14 @@ export default function Zone3Community({ onNextZone }) {
               <div className="space-y-3 mb-5">
                 {leadershipCadre.map((m) => (
                   <div key={m.id} className="flex items-center gap-3 p-3 rounded-xl glass-card">
-                    <div className="w-9 h-9 rounded-lg bg-white/[0.10] border border-white/20 flex items-center justify-center text-xs font-mono font-bold text-white shrink-0 shadow-[0_2px_8px_rgba(0,0,0,0.4)]">
-                      {m.initials}
+                    <div className="w-9 h-9 rounded-lg overflow-hidden bg-white/[0.10] border border-white/20 flex items-center justify-center text-xs font-mono font-bold text-white shrink-0 shadow-[0_2px_8px_rgba(0,0,0,0.4)]">
+                      <MemberPhoto
+                        src={photos[m.id] || m.image || null}
+                        name={m.name}
+                        initials={m.initials}
+                        imgClassName="w-full h-full object-cover"
+                        fallbackClassName="w-full h-full flex items-center justify-center text-xs font-mono font-bold text-white select-none"
+                      />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="text-xs font-display font-bold text-white truncate drop-shadow-sm">

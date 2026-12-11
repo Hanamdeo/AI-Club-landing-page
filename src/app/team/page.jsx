@@ -19,10 +19,12 @@ import TeamHierarchyTree from '@/components/ui/TeamHierarchyTree';
 import CadreOrganicCard from '@/components/ui/CadreOrganicCard';
 import { audioManager } from '@/utils/audioManager';
 import RobotFace from '@/components/ui/RobotFace';
+import { useTeamPhotos } from '@/hooks/useTeamPhotos';
 
 export default function TeamPage() {
   const [viewMode, setViewMode] = useState('grid');
   const [selectedFilter, setSelectedFilter] = useState('all');
+  const { photos } = useTeamPhotos();
 
   const categories = [
     { id: 'all', label: 'All Cadre' },
@@ -110,7 +112,7 @@ export default function TeamPage() {
         {/* ============================================================== */}
         {viewMode === 'hierarchy' && (
           <div className="mb-14">
-            <TeamHierarchyTree />
+            <TeamHierarchyTree photos={photos} />
           </div>
         )}
 
@@ -149,6 +151,7 @@ export default function TeamPage() {
                   key={member.id}
                   member={member}
                   index={idx}
+                  photoUrl={photos[member.id] || null}
                 />
               ))}
             </div>

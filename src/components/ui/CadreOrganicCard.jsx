@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Linkedin, Github, Mail } from 'lucide-react';
+import MemberPhoto from '@/components/ui/MemberPhoto';
 
 /**
  * 8 Organic Blob Shape presets mirroring the asymmetric artistic shapes in the design reference.
@@ -56,9 +57,9 @@ const BLOB_VARIANTS = [
  * - Full-color portrait photo with very thin black border
  * - Minimalist info: Position -> Name -> Official LinkedIn Profile
  */
-export default function CadreOrganicCard({ member, index = 0 }) {
+export default function CadreOrganicCard({ member, index = 0, photoUrl = null }) {
   const variant = BLOB_VARIANTS[index % BLOB_VARIANTS.length];
-  const photoSrc = member.image || '/images/team/member-0.jpg';
+  const photoSrc = photoUrl || member.image || null;
 
   return (
     <div className="group relative flex flex-col items-center text-center transition-all duration-300 hover:-translate-y-1.5">
@@ -80,17 +81,17 @@ export default function CadreOrganicCard({ member, index = 0 }) {
 
         {/* Person Portrait in Full Vibrant Color with Thin Black Border */}
         <div
-          className="relative z-10 w-36 h-44 sm:w-40 sm:h-48 overflow-hidden border border-black/90 transition-all duration-300 group-hover:scale-105 shadow-[0_0_0_1px_rgba(0,0,0,0.85)]"
+          className="relative z-10 w-36 h-44 sm:w-40 sm:h-48 overflow-hidden border border-black/90 transition-all duration-300 group-hover:scale-105 shadow-[0_0_0_1px_rgba(0,0,0,0.85)] bg-[#0E1215]"
           style={{
             borderRadius: variant.inner,
           }}
         >
-          <img
+          <MemberPhoto
             src={photoSrc}
-            alt={member.name}
-            draggable={false}
-            className="w-full h-full object-cover transition-all duration-500 pointer-events-none"
-            loading="lazy"
+            name={member.name}
+            initials={member.initials}
+            imgClassName="w-full h-full object-cover transition-all duration-500 pointer-events-none"
+            fallbackClassName="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#181D23] via-[#11151A] to-[#0A0D10] text-white/90 font-barlow-condensed font-bold text-4xl sm:text-5xl tracking-wider select-none"
           />
         </div>
       </div>
