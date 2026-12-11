@@ -10,20 +10,20 @@ export const TEAM_MEMBERS = [
   // ACADEMIC ADVISORY
   // =========================================================================
   {
-    id: "dr-vikram-seth",
-    name: "Dr. Vikram Seth",
+    id: "rs-jadon",
+    name: "RS Jadon",
     role: "Faculty Advisor & Mentor",
     department: "Department of Computer Science & Engineering",
     affiliation: "MITS Gwalior",
     bio: "Senior professor specializing in distributed systems, parallel computer architectures, and high-performance computing clusters.",
-    initials: "VS",
+    initials: "RJ",
     domain: "Academic Advisory",
     category: "faculty",
     level: "L0",
     levelTitle: "Academic Patron",
     github: null,
     linkedin: null,
-    email: "vikram.seth@mitsgwalior.in",
+    email: null,
   },
 
   // =========================================================================

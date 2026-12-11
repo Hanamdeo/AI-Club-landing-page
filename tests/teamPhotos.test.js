@@ -28,8 +28,8 @@ test('parseImageFilename parses supported image extensions and ignores non-image
     ext: '.jpg',
     priority: 3,
   });
-  assert.deepEqual(parseImageFilename('Dr. Vikram Seth.WEBP'), {
-    stem: 'dr-vikram-seth',
+  assert.deepEqual(parseImageFilename('RS Jadon.WEBP'), {
+    stem: 'rs-jadon',
     ext: '.webp',
     priority: 1,
   });
@@ -44,7 +44,7 @@ test('matchMemberPhotos maps bucket objects by member id or slugified name with 
     { name: '.emptyFolderPlaceholder', id: '0' },
     { name: 'samarth-agrawal.jpg', id: '1', updated_at: '2026-12-01T00:00:00Z' },
     { name: 'samarth-agrawal.webp', id: '2', updated_at: '2026-12-02T00:00:00Z' },
-    { name: 'Dr. Vikram Seth.png', id: '3', updated_at: '2026-12-03T00:00:00Z' },
+    { name: 'RS Jadon.png', id: '3', updated_at: '2026-12-03T00:00:00Z' },
     { name: 'Aakash Birla.jpg', id: '4', updated_at: '2026-12-04T00:00:00Z' },
     { name: 'unmatched-person.jpg', id: '5', updated_at: '2026-12-05T00:00:00Z' },
   ];
@@ -64,8 +64,8 @@ test('matchMemberPhotos maps bucket objects by member id or slugified name with 
     'https://demo.supabase.co/storage/v1/object/public/team-photos/samarth-agrawal.webp?v=2026-12-02T00%3A00%3A00Z'
   );
   assert.equal(
-    photos['dr-vikram-seth'],
-    'https://demo.supabase.co/storage/v1/object/public/team-photos/Dr.%20Vikram%20Seth.png?v=2026-12-03T00%3A00%3A00Z'
+    photos['rs-jadon'],
+    'https://demo.supabase.co/storage/v1/object/public/team-photos/RS%20Jadon.png?v=2026-12-03T00%3A00%3A00Z'
   );
   assert.equal(
     photos['akash-birla'],

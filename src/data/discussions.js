@@ -31,7 +31,7 @@ export const DISCUSSIONS = [
     time: "04:30 PM - 06:00 PM IST",
     venue: "Club Lounge, Department of CSE",
     category: "Ethics & Policy",
-    moderator: "Dr. Vikram Seth & Devika Nair",
+    moderator: "RS Jadon & Devika Nair",
     registrationUrl: "https://forms.gle/gd-ai-governance",
     registrationStatus: "open",
     featured: false,
