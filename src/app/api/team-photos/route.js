@@ -32,12 +32,15 @@ export async function GET() {
     );
   } catch (error) {
     console.error('[api/team-photos] Failed to list Supabase Storage bucket:', error);
+    const detail =
+      error instanceof Error ? error.message.slice(0, 200) : 'Unknown storage error';
     return NextResponse.json(
       {
         configured: true,
         count: 0,
         photos: {},
         error: 'Failed to load team photos from storage bucket.',
+        detail,
       },
       {
         status: 502,

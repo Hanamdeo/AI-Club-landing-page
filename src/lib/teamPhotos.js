@@ -192,6 +192,17 @@ export function matchMemberPhotos(objects = [], members = [], buildUrl) {
   return photos;
 }
 
+function cleanEnvValue(value) {
+  const trimmed = (value || '').trim();
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
 /**
  * Extracts the base project origin from a Supabase URL, stripping any copied
  * service paths like `/rest/v1/` or `/storage/v1/`.
@@ -200,12 +211,13 @@ export function matchMemberPhotos(objects = [], members = [], buildUrl) {
  * @returns {string}
  */
 export function normalizeSupabaseUrl(rawUrl) {
-  const trimmed = (rawUrl || '').trim();
-  if (!trimmed) return '';
+  const cleaned = cleanEnvValue(rawUrl);
+  if (!cleaned) return '';
+  const withScheme = /^https?:\/\//i.test(cleaned) ? cleaned : `https://${cleaned}`;
   try {
-    return new URL(trimmed).origin;
+    return new URL(withScheme).origin;
   } catch {
-    return trimmed.replace(/\/+$/, '');
+    return withScheme.replace(/\/+$/, '');
   }
 }
 
@@ -217,14 +229,12 @@ export function normalizeSupabaseUrl(rawUrl) {
  */
 export function getSupabaseStorageConfig(env = process.env) {
   const url = normalizeSupabaseUrl(env.SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL);
-  const apiKey = (
-    env.SUPABASE_SECRET_KEY ||
-    env.SUPABASE_SERVICE_ROLE_KEY ||
-    ''
-  ).trim();
-  const bucket = (env.SUPABASE_TEAM_BUCKET || 'team-photos').trim();
-  const prefix = (env.SUPABASE_TEAM_PREFIX || '').trim().replace(/^\/+|\/+$/g, '');
-  const isPublic = (env.SUPABASE_BUCKET_PUBLIC ?? 'true').trim().toLowerCase() !== 'false';
+  const apiKey = cleanEnvValue(
+    env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY
+  );
+  const bucket = cleanEnvValue(env.SUPABASE_TEAM_BUCKET) || 'team-photos';
+  const prefix = cleanEnvValue(env.SUPABASE_TEAM_PREFIX).replace(/^\/+|\/+$/g, '');
+  const isPublic = (cleanEnvValue(env.SUPABASE_BUCKET_PUBLIC) || 'true').toLowerCase() !== 'false';
 
   return {
     configured: Boolean(url && apiKey && bucket),

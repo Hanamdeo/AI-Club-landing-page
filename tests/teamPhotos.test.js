@@ -189,6 +189,17 @@ test('buildSupabaseHeaders omits Authorization Bearer for sb_secret_ keys and ig
   assert.equal(withSecret.configured, true);
   assert.equal(withSecret.url, 'https://proj.supabase.co');
   assert.equal(withSecret.apiKey, 'sb_secret_abc123_xyz');
+
+  const quoted = getSupabaseStorageConfig({
+    SUPABASE_URL: '"proj.supabase.co/rest/v1/"',
+    SUPABASE_SECRET_KEY: '"sb_secret_abc123_xyz"',
+    SUPABASE_TEAM_BUCKET: '"team photos"',
+    SUPABASE_BUCKET_PUBLIC: '"true"',
+  });
+  assert.equal(quoted.url, 'https://proj.supabase.co');
+  assert.equal(quoted.apiKey, 'sb_secret_abc123_xyz');
+  assert.equal(quoted.bucket, 'team photos');
+  assert.equal(quoted.isPublic, true);
 });
 
 test('matchMemberPhotos handles spaceless names, role suffixes, and unique unmatched first names', () => {
