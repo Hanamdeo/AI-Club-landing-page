@@ -107,6 +107,7 @@ export default function RobotFace({
     <div
       className={`relative inline-flex items-center justify-center shrink-0 select-none ${className}`}
       style={{ width, height }}
+      role="img"
       aria-label={config.name}
       title={config.name}
     >

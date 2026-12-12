@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {
   Users,
@@ -15,16 +16,31 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { TEAM_MEMBERS } from '@/data/team';
-import TeamHierarchyTree from '@/components/ui/TeamHierarchyTree';
 import CadreOrganicCard from '@/components/ui/CadreOrganicCard';
 import { audioManager } from '@/utils/audioManager';
 import RobotFace from '@/components/ui/RobotFace';
 import { useTeamPhotos } from '@/hooks/useTeamPhotos';
 
+const TeamHierarchyTree = dynamic(
+  () => import('@/components/ui/TeamHierarchyTree'),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="p-8 rounded-2xl bg-[#0C1014]/80 border border-white/10 text-center text-xs font-mono text-slate-400 tracking-wider">
+        INITIALIZING HIERARCHY GRAPH...
+      </div>
+    ),
+  }
+);
+
 export default function TeamPage() {
   const [viewMode, setViewMode] = useState('grid');
   const [selectedFilter, setSelectedFilter] = useState('all');
   const { photos } = useTeamPhotos();
+
+  const prefetchHierarchyTree = useCallback(() => {
+    import('@/components/ui/TeamHierarchyTree');
+  }, []);
 
   const categories = [
     { id: 'all', label: 'All Cadre' },
@@ -81,6 +97,8 @@ export default function TeamPage() {
                 try { audioManager.playClick(); } catch {}
                 setViewMode('hierarchy');
               }}
+              onMouseEnter={prefetchHierarchyTree}
+              onFocus={prefetchHierarchyTree}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-mono tracking-wider uppercase transition-all cursor-pointer ${
                 viewMode === 'hierarchy'
                   ? 'bg-white text-black font-bold shadow-[0_0_16px_rgba(255,255,255,0.4)]'

@@ -25,7 +25,7 @@ export const NAV_LINKS = [
  * Synthesizes Swiss engineering restraint with high-density developer telemetry.
  * Provides instant 0ms tactile navigation with background prefetching and progress cues.
  */
-export default function HUDNavbar({ onToggleTerminal }) {
+export default function HUDNavbar({ onToggleTerminal, onPrefetchTerminal }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [navigatingId, setNavigatingId] = useState(null);
   const pathname = usePathname();
@@ -137,6 +137,8 @@ export default function HUDNavbar({ onToggleTerminal }) {
           {/* CLI Terminal Launcher */}
           <button
             onClick={handleTerminalClick}
+            onMouseEnter={onPrefetchTerminal}
+            onFocus={onPrefetchTerminal}
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#08121A]/70 border border-[rgba(255,255,255,0.10)] text-[#FFFFFF] hover:border-[#FFFFFF]/50 hover:bg-[rgba(255,255,255,0.08)] transition-all cursor-pointer font-mono btn-tactile"
             title="Launch Interactive Terminal CLI [~]"
           >

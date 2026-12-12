@@ -361,6 +361,7 @@ export default function TeamHierarchyTree({ photos: externalPhotos }) {
                   src={photos[selectedMember.id] || selectedMember.image || null}
                   name={selectedMember.name}
                   initials={selectedMember.initials}
+                  sizes="64px"
                   imgClassName="w-full h-full object-cover"
                   fallbackClassName="w-full h-full flex items-center justify-center text-xl sm:text-2xl font-bold font-barlow-condensed text-white select-none"
                 />
@@ -444,6 +445,7 @@ function MemberNodeCard({ member, photoUrl = null, prominent = false, compact = 
           src={photoUrl || member.image || null}
           name={member.name}
           initials={member.initials}
+          sizes="64px"
           imgClassName="w-full h-full object-cover"
           fallbackClassName="w-full h-full flex items-center justify-center select-none"
         />

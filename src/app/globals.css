@@ -1,38 +1,3 @@
-/* ============================================================== */
-/* LOCAL FONT FACES: LaBeouf Techno Display Family               */
-/* ============================================================== */
-@font-face {
-  font-family: 'LaBeouf';
-  src: url('/fonts/labeouf/labeouf-regular.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'LaBeouf';
-  src: url('/fonts/labeouf/labeouf-bold.ttf') format('truetype');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'LaBeouf';
-  src: url('/fonts/labeouf/labeouf-italic.ttf') format('truetype');
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'LaBeouf';
-  src: url('/fonts/labeouf/labeouf-bold-italic.ttf') format('truetype');
-  font-weight: 700;
-  font-style: italic;
-  font-display: swap;
-}
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -210,45 +175,10 @@ p, li, label, input, select, textarea, button {
 }
 
 /* Futuristic Cyber Text Gradients */
-.text-gradient-ivory {
-  background: linear-gradient(180deg, #FFFFFF 0%, #E8E5DD 70%, #C4C0B6 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
 .text-gradient-cyber {
   background: linear-gradient(135deg, #FFFFFF 0%, #EAE7DC 45%, #A7B7A1 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-}
-
-.text-gradient-sage {
-  background: linear-gradient(135deg, #E6F0E4 0%, #A7B7A1 60%, #8D9E8A 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.text-gradient-cyan {
-  background: linear-gradient(135deg, #E0F7FF 0%, #CBD5E1 60%, #64748B 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.text-glow-sage {
-  text-shadow: 0 0 24px rgba(167, 183, 161, 0.4);
-}
-
-.text-glow-cyan {
-  text-shadow: 0 0 24px rgba(255, 255, 255, 0.45);
-}
-
-/* 3D Slade / Slay Display Font with Stereoscopic Anaglyph Depth */
-@font-face {
-  font-family: 'CS Slade 3D';
-  src: local('CS Slade 3D'), local('CSSlade3D'), local('CS-Slade-3D');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
 }
 
 .font-3d-slade, .font-3d-slay {
@@ -277,7 +207,7 @@ p, li, label, input, select, textarea, button {
 }
 
 /* Code stays monospace so snippets remain readable */
-code, pre, kbd, samp, .terminal-mono {
+code, pre, kbd, samp {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
   letter-spacing: 0;
 }
@@ -321,15 +251,6 @@ code, pre, kbd, samp, .terminal-mono {
   contain: paint;
 }
 
-.glass-panel-subtle {
-  background: rgba(12, 16, 20, 0.88);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  contain: paint;
-}
-
 /* Subtle Glass Card (For items, events, projects & discussion cards) */
 .glass-card {
   background: rgba(16, 21, 26, 0.90);
@@ -347,31 +268,8 @@ code, pre, kbd, samp, .terminal-mono {
   transform: translateY(-2px);
 }
 
-/* Futuristic Subtle Glass Button with Monochrome Silver/White Accent */
-.btn-glass-cyan,
-.btn-glass-orange,
-.btn-glass-mono {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.20);
-  color: #FFFFFF;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.btn-glass-cyan:hover,
-.btn-glass-orange:hover,
-.btn-glass-mono:hover {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: #FFFFFF;
-  color: #FFFFFF;
-  box-shadow: 0 0 20px rgba(255, 255, 255, 0.20);
-  transform: translateY(-1px);
-}
-
 /* Futuristic Subtle Glass Button with Cyan Accent */
-.btn-glass-cyan,
-.btn-glass-orange {
+.btn-glass-cyan {
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.28);
   color: #FFFFFF;
@@ -380,55 +278,12 @@ code, pre, kbd, samp, .terminal-mono {
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.btn-glass-cyan:hover,
-.btn-glass-orange:hover {
+.btn-glass-cyan:hover {
   background: rgba(255, 255, 255, 0.18);
   border-color: rgba(255, 255, 255, 0.35);
   color: #FFFFFF;
   box-shadow: 0 0 16px rgba(255, 255, 255, 0.25);
   transform: translateY(-1px);
-}
-
-/* Typography & Contrast Utilities */
-.text-readability-heading {
-  color: #FFFFFF;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
-}
-
-.text-readability-desc {
-  color: rgba(240, 247, 255, 0.92);
-  line-height: 1.65;
-}
-
-.text-readability-secondary {
-  color: #B8C7D4;
-}
-
-.text-cyan-accent {
-  color: #FFFFFF;
-}
-
-.glass-border-sage {
-  border-color: var(--hairline-sage);
-}
-
-/* Solid Industrial Carbon Panel (Zero glass slop) */
-.panel-industrial {
-  background-color: var(--surface-carbon);
-  border: 1px solid var(--hairline-border);
-}
-
-/* Restrained LED & Beacon Indicators (Clean, not blinding) */
-.sage-indicator {
-  box-shadow: 0 0 6px 1px rgba(162, 178, 159, 0.4);
-}
-
-.amber-indicator {
-  box-shadow: 0 0 6px 1px rgba(245, 158, 11, 0.4);
-}
-
-.green-indicator {
-  box-shadow: 0 0 6px 1px rgba(34, 197, 94, 0.4);
 }
 
 /* ============================================================== */
@@ -448,18 +303,6 @@ code, pre, kbd, samp, .terminal-mono {
 }
 .btn-tactile:active {
   transform: translateY(1px);
-}
-
-/* Restrained Card Lift (Strict 2px lift, hairline brightening) */
-.card-lift {
-  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 180ms ease,
-              background-color 180ms ease;
-  will-change: transform;
-}
-.card-lift:hover {
-  transform: translateY(-2px);
-  border-color: var(--hairline-strong);
 }
 
 /* Architectural Corner Registration Crosshairs */
@@ -510,79 +353,6 @@ code, pre, kbd, samp, .terminal-mono {
     linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
 }
 
-/* Floating Volumetric Holographic Information Terminal */
-.holographic-panel {
-  position: relative;
-  background: rgba(13, 17, 20, 0.90);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 
-    0 16px 48px -8px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 0 24px -4px rgba(142, 213, 232, 0.05);
-}
-
-.holographic-panel::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(142, 213, 232, 0.4) 50%, transparent 100%);
-  pointer-events: none;
-}
-
-/* Server Rack-Mounted Display Bezel */
-.server-rack-console {
-  position: relative;
-  background: rgba(13, 17, 20, 0.92);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 
-    0 12px 36px rgba(0, 0, 0, 0.55),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.03);
-}
-
-/* Volumetric Emitter Screen with Optical Corner Brackets */
-.volumetric-screen {
-  position: relative;
-  background: rgba(12, 16, 20, 0.90);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  border: 1px solid rgba(162, 178, 159, 0.22);
-  box-shadow: 
-    0 20px 50px rgba(0, 0, 0, 0.7),
-    0 0 30px rgba(162, 178, 159, 0.08);
-}
-
-/* Optical Corner Reticles */
-.corner-reticle {
-  position: relative;
-}
-.corner-reticle::before,
-.corner-reticle::after {
-  content: '';
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  pointer-events: none;
-}
-.corner-reticle::before {
-  top: -2px;
-  left: -2px;
-  border-top: 1.5px solid rgba(162, 178, 159, 0.45);
-  border-left: 1.5px solid rgba(162, 178, 159, 0.45);
-}
-.corner-reticle::after {
-  bottom: -2px;
-  right: -2px;
-  border-bottom: 1.5px solid rgba(142, 213, 232, 0.35);
-  border-right: 1.5px solid rgba(142, 213, 232, 0.35);
-}
-
 /* Hide scrollbars while allowing scroll */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -600,25 +370,10 @@ code, pre, kbd, samp, .terminal-mono {
   line-height: 0.94;
 }
 
-.text-fluid-h2 {
-  font-size: clamp(1.4rem, 1.0rem + 2.2vw, 2.75rem);
-  line-height: 1.15;
-}
-
-.text-fluid-body {
-  font-size: clamp(0.75rem, 0.8vw + 0.45rem, 0.9375rem);
-  line-height: 1.6;
-}
-
 .safe-viewport-card {
   max-height: min(84svh, 840px);
   overflow-y: auto;
   overscroll-behavior: contain;
-}
-
-.touch-target-min {
-  min-height: 44px;
-  min-width: 44px;
 }
 
 .custom-scrollbar::-webkit-scrollbar {
@@ -696,38 +451,23 @@ html, body {
   }
 
   /* 2. Fast opaque/semi-opaque surface fills without transparency fillrate penalties */
-  .holographic-panel,
-  .server-rack-console,
-  .volumetric-screen,
   .glass-card,
   .glass-panel,
   .solo-leveling-card,
   .solo-leveling-card-featured,
-  .btn-glass-cyan,
-  .btn-glass-orange,
-  .btn-glass-mono {
+  .btn-glass-cyan {
     background: rgba(12, 16, 20, 0.96) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
 
   /* 3. Simplify deep box-shadows to reduce fragment pipeline pressure */
-  .holographic-panel,
-  .server-rack-console,
-  .volumetric-screen,
   .solo-leveling-card,
   .solo-leveling-card-featured {
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65) !important;
   }
 
-  /* 4. Disable expensive multi-layered text-shadows on mobile */
-  .text-glow-sage,
-  .text-glow-cyan,
-  .text-readability-heading {
-    text-shadow: none !important;
-  }
-
-  /* 5. Smooth native touch momentum */
+  /* 4. Smooth native touch momentum */
   html {
     scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;

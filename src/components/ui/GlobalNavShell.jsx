@@ -1,9 +1,13 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter, usePathname } from 'next/navigation';
 import HUDNavbar from './HUDNavbar';
-import TerminalCLI from './TerminalCLI';
+
+const TerminalCLI = dynamic(() => import('./TerminalCLI'), {
+  ssr: false,
+});
 
 /**
  * RouteProgressBar
@@ -69,8 +73,21 @@ function RouteProgressBar() {
  */
 export default function GlobalNavShell() {
   const [isTerminalOpen, setIsTerminalOpen] = useState(false);
+  const [hasOpenedTerminal, setHasOpenedTerminal] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
+
+  const prefetchTerminal = useCallback(() => {
+    import('./TerminalCLI');
+  }, []);
+
+  const toggleTerminal = useCallback(() => {
+    setIsTerminalOpen((prev) => {
+      const next = !prev;
+      if (next) setHasOpenedTerminal(true);
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -78,18 +95,18 @@ export default function GlobalNavShell() {
         // Prevent typing backtick into input when opening
         if (document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
           e.preventDefault();
-          setIsTerminalOpen((prev) => !prev);
+          toggleTerminal();
         }
       }
     };
-    const handleToggle = () => setIsTerminalOpen((prev) => !prev);
+    const handleToggle = () => toggleTerminal();
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('toggle-terminal', handleToggle);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('toggle-terminal', handleToggle);
     };
-  }, []);
+  }, [toggleTerminal]);
 
   const handleTerminalNavigate = (targetId, navId) => {
     setIsTerminalOpen(false);
@@ -106,12 +123,17 @@ export default function GlobalNavShell() {
   return (
     <>
       <RouteProgressBar />
-      <HUDNavbar onToggleTerminal={() => setIsTerminalOpen((prev) => !prev)} />
-      <TerminalCLI
-        isOpen={isTerminalOpen}
-        onClose={() => setIsTerminalOpen(false)}
-        onNavigateToSection={handleTerminalNavigate}
+      <HUDNavbar
+        onToggleTerminal={toggleTerminal}
+        onPrefetchTerminal={prefetchTerminal}
       />
+      {hasOpenedTerminal && (
+        <TerminalCLI
+          isOpen={isTerminalOpen}
+          onClose={() => setIsTerminalOpen(false)}
+          onNavigateToSection={handleTerminalNavigate}
+        />
+      )}
     </>
   );
 }

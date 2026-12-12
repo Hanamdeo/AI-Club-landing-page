@@ -2,29 +2,28 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import dynamic from 'next/dynamic';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
 
-// Dynamically import Three.js components with SSR disabled
+// Dynamically import heavy 3D, intro, modal, and below-fold zone components
 const StartupIntro = dynamic(() => import('@/components/ui/StartupIntro'), {
   ssr: false,
 });
 const SceneContainer = dynamic(() => import('@/components/3d/SceneContainer'), {
   ssr: false,
 });
+const ServerBladeModal = dynamic(() => import('@/components/ui/ServerBladeModal'), {
+  ssr: false,
+});
 
 import ServerSideNav from '@/components/ui/ServerSideNav';
-import ServerBladeModal from '@/components/ui/ServerBladeModal';
 import BdxHolographicProjector from '@/components/ui/BdxHolographicProjector';
 
-// 6 PROGRESSIVE DEPTH ZONES (THE CENTRAL REDESIGN EXPERIENCE MODEL)
+// 6 PROGRESSIVE DEPTH ZONES (Zone 1 stays eager for immediate first paint; Zones 2-6 chunked)
 import Zone1Hero from '@/components/ui/zones/Zone1Hero';
-import Zone2Featured from '@/components/ui/zones/Zone2Featured';
-import Zone3Community from '@/components/ui/zones/Zone3Community';
-import Zone4Research from '@/components/ui/zones/Zone4Research';
-import Zone5Projects from '@/components/ui/zones/Zone5Projects';
-import Zone6Discovery from '@/components/ui/zones/Zone6Discovery';
+const Zone2Featured = dynamic(() => import('@/components/ui/zones/Zone2Featured'));
+const Zone3Community = dynamic(() => import('@/components/ui/zones/Zone3Community'));
+const Zone4Research = dynamic(() => import('@/components/ui/zones/Zone4Research'));
+const Zone5Projects = dynamic(() => import('@/components/ui/zones/Zone5Projects'));
+const Zone6Discovery = dynamic(() => import('@/components/ui/zones/Zone6Discovery'));
 
 const ZONE_DEFINITIONS = [
   { id: 'entry', index: 0, label: '01 Entry', center: 0.08, zProgress: 0.00 },
@@ -121,8 +120,9 @@ export default function Home() {
 
   const scrollTrackRef = useRef(null);
   const lenisRef = useRef(null);
+  const scrollTriggerRef = useRef(null);
 
-  // Initialize GSAP & Lenis smooth scroll
+  // Initialize GSAP & Lenis smooth scroll (loaded dynamically on desktop only)
   useEffect(() => {
     const checkIsMobile = () => {
       if (typeof window === 'undefined') return false;
@@ -151,78 +151,100 @@ export default function Home() {
     const canRunWebGL = checkWebGLSupport();
     setHasWebGL(canRunWebGL);
     setMounted(true);
-    gsap.registerPlugin(ScrollTrigger);
 
-    // Only instantiate Lenis on desktop / pointer:fine devices to preserve buttery native hardware touch momentum on mobile
+    // Only load GSAP ScrollTrigger & Lenis on desktop / non-mobile devices
+    let isDisposed = false;
     let lenis = null;
     let tickerUpdate = null;
+    let gsapInstance = null;
+    let scrollTriggerInstance = null;
+    let ctx = null;
 
     if (!isMobile) {
-      lenis = new Lenis({
-        duration: 0.85,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        orientation: 'vertical',
-        smoothWheel: true,
-        wheelMultiplier: 1.0,
+      Promise.all([
+        import('gsap'),
+        import('gsap/ScrollTrigger'),
+        import('lenis'),
+      ]).then(([gsapMod, stMod, lenisMod]) => {
+        if (isDisposed) return;
+
+        gsapInstance = gsapMod.default || gsapMod.gsap || gsapMod;
+        scrollTriggerInstance = stMod.ScrollTrigger || stMod.default;
+        const Lenis = lenisMod.default || lenisMod;
+        scrollTriggerRef.current = scrollTriggerInstance;
+
+        gsapInstance.registerPlugin(scrollTriggerInstance);
+
+        lenis = new Lenis({
+          duration: 0.85,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          orientation: 'vertical',
+          smoothWheel: true,
+          wheelMultiplier: 1.0,
+        });
+        lenisRef.current = lenis;
+
+        lenis.on('scroll', scrollTriggerInstance.update);
+
+        tickerUpdate = (time) => {
+          lenis.raf(time * 1000);
+        };
+        gsapInstance.ticker.add(tickerUpdate);
+        gsapInstance.ticker.lagSmoothing(500, 33);
+
+        // Progressive Depth ScrollTrigger driving the entire 3D data centre journey
+        ctx = gsapInstance.context(() => {
+          if (scrollTrackRef.current) {
+            scrollTriggerInstance.create({
+              trigger: scrollTrackRef.current,
+              start: 'top top',
+              end: 'bottom bottom',
+              scrub: 0.25,
+              onUpdate: (self) => {
+                const p = self.progress;
+                scrollProgressRef.current = p;
+
+                // Determine active zone index (0 to 5) for navigation state
+                let newZoneIdx = 0;
+                if (p >= 0.85) newZoneIdx = 5;
+                else if (p >= 0.68) newZoneIdx = 4;
+                else if (p >= 0.51) newZoneIdx = 3;
+                else if (p >= 0.34) newZoneIdx = 2;
+                else if (p >= 0.17) newZoneIdx = 1;
+                else newZoneIdx = 0;
+
+                if (currentZoneIndexRef.current !== newZoneIdx) {
+                  currentZoneIndexRef.current = newZoneIdx;
+                  setActiveZoneIndex(newZoneIdx);
+                  setActiveSection(ZONE_DEFINITIONS[newZoneIdx].id);
+                  if (typeof window !== 'undefined') {
+                    window.dispatchEvent(
+                      new CustomEvent('facility-zone-change', {
+                        detail: { zoneIndex: newZoneIdx, id: ZONE_DEFINITIONS[newZoneIdx].id },
+                      })
+                    );
+                  }
+                }
+              },
+            });
+          }
+        });
       });
-      lenisRef.current = lenis;
-
-      lenis.on('scroll', ScrollTrigger.update);
-
-      tickerUpdate = (time) => {
-        lenis.raf(time * 1000);
-      };
-      gsap.ticker.add(tickerUpdate);
-      gsap.ticker.lagSmoothing(500, 33);
     }
 
-    // Progressive Depth ScrollTrigger driving the entire 3D data centre journey
-    const ctx = gsap.context(() => {
-      if (scrollTrackRef.current) {
-        ScrollTrigger.create({
-          trigger: scrollTrackRef.current,
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: isMobile ? true : 0.25,
-          onUpdate: (self) => {
-            const p = self.progress;
-            scrollProgressRef.current = p;
-
-            // Determine active zone index (0 to 5) for navigation state
-            let newZoneIdx = 0;
-            if (p >= 0.85) newZoneIdx = 5;
-            else if (p >= 0.68) newZoneIdx = 4;
-            else if (p >= 0.51) newZoneIdx = 3;
-            else if (p >= 0.34) newZoneIdx = 2;
-            else if (p >= 0.17) newZoneIdx = 1;
-            else newZoneIdx = 0;
-
-            if (currentZoneIndexRef.current !== newZoneIdx) {
-              currentZoneIndexRef.current = newZoneIdx;
-              setActiveZoneIndex(newZoneIdx);
-              setActiveSection(ZONE_DEFINITIONS[newZoneIdx].id);
-              if (typeof window !== 'undefined') {
-                window.dispatchEvent(
-                  new CustomEvent('facility-zone-change', {
-                    detail: { zoneIndex: newZoneIdx, id: ZONE_DEFINITIONS[newZoneIdx].id },
-                  })
-                );
-              }
-            }
-          },
-        });
-      }
-    });
-
     return () => {
+      isDisposed = true;
       window.removeEventListener('resize', handleResize);
-      if (tickerUpdate) gsap.ticker.remove(tickerUpdate);
+      if (tickerUpdate && gsapInstance) gsapInstance.ticker.remove(tickerUpdate);
       if (lenis) {
         lenis.destroy();
         lenisRef.current = null;
       }
-      ctx.revert();
-      ScrollTrigger.getAll().forEach((t) => t.kill());
+      if (ctx) ctx.revert();
+      if (scrollTriggerInstance) {
+        scrollTriggerInstance.getAll().forEach((t) => t.kill());
+      }
+      scrollTriggerRef.current = null;
     };
   }, []);
 
@@ -307,7 +329,7 @@ export default function Home() {
             hasGlobalIntroPlayed = true;
             setIsIntro(false);
             setTimeout(() => {
-              ScrollTrigger.refresh();
+              scrollTriggerRef.current?.refresh();
             }, 100);
           }}
         />
@@ -374,10 +396,12 @@ export default function Home() {
       </div>
 
       {/* Interactive Server Rack Telemetry Modal */}
-      <ServerBladeModal
-        isOpen={isRackModalOpen}
-        onClose={() => setIsRackModalOpen(false)}
-      />
+      {isRackModalOpen && (
+        <ServerBladeModal
+          isOpen={isRackModalOpen}
+          onClose={() => setIsRackModalOpen(false)}
+        />
+      )}
 
       {/* ============================================================== */}
       {/* CONTENT REVEAL VIEWPORT                                        */}

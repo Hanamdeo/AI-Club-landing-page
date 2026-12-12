@@ -102,6 +102,7 @@ export default function Zone3Community({ onNextZone }) {
                         src={photos[m.id] || m.image || null}
                         name={m.name}
                         initials={m.initials}
+                        sizes="36px"
                         imgClassName="w-full h-full object-cover"
                         fallbackClassName="w-full h-full flex items-center justify-center text-xs font-mono font-bold text-white select-none"
                       />

@@ -90,6 +90,7 @@ export default function CadreOrganicCard({ member, index = 0, photoUrl = null })
             src={photoSrc}
             name={member.name}
             initials={member.initials}
+            sizes="(max-width: 640px) 144px, 160px"
             imgClassName="w-full h-full object-cover transition-all duration-500 pointer-events-none"
             fallbackClassName="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#181D23] via-[#11151A] to-[#0A0D10] text-white/90 font-barlow-condensed font-bold text-4xl sm:text-5xl tracking-wider select-none"
           />

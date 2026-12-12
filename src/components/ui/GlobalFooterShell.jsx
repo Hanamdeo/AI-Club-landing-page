@@ -1,8 +1,10 @@
 'use client';
 
 import React from 'react';
+import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
-import StaticFooter from './StaticFooter';
+
+const StaticFooter = dynamic(() => import('./StaticFooter'));
 
 /**
  * GlobalFooterShell

@@ -132,6 +132,7 @@ async function uploadLocalPhotos(config, uploadDir) {
       headers: buildSupabaseHeaders(config.apiKey, {
         'Content-Type': MIME_BY_EXT[parsed.ext] || 'application/octet-stream',
         'x-upsert': 'true',
+        'cache-control': 'max-age=31536000',
       }),
       body: bytes,
     });
