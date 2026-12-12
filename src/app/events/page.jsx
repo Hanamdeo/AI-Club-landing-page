@@ -17,6 +17,7 @@ import {
 import { getAllEvents } from '@/lib/contentSelectors';
 import { filterByCategory, getUniqueCategories } from '@/lib/contentHelpers';
 import { formatEventDateRange } from '@/lib/dateUtils';
+import { createWheelNavState, processCarouselWheelEvent } from '@/lib/carouselWheel';
 import { audioManager } from '@/utils/audioManager';
 import HolographicCard from '@/components/ui/HolographicCard';
 import RobotFace from '@/components/ui/RobotFace';
@@ -32,6 +33,7 @@ export default function EventsPage() {
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const autoPlayTimerRef = useRef(null);
+  const carouselContainerRef = useRef(null);
 
   const statusOptions = [
     { id: 'all', label: 'All Statuses' },
@@ -106,6 +108,43 @@ export default function EventsPage() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [viewMode, handleNextSlide, handlePrevSlide]);
+
+  // Mouse wheel navigation when hovering over the 3D carousel stage:
+  // scroll up -> panels move right (prev), scroll down -> panels move left (next)
+  useEffect(() => {
+    const container = carouselContainerRef.current;
+    if (viewMode !== '3d-slide' || filteredEvents.length <= 1 || !container) {
+      return;
+    }
+
+    const wheelState = createWheelNavState();
+
+    const handleWheel = (e) => {
+      const { action, shouldPreventDefault } = processCarouselWheelEvent(
+        wheelState,
+        e,
+        performance.now()
+      );
+
+      if (shouldPreventDefault) {
+        e.preventDefault();
+      }
+
+      if (!action) return;
+
+      setIsAutoPlaying(false);
+      if (action === 'prev') {
+        handlePrevSlide();
+      } else {
+        handleNextSlide();
+      }
+    };
+
+    container.addEventListener('wheel', handleWheel, { passive: false });
+    return () => {
+      container.removeEventListener('wheel', handleWheel);
+    };
+  }, [viewMode, filteredEvents.length, handleNextSlide, handlePrevSlide]);
 
   return (
     <main className="relative min-h-screen bg-[#050C12] text-[#F0F6F7] font-events-body pt-24 sm:pt-28 pb-20 sm:pb-24 px-4 sm:px-8 md:px-12 lg:px-16 overflow-hidden">
@@ -259,6 +298,7 @@ export default function EventsPage() {
         {/* ============================================================== */}
         {viewMode === '3d-slide' && filteredEvents.length > 0 && (
           <div
+            ref={carouselContainerRef}
             className="relative w-full min-h-[520px] sm:min-h-[580px] flex items-center justify-center py-6 select-none overflow-hidden"
             onMouseEnter={() => setIsAutoPlaying(false)}
             onMouseLeave={() => setIsAutoPlaying(true)}
