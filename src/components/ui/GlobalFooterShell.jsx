@@ -15,6 +15,8 @@ const StaticFooter = dynamic(() => import('./StaticFooter'));
 export default function GlobalFooterShell() {
   const pathname = usePathname();
 
+  if (pathname?.startsWith('/manali')) return null;
+
   // Exclude 3D interactive home corridor
   if (pathname === '/') return null;
 

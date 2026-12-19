@@ -10,22 +10,22 @@ export default function robots() {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/api/'],
+        disallow: ['/api/', '/manali'],
       },
       {
         userAgent: 'Googlebot',
         allow: '/',
-        disallow: ['/api/'],
+        disallow: ['/api/', '/manali'],
       },
       {
         userAgent: 'Bingbot',
         allow: '/',
-        disallow: ['/api/'],
+        disallow: ['/api/', '/manali'],
       },
       {
         userAgent: 'Applebot',
         allow: '/',
-        disallow: ['/api/'],
+        disallow: ['/api/', '/manali'],
       },
       {
         userAgent: 'Twitterbot',

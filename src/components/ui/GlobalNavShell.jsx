@@ -77,6 +77,8 @@ export default function GlobalNavShell() {
   const router = useRouter();
   const pathname = usePathname();
 
+  if (pathname?.startsWith('/manali')) return null;
+
   const prefetchTerminal = useCallback(() => {
     import('./TerminalCLI');
   }, []);

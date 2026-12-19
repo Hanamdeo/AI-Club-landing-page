@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import { GALLERY_ITEMS } from '@/data/gallery';
 import {
   Image as ImageIcon,
   ChevronRight,
@@ -14,75 +15,6 @@ import {
   Maximize2,
 } from 'lucide-react';
 import { audioManager } from '@/utils/audioManager';
-
-export const GALLERY_ITEMS = [
-  {
-    id: 'gal-001',
-    title: 'HACK_AI 36-Hour National Code Sprint',
-    category: 'Hackathons',
-    date: '2026-11-16',
-    caption: 'Student teams prototyping autonomous multi-agent tool harnesses in the main compute auditorium.',
-    eventSlug: 'hack-ai-national-hackathon',
-    eventTitle: 'HACK_AI 36-Hour Hackathon',
-    alt: 'Participants working on laptops in a collegiate hackathon code sprint',
-    image: '/images/gallery/hackathon.jpg',
-  },
-  {
-    id: 'gal-002',
-    title: 'CUDA TensorRT Kernel Optimization Lab',
-    category: 'Workshops',
-    date: '2026-10-24',
-    caption: 'Hardware-level profiling on workstation GPUs analyzing warp divergence and shared memory bank conflicts.',
-    eventSlug: 'cuda-kernel-optimization-workshop',
-    eventTitle: 'CUDA Kernel Optimization Workshop',
-    alt: 'High-performance GPU cluster server rack infrastructure',
-    image: '/images/gallery/gpu-lab.jpg',
-  },
-  {
-    id: 'gal-003',
-    title: 'Adversarial Paper Reading Circle: Reasoning Verifiers',
-    category: 'Paper Circles',
-    date: '2026-10-18',
-    caption: 'Deconstructing test-time search algorithms and Monte Carlo Tree Search in seminar room 102.',
-    eventSlug: 'hack-ai-national-hackathon',
-    eventTitle: 'Weekly Reading Group',
-    alt: 'Researchers collaborating in student AI paper reading circle',
-    image: '/images/gallery/reading-group.jpg',
-  },
-  {
-    id: 'gal-004',
-    title: 'Autonomous Quadruped Robot Embodiment Test',
-    category: 'Hardware Labs',
-    date: '2026-09-30',
-    caption: 'Testing ROS2 micro-controllers and SLAM depth cameras on student-assembled companion chassis.',
-    eventSlug: 'hack-ai-national-hackathon',
-    eventTitle: 'Robotics Lab Trials',
-    alt: 'Advanced robotics testing and autonomous companion trials',
-    image: '/images/gallery/robotics.jpg',
-  },
-  {
-    id: 'gal-005',
-    title: 'Agentic Tool Protocol Architecture Showcase',
-    category: 'Demonstrations',
-    date: '2026-09-12',
-    caption: 'Live public demonstration of Model Context Protocol (MCP) servers connected to sandboxed execution kernels.',
-    eventSlug: 'agentic-ai-protocol-symposium',
-    eventTitle: 'Agentic Protocol Symposium',
-    alt: 'Technical symposium presentation on autonomous agentic systems',
-    image: '/images/gallery/agentic.jpg',
-  },
-  {
-    id: 'gal-006',
-    title: 'Model Distillation & Quantization Benchmarks',
-    category: 'Workshops',
-    date: '2026-08-28',
-    caption: 'Benchmarking 4-bit AWQ and GPTQ quantized model checkpoints on consumer laptops.',
-    eventSlug: 'cuda-kernel-optimization-workshop',
-    eventTitle: 'Model Distillation Session',
-    alt: 'Terminal displaying neural network benchmarks and code evaluation metrics',
-    image: '/images/gallery/benchmarks.jpg',
-  },
-];
 
 export default function GalleryPage() {
   const [selectedCategory, setSelectedCategory] = useState('All');
