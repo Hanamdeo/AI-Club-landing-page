@@ -1,4 +1,4 @@
-import './admin.css';
+import '@/admin/styles/admin.css';
 
 export const metadata = {
   title: 'Private content admin',

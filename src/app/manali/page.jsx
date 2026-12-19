@@ -1,4 +1,4 @@
-import AdminConsole from '@/components/admin/AdminConsole';
+import { AdminConsole } from '@/admin';
 
 export default function ManaliAdminPage() {
   return <AdminConsole />;
