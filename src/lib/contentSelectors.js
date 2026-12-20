@@ -2,6 +2,9 @@
  * contentSelectors.js
  * Centralized selector functions, priority sorters, and filtering utilities.
  * Ensures consistent data flow to the UI and BDX-01 Autonomous Projector.
+ *
+ * Hydrated at runtime from Supabase via ContentProvider (`setLiveContentSnapshot`),
+ * with automatic fallback to static `src/data/*.js` modules.
  */
 
 import { EVENTS } from '@/data/events';
@@ -12,7 +15,32 @@ import { RESEARCH_TRACKS } from '@/data/research';
 import { ANNOUNCEMENTS } from '@/data/announcements';
 import { TEAM_MEMBERS } from '@/data/team';
 import { CLUB_INFO } from '@/data/clubInfo';
-import { isUpcoming, isPast, getNow } from './dateUtils';
+import { isPast, getNow } from './dateUtils';
+
+let liveSnapshot = null;
+
+export function setLiveContentSnapshot(collections) {
+  if (collections && typeof collections === 'object') {
+    liveSnapshot = collections;
+  }
+}
+
+const getEventsSource = () =>
+  Array.isArray(liveSnapshot?.events) ? liveSnapshot.events : EVENTS;
+const getDiscussionsSource = () =>
+  Array.isArray(liveSnapshot?.discussions) ? liveSnapshot.discussions : DISCUSSIONS;
+const getNewsSource = () =>
+  Array.isArray(liveSnapshot?.news) ? liveSnapshot.news : AI_NEWS;
+const getProjectsSource = () =>
+  Array.isArray(liveSnapshot?.projects) ? liveSnapshot.projects : PROJECTS;
+const getResearchSource = () =>
+  Array.isArray(liveSnapshot?.research) ? liveSnapshot.research : RESEARCH_TRACKS;
+const getAnnouncementsSource = () =>
+  Array.isArray(liveSnapshot?.announcements) ? liveSnapshot.announcements : ANNOUNCEMENTS;
+const getTeamSource = () =>
+  Array.isArray(liveSnapshot?.team) ? liveSnapshot.team : TEAM_MEMBERS;
+const getClubInfoSource = () =>
+  liveSnapshot?.about && typeof liveSnapshot.about === 'object' ? liveSnapshot.about : CLUB_INFO;
 
 /**
  * Resolve event status dynamically based on current date
@@ -32,13 +60,13 @@ function resolveDiscussionStatus(gd) {
 }
 
 /**
- * Get all events with dynamic statuses, sorted chronologically
+ * Get all events with dynamic statuses (newest created first, preserving DB order)
  */
 export function getAllEvents() {
-  return EVENTS.map((ev) => ({
+  return getEventsSource().map((ev) => ({
     ...ev,
     status: resolveEventStatus(ev),
-  })).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  }));
 }
 
 /**
@@ -77,13 +105,13 @@ export function getEventBySlug(slug) {
 }
 
 /**
- * Get all discussions with dynamic statuses
+ * Get all discussions with dynamic statuses (newest created first, preserving DB order)
  */
 export function getAllDiscussions() {
-  return DISCUSSIONS.map((gd) => ({
+  return getDiscussionsSource().map((gd) => ({
     ...gd,
     status: resolveDiscussionStatus(gd),
-  })).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  }));
 }
 
 /**
@@ -109,13 +137,13 @@ export function getPastDiscussions() {
 }
 
 /**
- * Get curated AI news, featured first, then newest
+ * Get curated AI news (featured first, preserving newest-created DB order)
  */
 export function getCuratedNews() {
-  return [...AI_NEWS].sort((a, b) => {
+  return [...getNewsSource()].sort((a, b) => {
     if (a.featured && !b.featured) return -1;
     if (!a.featured && b.featured) return 1;
-    return new Date(b.date).getTime() - new Date(a.date).getTime();
+    return 0;
   });
 }
 
@@ -123,7 +151,7 @@ export function getCuratedNews() {
  * Get projects with featured items first
  */
 export function getAllProjects() {
-  return [...PROJECTS].sort((a, b) => {
+  return [...getProjectsSource()].sort((a, b) => {
     if (a.featured && !b.featured) return -1;
     if (!a.featured && b.featured) return 1;
     return 0;
@@ -135,124 +163,124 @@ export function getAllProjects() {
  */
 export function getActiveAnnouncements() {
   const now = getNow().getTime();
-  return ANNOUNCEMENTS.filter((ann) => {
-    if (ann.status === 'expired') return false;
-    if (ann.expiresAt && new Date(ann.expiresAt).getTime() < now) return false;
-    return true;
-  }).sort((a, b) => {
-    if (a.urgency === 'high' && b.urgency !== 'high') return -1;
-    if (a.urgency !== 'high' && b.urgency === 'high') return 1;
-    return new Date(b.date).getTime() - new Date(a.date).getTime();
-  });
+  return getAnnouncementsSource()
+    .filter((ann) => {
+      if (ann.status === 'expired') return false;
+      if (ann.expiresAt && new Date(ann.expiresAt).getTime() < now) return false;
+      return true;
+    })
+    .sort((a, b) => {
+      if (a.urgency === 'high' && b.urgency !== 'high') return -1;
+      if (a.urgency !== 'high' && b.urgency === 'high') return 1;
+      return new Date(b.date).getTime() - new Date(a.date).getTime();
+    });
 }
 
 /**
- * Get team members grouped by category
+ * Get team members
  */
 export function getTeamMembers() {
-  return TEAM_MEMBERS;
+  return getTeamSource();
 }
 
 /**
- * Centralized BDX-01 Autonomous Projector Payload Builder.
- * Returns contextual payload cards for the given mode with a strict limit (e.g. 3-4 items)
- * so as not to overwhelm visitors.
- *
- * @param {'EVENTS' | 'GD_SCHEDULE' | 'AI_NEWS' | 'RESEARCH_UPDATES' | 'ANNOUNCEMENTS' | 'FEATURED_PROJECTS' | 'RECRUITMENT'} mode
- * @param {number} maxItems
+ * Centralized BDX-01 Autonomous Projector Payload Builder (3D Facility Page).
+ * Strictly shows `featured === true` records from each respective section so
+ * admins control Facility visibility directly from `/manali`.
  */
 export function getBdxProjectionPayload(mode, maxItems = 4) {
   switch (mode) {
     case 'EVENTS': {
-      const upcoming = getUpcomingEvents();
+      const featured = getAllEvents().filter((ev) => ev.status !== 'cancelled' && Boolean(ev.featured));
       return {
         mode: 'EVENTS',
         title: 'OPERATIONAL FLIGHT BOARD',
-        badge: 'Upcoming Events',
-        items: upcoming.slice(0, maxItems).map((ev) => ({
+        badge: 'Featured Events',
+        items: featured.slice(0, maxItems).map((ev) => ({
           id: ev.id,
           title: ev.title,
           subtitle: `${ev.date} • ${ev.time}`,
           description: ev.description,
           detail: ev.venue,
           tag: ev.category,
-          featured: ev.featured,
+          featured: true,
           actionLabel: 'Register',
           actionUrl: ev.registrationUrl,
         })),
-        totalCount: upcoming.length,
+        totalCount: featured.length,
       };
     }
 
     case 'GD_SCHEDULE': {
-      const upcoming = getUpcomingDiscussions();
+      const featured = getAllDiscussions().filter((gd) => Boolean(gd.featured));
       return {
         mode: 'GD_SCHEDULE',
         title: 'DISCUSSION COHORTS',
-        badge: 'Upcoming Sessions',
-        items: upcoming.slice(0, maxItems).map((gd) => ({
+        badge: 'Featured Sessions',
+        items: featured.slice(0, maxItems).map((gd) => ({
           id: gd.id,
           title: gd.topic,
           subtitle: `${gd.date} • ${gd.time}`,
           description: gd.abstract,
           detail: `Moderator: ${gd.moderator}`,
           tag: gd.category,
-          featured: gd.featured,
+          featured: true,
           actionLabel: 'Reserve Seat',
           actionUrl: gd.registrationUrl,
         })),
-        totalCount: upcoming.length,
+        totalCount: featured.length,
       };
     }
 
     case 'AI_NEWS': {
-      const news = getCuratedNews();
+      const featured = getCuratedNews().filter((item) => Boolean(item.featured));
       return {
         mode: 'AI_NEWS',
         title: 'RADAR DISPATCHES',
-        badge: 'Curated Breakthroughs',
-        items: news.slice(0, maxItems).map((item) => ({
+        badge: 'Featured Breakthroughs',
+        items: featured.slice(0, maxItems).map((item) => ({
           id: item.id,
           title: item.headline,
           subtitle: `${item.source} • ${item.date}`,
           description: item.summary,
           detail: `Category: ${item.category}`,
           tag: item.category,
-          featured: item.featured,
+          featured: true,
           actionLabel: 'Read Source',
           actionUrl: item.url,
         })),
-        totalCount: news.length,
+        totalCount: featured.length,
       };
     }
 
     case 'FEATURED_PROJECTS': {
-      const projects = getAllProjects();
+      const featured = getAllProjects().filter((p) => Boolean(p.featured));
       return {
         mode: 'FEATURED_PROJECTS',
         title: 'SYSTEMS ARCHIVE',
-        badge: 'Production & Proofs',
-        items: projects.slice(0, maxItems).map((p) => ({
+        badge: 'Featured Builds',
+        items: featured.slice(0, maxItems).map((p) => ({
           id: p.id,
           title: p.title,
-          subtitle: p.technologies.slice(0, 3).join(' • '),
+          subtitle: (p.technologies || []).slice(0, 3).join(' • '),
           description: p.description,
           detail: p.benchmarks?.[0] ? `${p.benchmarks[0].metric}: ${p.benchmarks[0].value}` : p.status,
           tag: p.category,
-          featured: p.featured,
+          featured: true,
           actionLabel: p.liveDemo ? 'Live Demo' : 'GitHub Repo',
           actionUrl: p.liveDemo || p.github,
         })),
-        totalCount: projects.length,
+        totalCount: featured.length,
       };
     }
 
     case 'RESEARCH_UPDATES': {
+      const tracks = getResearchSource().filter((r) => Boolean(r.featured));
       return {
         mode: 'RESEARCH_UPDATES',
         title: 'LAB COGNITIVE TRACKS',
-        badge: 'Core Research',
-        items: RESEARCH_TRACKS.slice(0, maxItems).map((r) => ({
+        badge: 'Featured Research',
+        items: tracks.slice(0, maxItems).map((r) => ({
           id: r.id,
           title: r.title,
           subtitle: `Lead: ${r.lead}`,
@@ -263,51 +291,52 @@ export function getBdxProjectionPayload(mode, maxItems = 4) {
           actionLabel: 'Explore Lab',
           actionUrl: '#intelligence-core',
         })),
-        totalCount: RESEARCH_TRACKS.length,
+        totalCount: tracks.length,
       };
     }
 
     case 'RECRUITMENT': {
+      const clubInfo = getClubInfoSource();
+      const domains = Array.isArray(clubInfo?.domains) ? clubInfo.domains : [];
       return {
         mode: 'RECRUITMENT',
         title: 'JOIN THE NETWORK',
         badge: 'Admissions Open',
-        items: CLUB_INFO.domains.slice(0, maxItems).map((d) => ({
+        items: domains.slice(0, maxItems).map((d) => ({
           id: d.id,
           title: d.name,
           subtitle: d.badge,
           description: d.description,
-          detail: d.keywords.join(', '),
+          detail: (d.keywords || []).join(', '),
           tag: 'Domain',
           featured: true,
           actionLabel: 'Apply Now',
           actionUrl: '#join-network',
         })),
-        totalCount: CLUB_INFO.domains.length,
+        totalCount: domains.length,
       };
     }
 
     case 'ANNOUNCEMENTS':
     default: {
-      const active = getActiveAnnouncements();
+      const featured = getActiveAnnouncements().filter((a) => Boolean(a.featured));
       return {
         mode: 'ANNOUNCEMENTS',
         title: 'FACILITY ANNOUNCEMENTS',
-        badge: 'Active Bulletins',
-        items: active.slice(0, maxItems).map((a) => ({
+        badge: 'Featured Bulletins',
+        items: featured.slice(0, maxItems).map((a) => ({
           id: a.id,
           title: a.title,
           subtitle: a.date,
           description: a.content,
-          detail: `Priority: ${a.urgency.toUpperCase()}`,
+          detail: `Priority: ${String(a.urgency || 'normal').toUpperCase()}`,
           tag: a.urgency === 'high' ? 'High Priority' : 'Bulletin',
-          featured: a.featured,
+          featured: true,
           actionLabel: a.actionText,
           actionUrl: a.actionLink,
         })),
-        totalCount: active.length,
+        totalCount: featured.length,
       };
     }
   }
 }
-

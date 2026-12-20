@@ -147,15 +147,15 @@ export default function EventsPage() {
   }, [viewMode, filteredEvents.length, handleNextSlide, handlePrevSlide]);
 
   return (
-    <main className="relative min-h-screen bg-[#050C12] text-[#F0F6F7] font-events-body pt-24 sm:pt-28 pb-20 sm:pb-24 px-4 sm:px-8 md:px-12 lg:px-16 overflow-hidden">
-      {/* Background Architectural Grid & 3D Facility Core Blue Flare */}
-      <div className="absolute inset-0 bg-facility-grid opacity-25 pointer-events-none" />
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[420px] bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.12)_0%,transparent_65%)] pointer-events-none" />
-      <div className="absolute top-44 left-1/2 -translate-x-1/2 w-[700px] h-80 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.08)_0%,transparent_70%)] pointer-events-none" />
+    <main className="relative min-h-screen bg-[#07090A] text-white font-events-body pt-24 sm:pt-28 pb-20 sm:pb-24 px-4 sm:px-8 md:px-12 lg:px-16 overflow-hidden">
+      {/* Background Ambience */}
+      <div className="absolute inset-0 bg-facility-grid opacity-20 pointer-events-none" />
+      <div className="absolute top-1/4 right-1/3 w-96 h-96 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.08)_0%,transparent_70%)] pointer-events-none" />
+      <div className="absolute bottom-1/4 left-1/4 w-80 h-80 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.06)_0%,transparent_70%)] pointer-events-none" />
 
       <div className="relative z-10 max-w-6xl mx-auto">
         {/* Master Page Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-10 border-b border-[rgba(255,255,255,0.15)] pb-6 sm:pb-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-10 border-b border-[rgba(255,255,255,0.18)] pb-6 sm:pb-8">
           <div>
             <h1 className="events-hero-title">
               OPERATIONS BOARD
@@ -166,9 +166,9 @@ export default function EventsPage() {
           </div>
 
           {/* Telemetry Counter */}
-          <div className="p-3.5 sm:p-4 px-4 sm:px-6 rounded-2xl bg-[#08121A]/95 border border-[rgba(255,255,255,0.2)] shadow-[0_8px_32px_rgba(0,0,0,0.85)] w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-between sm:justify-start gap-3 sm:gap-6">
+          <div className="p-3.5 sm:p-4 px-4 sm:px-6 rounded-2xl bg-[#0C1014]/90 border border-[rgba(255,255,255,0.22)] shadow-[0_8px_32px_rgba(0,0,0,0.5)] w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-between sm:justify-start gap-3 sm:gap-6">
             <div className="flex items-center gap-3.5">
-              <RobotFace variant="neutral" size={44} className="shrink-0 drop-shadow-[0_2px_10px_rgba(85,223,255,0.25)]" />
+              <RobotFace variant="neutral" size={44} className="shrink-0 drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)]" />
               <div>
                 <span className="block events-mono-meta text-slate-400 text-[9px] sm:text-[10px] mb-0.5 sm:mb-1">
                   VERIFIED OPERATIONS
@@ -207,8 +207,8 @@ export default function EventsPage() {
                     }}
                     className={`px-3.5 py-1.5 text-xs events-mono-btn rounded-full transition-all cursor-pointer whitespace-nowrap ${
                       active
-                        ? 'bg-gradient-to-r from-[#FFFFFF]/30 to-[#E2E8F0]/25 text-white border border-[#FFFFFF]/70 shadow-[0_0_16px_rgba(255,255,255,0.35)] font-bold'
-                        : 'bg-[#08121A] text-slate-300 hover:text-white border border-white/[0.08] hover:border-[rgba(255,255,255,0.3)]'
+                        ? 'bg-gradient-to-r from-[#FFFFFF] to-[#E2E8F0] text-black font-bold shadow-[0_0_14px_rgba(255,255,255,0.4)]'
+                        : 'bg-[#0C1014] text-slate-400 hover:text-white border border-white/10'
                     }`}
                   >
                     {cat}
@@ -219,7 +219,7 @@ export default function EventsPage() {
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
               {/* View Mode Switcher: 3D Slide vs Matrix Grid */}
-              <div className="flex items-center justify-center p-1 rounded-xl bg-[#08121A] border border-[rgba(255,255,255,0.2)]">
+              <div className="flex items-center justify-center p-1 rounded-xl bg-[#0C1014] border border-[rgba(255,255,255,0.22)]">
                 <button
                   onClick={() => {
                     try { audioManager.playClick(); } catch {}
@@ -227,12 +227,12 @@ export default function EventsPage() {
                   }}
                   className={`flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg events-mono-meta transition-all cursor-pointer flex-1 sm:flex-initial ${
                     viewMode === '3d-slide'
-                      ? 'bg-[#FFFFFF]/25 text-white border border-[#FFFFFF]/60 shadow-[0_0_12px_rgba(255,255,255,0.3)] font-bold'
+                      ? 'bg-gradient-to-r from-[#FFFFFF] to-[#E2E8F0] text-black font-bold shadow-[0_0_14px_rgba(255,255,255,0.4)]'
                       : 'text-slate-400 hover:text-white'
                   }`}
                   title="Interactive CSS 3D Slide View"
                 >
-                  <Layers className="w-3.5 h-3.5 text-[#FFFFFF]" />
+                  <Layers className={`w-3.5 h-3.5 ${viewMode === '3d-slide' ? 'text-black' : 'text-slate-400'}`} />
                   <span>3D SLIDE</span>
                 </button>
                 <button
@@ -242,12 +242,12 @@ export default function EventsPage() {
                   }}
                   className={`flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg events-mono-meta transition-all cursor-pointer flex-1 sm:flex-initial ${
                     viewMode === 'grid'
-                      ? 'bg-[#FFFFFF]/25 text-white border border-[#FFFFFF]/60 shadow-[0_0_12px_rgba(255,255,255,0.3)] font-bold'
+                      ? 'bg-gradient-to-r from-[#FFFFFF] to-[#E2E8F0] text-black font-bold shadow-[0_0_14px_rgba(255,255,255,0.4)]'
                       : 'text-slate-400 hover:text-white'
                   }`}
                   title="Grid Matrix View"
                 >
-                  <LayoutGrid className="w-3.5 h-3.5 text-[#FFFFFF]" />
+                  <LayoutGrid className={`w-3.5 h-3.5 ${viewMode === 'grid' ? 'text-black' : 'text-slate-400'}`} />
                   <span>GRID</span>
                 </button>
               </div>
@@ -260,7 +260,7 @@ export default function EventsPage() {
                   placeholder="Search operations, topics..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#08121A] border border-[rgba(255,255,255,0.2)] text-xs events-mono-btn text-white placeholder-slate-500 focus:outline-none focus:border-[#FFFFFF] transition-colors"
+                  className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#0C1014] border border-white/10 text-xs events-mono-btn text-white placeholder-slate-500 focus:outline-none focus:border-white/30 transition-colors"
                 />
               </div>
             </div>
@@ -352,9 +352,9 @@ export default function EventsPage() {
                   >
                     <HolographicCard
                       isFeatured={ev.featured}
-                      className={`h-full p-6 sm:p-7 flex flex-col justify-between bg-[#08121A]/95 ${
-                        ev.featured ? 'solo-leveling-card-featured border-[#FFFFFF]/40' : 'solo-leveling-card'
-                      } ${offset === 0 ? 'border-[#FFFFFF]/60 ring-1 ring-[#FFFFFF]/40 shadow-[0_0_35px_rgba(255,255,255,0.25)]' : ''}`}
+                      className={`h-full p-6 sm:p-7 flex flex-col justify-between bg-[#0C1014]/95 ${
+                        ev.featured ? 'solo-leveling-card-featured border-white/25' : 'solo-leveling-card border-white/10'
+                      } ${offset === 0 ? 'border-white/30 ring-1 ring-white/20 shadow-[0_4px_32px_rgba(0,0,0,0.6)]' : ''}`}
                     >
                       <div>
                         {/* Top Meta Line: IBM Plex Mono */}
@@ -418,10 +418,10 @@ export default function EventsPage() {
                             href={ev.registrationUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#E2E8F0] via-[#FFFFFF] to-[#38C9E8] hover:brightness-110 text-[#050C12] events-mono-btn transition-all shadow-[0_0_22px_rgba(255,255,255,0.45)] shrink-0 font-black text-center"
+                            className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#FFFFFF] to-[#E2E8F0] hover:brightness-95 text-black events-mono-btn transition-all shadow-[0_0_14px_rgba(255,255,255,0.4)] shrink-0 font-bold text-center"
                           >
                             <span>REGISTER</span>
-                            <ExternalLink className="w-3.5 h-3.5 text-[#050C12]" />
+                            <ExternalLink className="w-3.5 h-3.5 text-black" />
                           </a>
                         )}
                       </div>
@@ -432,7 +432,7 @@ export default function EventsPage() {
             </div>
 
             {/* 3D Slide Carousel Interactive Controls */}
-            <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-4 z-40 bg-[#08121A]/95 px-5 py-2.5 rounded-full border border-[rgba(255,255,255,0.2)] shadow-[0_8px_30px_rgba(0,0,0,0.9)]">
+            <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-4 z-40 bg-[#0C1014]/95 px-5 py-2.5 rounded-full border border-white/15 shadow-[0_8px_30px_rgba(0,0,0,0.9)]">
               <button
                 onClick={handlePrevSlide}
                 className="w-8 h-8 rounded-full flex items-center justify-center bg-white/[0.05] hover:bg-[#FFFFFF]/25 hover:text-white border border-white/[0.1] transition-all cursor-pointer text-slate-300"
@@ -486,8 +486,8 @@ export default function EventsPage() {
                 <HolographicCard
                   key={ev.id}
                   isFeatured={isFeatured}
-                  className={`p-6 sm:p-7 bg-[#08121A]/95 ${
-                    isFeatured ? 'solo-leveling-card-featured border-[#FFFFFF]/40' : 'solo-leveling-card'
+                  className={`p-6 sm:p-7 bg-[#0C1014]/95 ${
+                    isFeatured ? 'solo-leveling-card-featured border-white/25' : 'solo-leveling-card border-white/10'
                   }`}
                 >
                   <div>
@@ -552,10 +552,10 @@ export default function EventsPage() {
                         href={ev.registrationUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#E2E8F0] via-[#FFFFFF] to-[#38C9E8] hover:brightness-110 text-[#050C12] events-mono-btn transition-all shadow-[0_0_22px_rgba(255,255,255,0.45)] shrink-0 font-black text-center"
+                        className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#FFFFFF] to-[#E2E8F0] hover:brightness-95 text-black events-mono-btn transition-all shadow-[0_0_14px_rgba(255,255,255,0.4)] shrink-0 font-bold text-center"
                       >
                         <span>REGISTER</span>
-                        <ExternalLink className="w-3.5 h-3.5 text-[#050C12]" />
+                        <ExternalLink className="w-3.5 h-3.5 text-black" />
                       </a>
                     )}
                   </div>
@@ -566,7 +566,7 @@ export default function EventsPage() {
         )}
 
         {filteredEvents.length === 0 && (
-          <div className="text-center py-16 p-8 rounded-2xl bg-[#08121A]/80 border border-white/[0.08]">
+          <div className="text-center py-16 p-8 rounded-2xl bg-[#0C1014]/80 border border-white/[0.08]">
             <p className="text-sm font-events-mono text-slate-400 uppercase tracking-wider">
               NO OPERATIONS FOUND MATCHING YOUR CRITERIA
             </p>

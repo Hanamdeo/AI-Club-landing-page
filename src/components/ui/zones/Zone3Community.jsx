@@ -3,8 +3,7 @@
 import React, { useMemo } from 'react';
 import Link from 'next/link';
 import { Users, ArrowRight, ArrowDown, MessageSquare, ShieldCheck } from 'lucide-react';
-import { TEAM_MEMBERS } from '@/data/team';
-import { DISCUSSIONS } from '@/data/discussions';
+import { useLiveContent } from '@/components/providers/ContentProvider';
 import { audioManager } from '@/utils/audioManager';
 import MemberPhoto from '@/components/ui/MemberPhoto';
 import { useTeamPhotos } from '@/hooks/useTeamPhotos';
@@ -15,12 +14,16 @@ import { useTeamPhotos } from '@/hooks/useTeamPhotos';
  * Content revealed: Group discussions, workshops and club culture.
  */
 export default function Zone3Community({ onNextZone }) {
+  const { getCollection, getFeatured } = useLiveContent();
   const { photos } = useTeamPhotos();
-  const activeDiscussions = useMemo(() => DISCUSSIONS.slice(0, 3), []);
-  const leadershipCadre = useMemo(
-    () => TEAM_MEMBERS.filter((m) => m.category === 'lead' || m.level === 'L1').slice(0, 3),
-    []
-  );
+  const allDiscussions = getFeatured('discussions');
+  const allTeam = getCollection('team', []);
+  const activeDiscussions = useMemo(() => allDiscussions.slice(0, 3), [allDiscussions]);
+  const leadershipCadre = useMemo(() => {
+    const featuredTeam = allTeam.filter((m) => Boolean(m?.featured));
+    if (featuredTeam.length > 0) return featuredTeam.slice(0, 3);
+    return allTeam.filter((m) => m.category === 'lead' || m.level === 'L1').slice(0, 3);
+  }, [allTeam]);
 
   return (
     <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 select-text font-sans safe-viewport-card custom-scrollbar pointer-events-auto">

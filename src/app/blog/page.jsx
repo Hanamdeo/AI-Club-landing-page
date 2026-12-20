@@ -13,10 +13,12 @@ import {
   Tag,
   FileText,
 } from 'lucide-react';
-import { BLOG_POSTS } from '@/data/blog';
+import { useLiveContent } from '@/components/providers/ContentProvider';
 import { audioManager } from '@/utils/audioManager';
 
 export default function BlogListingPage() {
+  const { getCollection } = useLiveContent();
+  const BLOG_POSTS = getCollection('blog', []);
   const [selectedTag, setSelectedTag] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -76,8 +78,8 @@ export default function BlogListingPage() {
                 }}
                 className={`px-3.5 py-1.5 text-xs font-mono rounded-full transition-all cursor-pointer whitespace-nowrap ${
                   selectedTag === tag
-                    ? 'bg-[rgba(255,255,255,0.2)] text-white border border-[#FFFFFF] shadow-[0_0_12px_rgba(255,255,255,0.3)] font-semibold'
-                    : 'bg-[#0C1014] text-slate-400 hover:text-white border border-[rgba(255,255,255,0.14)]'
+                    ? 'bg-gradient-to-r from-[#FFFFFF] to-[#E2E8F0] text-black font-bold shadow-[0_0_14px_rgba(255,255,255,0.4)]'
+                    : 'bg-[#0C1014] text-slate-400 hover:text-white border border-white/10'
                 }`}
               >
                 {tag}
@@ -103,11 +105,11 @@ export default function BlogListingPage() {
           {filteredPosts.map((post) => (
             <div
               key={post.id}
-              className="p-5 sm:p-7 md:p-8 rounded-2xl bg-[#0C1014]/90 border border-[rgba(255,255,255,0.18)] hover:border-[#FFFFFF]/40 transition-colors shadow-[0_4px_24px_rgba(0,0,0,0.5)] flex flex-col justify-between"
+              className="p-5 sm:p-7 md:p-8 rounded-2xl bg-[#0C1014]/90 border border-white/10 hover:border-white/25 transition-colors shadow-[0_4px_24px_rgba(0,0,0,0.4)] flex flex-col justify-between"
             >
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                  <span className="text-[10px] font-mono px-3 py-1 rounded-full bg-[rgba(255,255,255,0.1)] border border-[rgba(255,255,255,0.25)] text-[#FFFFFF] font-semibold">
+                  <span className="text-[10px] font-mono px-2.5 py-0.5 rounded bg-white/[0.06] text-white border border-white/10 font-semibold uppercase">
                     {post.category}
                   </span>
                   <div className="flex items-center gap-3 text-xs font-mono text-slate-400">

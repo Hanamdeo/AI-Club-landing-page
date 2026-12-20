@@ -3,7 +3,7 @@
 import React, { useMemo } from 'react';
 import Link from 'next/link';
 import { Code, ArrowRight, ArrowDown, BarChart3, Github, ExternalLink } from 'lucide-react';
-import { PROJECTS } from '@/data/projects';
+import { useLiveContent } from '@/components/providers/ContentProvider';
 import { audioManager } from '@/utils/audioManager';
 
 /**
@@ -12,7 +12,9 @@ import { audioManager } from '@/utils/audioManager';
  * Content revealed: Student projects and builds.
  */
 export default function Zone5Projects({ onNextZone }) {
-  const featuredProjects = useMemo(() => PROJECTS.slice(0, 4), []);
+  const { getFeatured } = useLiveContent();
+  const allFeatured = getFeatured('projects');
+  const featuredProjects = useMemo(() => allFeatured.slice(0, 4), [allFeatured]);
 
   return (
     <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 select-text font-sans safe-viewport-card custom-scrollbar pointer-events-auto">

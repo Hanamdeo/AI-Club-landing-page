@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { TEAM_MEMBERS } from '@/data/team';
+import { getPublicCollection } from '@/lib/supabase/contentRepository';
 import { fetchTeamPhotos } from '@/lib/teamPhotos';
 
 export const dynamic = 'force-dynamic';
@@ -9,7 +9,8 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET() {
   try {
-    const result = await fetchTeamPhotos({ members: TEAM_MEMBERS });
+    const members = await getPublicCollection('team');
+    const result = await fetchTeamPhotos({ members: Array.isArray(members) ? members : [] });
 
     const cacheHeader =
       result.configured && result.isPublic

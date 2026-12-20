@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Send, Mail, ChevronUp, ArrowUpRight, Github, Disc as Discord, Linkedin, Twitter, Compass, ShieldCheck, Calendar, BookOpen, Code, Users, CheckCircle2 } from 'lucide-react';
-import { CLUB_INFO } from '@/data/clubInfo';
+import { useLiveContent } from '@/components/providers/ContentProvider';
 import { audioManager } from '@/utils/audioManager';
 
 /**
@@ -12,6 +12,8 @@ import { audioManager } from '@/utils/audioManager';
  * Content revealed: Join the club, explore pages and contact links.
  */
 export default function Zone6Discovery({ onReturnTop }) {
+  const { getCollection } = useLiveContent();
+  const CLUB_INFO = getCollection('about', {});
   const [inquirySent, setInquirySent] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
