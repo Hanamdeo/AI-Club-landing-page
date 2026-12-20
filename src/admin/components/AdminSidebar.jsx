@@ -1,6 +1,6 @@
 'use client';
 
-import { CircleHelp } from 'lucide-react';
+import { CircleHelp, ShieldCheck } from 'lucide-react';
 import RobotFace from '@/components/ui/RobotFace';
 
 export default function AdminSidebar({
@@ -9,9 +9,16 @@ export default function AdminSidebar({
   sectionNames,
   section,
   isDirty,
+  canManageUsers,
+  allowedSections = [],
   onSelectSection,
   onHelp,
 }) {
+  const visibleNavItems = navItems.filter(([key]) => {
+    if (!allowedSections || allowedSections.length === 0) return true;
+    return allowedSections.includes(key);
+  });
+
   return (
     <aside className="admin-sidebar">
       <div className="admin-brand">
@@ -27,7 +34,7 @@ export default function AdminSidebar({
       <div className="admin-sidebar-label">WORKSPACE</div>
 
       <nav className="admin-nav" aria-label="Content sections">
-        {navItems.map(([key, title, Icon]) => {
+        {visibleNavItems.map(([key, title, Icon]) => {
           const count = Array.isArray(collections[key]) ? collections[key].length : 1;
           const active = section === key;
           return (
@@ -45,6 +52,23 @@ export default function AdminSidebar({
             </button>
           );
         })}
+
+        {canManageUsers && (
+          <>
+            <div className="admin-sidebar-label" style={{ paddingTop: '14px' }}>
+              SECURITY
+            </div>
+            <button
+              type="button"
+              className={`admin-nav-item ${section === 'access' ? 'active' : ''}`}
+              onClick={() => onSelectSection('access')}
+              aria-current={section === 'access' ? 'page' : undefined}
+            >
+              <ShieldCheck size={15} strokeWidth={1.9} />
+              <span>Access control</span>
+            </button>
+          </>
+        )}
       </nav>
 
       <div className="admin-sidebar-bottom">

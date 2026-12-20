@@ -4,7 +4,8 @@ import { ChevronRight, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import RobotFace from '@/components/ui/RobotFace';
 
 export default function AuthScreen({
-  mode,
+  email,
+  setEmail,
   password,
   setPassword,
   showPassword,
@@ -13,49 +14,57 @@ export default function AuthScreen({
   notice,
   onSubmit,
 }) {
-  const setup = mode === 'setup';
-
   return (
     <main className="admin-auth-shell">
       <div className="admin-auth-card">
         <div className="admin-auth-brand">
           <div className="admin-robo-mark">
-            <RobotFace variant={setup ? 'curious' : 'friendly'} size={40} />
+            <RobotFace variant="friendly" size={40} />
           </div>
           <div>
             <strong>AI CLUB</strong>
-            <small>LOCAL CONTENT STUDIO</small>
+            <small>CONTENT STUDIO</small>
           </div>
         </div>
         <div className="admin-auth-kicker">
-          PRIVATE GATEWAY <span>·</span> LOCAL ACCESS
+          SUPABASE AUTH <span>·</span> ADMIN ACCESS
         </div>
-        <h1>{setup ? 'CREATE PASSWORD' : 'WELCOME BACK'}</h1>
-        <p>
-          {setup
-            ? 'Choose a password to protect this private studio. Stored on this machine only.'
-            : 'Sign in to manage content across the AI Club website.'}
-        </p>
+        <h1>WELCOME BACK</h1>
+        <p>Sign in with your authorized AI Club admin account to manage live site content.</p>
         <form
           onSubmit={(event) => {
             event.preventDefault();
             onSubmit();
           }}
         >
+          <label className="admin-auth-label" htmlFor="admin-email">
+            ADMIN EMAIL
+          </label>
+          <div className="admin-password-field" style={{ marginBottom: '14px' }}>
+            <input
+              id="admin-email"
+              autoComplete="email"
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="aiclub@admin.com"
+              required
+              autoFocus
+            />
+          </div>
+
           <label className="admin-auth-label" htmlFor="admin-password">
-            {setup ? 'CREATE PASSWORD' : 'ADMIN PASSWORD'}
+            PASSWORD
           </label>
           <div className="admin-password-field">
             <input
               id="admin-password"
-              autoComplete={setup ? 'new-password' : 'current-password'}
+              autoComplete="current-password"
               type={showPassword ? 'text' : 'password'}
-              minLength={setup ? 12 : undefined}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              placeholder={setup ? 'At least 12 characters' : 'Enter your password'}
+              placeholder="Enter your password"
               required
-              autoFocus
             />
             <button
               type="button"
@@ -65,28 +74,24 @@ export default function AuthScreen({
               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
           </div>
-          {setup && (
-            <span className="admin-password-tip">
-              Use at least 12 characters. You will need it each time you return.
-            </span>
-          )}
+
           <button
             className="admin-auth-submit"
             type="submit"
-            disabled={busy || (setup && password.length < 12)}
+            disabled={busy || !email || !password}
           >
             {busy ? <span className="admin-button-spinner" /> : <ShieldCheck size={15} />}
-            {busy ? 'Please wait...' : setup ? 'Create password & continue' : 'Sign in'}
+            {busy ? 'Signing in...' : 'Sign in'}
             <ChevronRight size={15} />
           </button>
         </form>
         {notice && <div className={`admin-auth-notice ${notice.kind}`}>{notice.text}</div>}
         <div className="admin-auth-foot">
-          <span className="admin-live-dot" /> PRIVATE ROUTE <i /> NO PUBLIC NAVIGATION
+          <span className="admin-live-dot" /> PRIVATE ROUTE <i /> SUPABASE SECURED
         </div>
       </div>
       <div className="admin-auth-caption">
-        AI CLUB <span>·</span> CONTENT CONTROL <span>·</span> LOCAL DEVELOPMENT
+        AI CLUB <span>·</span> CONTENT CONTROL <span>·</span> SUPABASE BACKEND
       </div>
     </main>
   );

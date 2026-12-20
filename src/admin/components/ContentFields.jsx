@@ -2,22 +2,59 @@
 
 import { Plus, X } from 'lucide-react';
 import ArticleBodyEditor from './ArticleBodyEditor';
+import ImageUploader from './ImageUploader';
+import TagListInput from './TagListInput';
 import { blankShape, humanize, updateAtPath } from '../lib/helpers';
+
+const IMAGE_FIELD_FOR_SECTION = {
+  gallery: { key: 'image', label: 'Gallery Photo' },
+  discussions: { key: 'imageUrl', label: 'GD Cover Image' },
+  team: { key: 'imageUrl', label: 'Profile Photo' },
+};
 
 export default function ContentFields({
   value,
   onChange,
   path = [],
   article = false,
+  section,
+  imageBucket,
   writingMode,
   setWritingMode,
 }) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
 
+  const isRoot = path.length === 0;
+  const imgSpec = isRoot && imageBucket ? IMAGE_FIELD_FOR_SECTION[section] : null;
+
   return (
     <div className="admin-form-fields">
+      {imgSpec && (
+        <ImageUploader
+          label={imgSpec.label}
+          bucket={imageBucket}
+          recordId={value.id || value.slug || section}
+          imageUrl={value[imgSpec.key] || ''}
+          imagePath={value.imagePath || ''}
+          onUploaded={({ publicUrl, path: storagePath }) => {
+            onChange({
+              ...value,
+              [imgSpec.key]: publicUrl,
+              imagePath: storagePath,
+            });
+          }}
+          onRemove={() => {
+            onChange({
+              ...value,
+              [imgSpec.key]: '',
+              imagePath: '',
+            });
+          }}
+        />
+      )}
+
       {Object.entries(value)
-        .filter(([key]) => key !== 'id')
+        .filter(([key]) => key !== 'id' && key !== 'imagePath' && key !== 'sortOrder')
         .map(([key, child]) => {
           const nextPath = [...path, key];
           const label = humanize(key);
@@ -42,27 +79,13 @@ export default function ContentFields({
             );
             if (primitive) {
               return (
-                <div className="admin-field admin-field-wide" key={key}>
-                  <label>{label}</label>
-                  <textarea
-                    className="admin-simple-textarea list-input"
-                    value={child.join('\n')}
-                    onChange={(event) =>
-                      onChange(
-                        updateAtPath(
-                          value,
-                          [key],
-                          event.target.value
-                            .split(/[\n,]/)
-                            .map((item) => item.trim())
-                            .filter(Boolean)
-                        )
-                      )
-                    }
-                    placeholder="Add one item per line"
-                  />
-                  <small>Enter one item per line.</small>
-                </div>
+                <TagListInput
+                  key={key}
+                  label={label}
+                  values={child}
+                  onChange={(nextList) => onChange(updateAtPath(value, [key], nextList))}
+                  placeholder={`Type ${label.toLowerCase()} and press comma or Enter...`}
+                />
               );
             }
             return (
@@ -139,14 +162,17 @@ export default function ContentFields({
           }
 
           if (typeof child === 'boolean') {
+            const isFeatured = key === 'featured';
             return (
-              <label className="admin-checkbox-field" key={key}>
+              <label className={`admin-checkbox-field ${isFeatured ? 'is-featured-toggle' : ''}`} key={key}>
                 <input
                   type="checkbox"
                   checked={child}
                   onChange={(event) => onChange(updateAtPath(value, [key], event.target.checked))}
                 />
-                <span>{label}</span>
+                <span>
+                  {isFeatured ? 'Featured on Facility Page' : label}
+                </span>
               </label>
             );
           }
@@ -156,7 +182,7 @@ export default function ContentFields({
               key
             );
           const isDate = /^(date|endDate|publishDate|publishedDate|expiresAt)$/i.test(key);
-          const isLink = /url|github|linkedin|website/i.test(key);
+          const isLink = /url|github|linkedin|website|image/i.test(key);
           const isEmail = /email/i.test(key);
           const isStatus = /^(status|statusCode|registrationStatus)$/i.test(key);
           const stringValue = child == null ? '' : String(child);
@@ -170,6 +196,8 @@ export default function ContentFields({
                     'archived',
                     'upcoming',
                     'past',
+                    'active',
+                    'expired',
                     'open',
                     'closed',
                     'waitlist',
