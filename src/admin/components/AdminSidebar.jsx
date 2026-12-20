@@ -1,7 +1,49 @@
 'use client';
 
-import { CircleHelp, PanelLeftClose, PanelLeftOpen, ShieldCheck } from 'lucide-react';
+import { useState } from 'react';
+import { PanelLeftClose, PanelLeftOpen, ShieldCheck } from 'lucide-react';
 import RobotFace from '@/components/ui/RobotFace';
+
+// Icons8 animated IDs mapped to sidebar sections.
+// Shows static PNG at rest and switches to animated GIF on hover.
+const ICONS8_IDS = {
+  events: 'bxb0wUTtzvtu',
+  blog: 'qUY5wJugZol5',
+  projects: 'iO3Id3lnmr0e',
+  discussions: 'L8SfwwK2wETj',
+  research: 'zTNGI71zfd5e',
+  compute: 'KUk9ibzWzGz3',
+  team: '99FWxwH8K2ra',
+  news: 'MC4R2U7GwVmm',
+  announcements: '21DAyRc11VTK',
+  gallery: 'FScZSO9kcTHn',
+};
+
+function SidebarNavIcon({ iconKey, FallbackIcon, isHovered }) {
+  const [broken, setBroken] = useState(false);
+  const id = ICONS8_IDS[iconKey];
+
+  if (!id || broken) {
+    return <FallbackIcon size={17} strokeWidth={1.85} />;
+  }
+
+  const format = isHovered ? 'gif' : 'png';
+  const src = `https://img.icons8.com/?size=96&id=${id}&format=${format}&color=f7f7f7`;
+
+  return (
+    <img
+      src={src}
+      alt=""
+      width={18}
+      height={18}
+      aria-hidden="true"
+      className="admin-icons8-img"
+      loading="eager"
+      decoding="async"
+      onError={() => setBroken(true)}
+    />
+  );
+}
 
 export default function AdminSidebar({
   navItems,
@@ -14,8 +56,9 @@ export default function AdminSidebar({
   collapsed = false,
   onToggleCollapse,
   onSelectSection,
-  onHelp,
 }) {
+  const [hoveredKey, setHoveredKey] = useState(null);
+
   const visibleNavItems = navItems.filter(([key]) => {
     if (!allowedSections || allowedSections.length === 0) return true;
     return allowedSections.includes(key);
@@ -51,17 +94,22 @@ export default function AdminSidebar({
           const count = Array.isArray(collections[key]) ? collections[key].length : 1;
           const active = section === key;
           const label = sectionNames[key] || title;
+          const isHovered = hoveredKey === key;
           return (
             <button
               key={key}
               type="button"
               className={`admin-nav-item ${active ? 'active' : ''}`}
               onClick={() => onSelectSection(key)}
+              onMouseEnter={() => setHoveredKey(key)}
+              onMouseLeave={() => setHoveredKey((prev) => (prev === key ? null : prev))}
+              onFocus={() => setHoveredKey(key)}
+              onBlur={() => setHoveredKey((prev) => (prev === key ? null : prev))}
               aria-current={active ? 'page' : undefined}
               title={collapsed ? `${label} (${count})` : undefined}
             >
               <span className="admin-nav-icon-wrap" data-anim={key}>
-                <Icon size={17} strokeWidth={1.85} />
+                <SidebarNavIcon iconKey={key} FallbackIcon={Icon} isHovered={isHovered} />
                 {collapsed && active && isDirty && (
                   <i className="admin-nav-dirty-dot" title="Unsaved changes" />
                 )}
@@ -90,6 +138,10 @@ export default function AdminSidebar({
               type="button"
               className={`admin-nav-item ${section === 'access' ? 'active' : ''}`}
               onClick={() => onSelectSection('access')}
+              onMouseEnter={() => setHoveredKey('access')}
+              onMouseLeave={() => setHoveredKey((prev) => (prev === 'access' ? null : prev))}
+              onFocus={() => setHoveredKey('access')}
+              onBlur={() => setHoveredKey((prev) => (prev === 'access' ? null : prev))}
               aria-current={section === 'access' ? 'page' : undefined}
               title={collapsed ? 'Access control' : undefined}
             >
@@ -101,27 +153,6 @@ export default function AdminSidebar({
           </>
         )}
       </nav>
-
-      <div className="admin-sidebar-bottom">
-        <div className="admin-local-state" title={collapsed ? 'Supabase Live' : undefined}>
-          <span className="admin-live-dot" />
-          {!collapsed && (
-            <div>
-              <strong>SUPABASE LIVE</strong>
-              <small>Synced to cloud database</small>
-            </div>
-          )}
-        </div>
-        <button
-          type="button"
-          className="admin-help"
-          onClick={onHelp}
-          title={collapsed ? 'How this works' : undefined}
-        >
-          <CircleHelp size={16} />
-          {!collapsed && <span>How this works</span>}
-        </button>
-      </div>
     </aside>
   );
 }

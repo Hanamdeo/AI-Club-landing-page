@@ -167,29 +167,40 @@
   background: transparent;
   color: var(--admin-muted);
   text-align: left;
-  border-radius: 8px;
+  border-radius: 9px;
   padding: 7px 10px;
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .admin-nav-item:hover {
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--admin-text);
+  background: rgba(255, 255, 255, 0.065);
+  border-color: rgba(255, 255, 255, 0.09);
+  color: #f8fafc;
+}
+
+.admin-sidebar:not(.is-collapsed) .admin-nav-item:hover {
+  transform: translateX(2px);
 }
 
 .admin-nav-item.active {
-  background: var(--admin-accent);
-  color: var(--admin-accent-ink);
-  border-color: var(--admin-accent);
-  font-weight: 700;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.07));
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.2);
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 12px rgba(0, 0, 0, 0.28);
 }
 
 .admin-nav-item.active > svg,
 .admin-nav-item.active > .admin-nav-icon-wrap svg {
-  color: var(--admin-accent-ink);
+  color: #ffffff;
 }
 
 .admin-nav-item > span:not(.admin-nav-icon-wrap) {
@@ -205,10 +216,11 @@
   color: var(--admin-dim);
   font-size: 10px;
   font-weight: 600;
+  transition: color 0.22s ease;
 }
 
 .admin-nav-item.active > small {
-  color: rgba(6, 8, 10, 0.65);
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .admin-nav-dirty {
@@ -2700,6 +2712,29 @@
   .admin-shell.sidebar-collapsed {
     grid-template-columns: 1fr;
   }
+}
+
+/* Icons8 animated GIF sidebar icons (static PNG at rest, animated GIF on hover) */
+.admin-icons8-img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  display: block;
+  opacity: 0.72;
+  transition: opacity 0.16s ease, filter 0.16s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.admin-nav-item:hover .admin-icons8-img,
+.admin-nav-item:focus-visible .admin-icons8-img {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+/* Keep Icons8 icons bright & crisp on dark smooth active/hover pills */
+.admin-sidebar .admin-nav-item.active .admin-icons8-img {
+  filter: none;
+  opacity: 1;
 }
 
 /* Resend-style one-shot precision stroke-draw & micro-motion on hover */
