@@ -5,6 +5,7 @@ import { Check, CircleHelp, X } from 'lucide-react';
 import RobotFace from '@/components/ui/RobotFace';
 import AdminSidebar from './AdminSidebar';
 import AdminMain from './AdminMain';
+import AccessControlPanel from './AccessControlPanel';
 import AuthScreen from './AuthScreen';
 import ContentFields from './ContentFields';
 import { DeleteModal, UnsavedModal } from './AdminModals';
@@ -15,36 +16,58 @@ export default function AdminConsole() {
   const [state, setState] = useState('loading');
   const [collections, setCollections] = useState({});
   const [sectionNames, setSectionNames] = useState({});
+  const [buckets, setBuckets] = useState({});
+  const [userEmail, setUserEmail] = useState('');
+  const [userRole, setUserRole] = useState('admin');
+  const [userPermissions, setUserPermissions] = useState({});
+  const [allowedSections, setAllowedSections] = useState([]);
   const [section, setSection] = useState('events');
   const [selected, setSelected] = useState(0);
   const [draft, setDraft] = useState({});
   const [writingMode, setWritingMode] = useState('write');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [query, setQuery] = useState('');
+  const [featuredFilter, setFeaturedFilter] = useState('all');
   const [notice, setNotice] = useState(null);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [pendingAction, setPendingAction] = useState(null);
 
-  useEffect(() => {
-    fetch('/api/admin', { cache: 'no-store' })
-      .then(async (response) => ({ response, data: await response.json() }))
-      .then(({ data }) => {
-        if (!data.configured) setState('setup');
-        else if (!data.authenticated) setState('login');
-        else {
-          setCollections(data.collections);
-          setSectionNames(data.names || {});
-          setDraft(clone(data.collections?.events?.[0] || {}));
-          setState('ready');
-        }
-      })
-      .catch(() => {
-        setState('error');
-        setNotice({ kind: 'error', text: 'Could not reach the local admin service.' });
-      });
+  const loadWorkspace = useCallback(async () => {
+    const response = await fetch('/api/admin', { cache: 'no-store' });
+    const data = await response.json();
+    if (!data.configured) {
+      setState('error');
+      setNotice({ kind: 'error', text: data.error || 'Supabase is not configured.' });
+    } else if (!data.authenticated) {
+      setState('login');
+    } else {
+      setCollections(data.collections || {});
+      setSectionNames(data.names || {});
+      setBuckets(data.buckets || {});
+      setUserEmail(data.user?.email || '');
+      setUserRole(data.user?.role || 'admin');
+      setUserPermissions(data.user?.permissions || {});
+      setAllowedSections(data.user?.allowedSections || []);
+      const firstAllowed =
+        data.user?.allowedSections?.length > 0
+          ? data.user.allowedSections[0]
+          : 'events';
+      setSection(firstAllowed);
+      const list = data.collections?.[firstAllowed];
+      setDraft(clone(Array.isArray(list) ? list[0] || {} : list || {}));
+      setState('ready');
+    }
   }, []);
+
+  useEffect(() => {
+    loadWorkspace().catch(() => {
+      setState('error');
+      setNotice({ kind: 'error', text: 'Could not reach the admin API.' });
+    });
+  }, [loadWorkspace]);
 
   const activeCollection = collections[section];
   const isSingleton = !Array.isArray(activeCollection);
@@ -65,16 +88,21 @@ export default function AdminConsole() {
       entries
         .map((item, index) => ({ item, index }))
         .filter(({ item, index }) => {
+          if (!isSingleton) {
+            if (featuredFilter === 'featured' && !item?.featured) return false;
+            if (featuredFilter === 'regular' && item?.featured) return false;
+          }
           const text =
             `${labelFor(item, index)} ${item?.id || ''} ${item?.category || ''} ${item?.status || ''}`.toLowerCase();
           return text.includes(query.toLowerCase());
         }),
-    [entries, query]
+    [entries, featuredFilter, isSingleton, query]
   );
 
   useEffect(() => {
     if (activeCollection === undefined) return;
     setSelected(0);
+    setFeaturedFilter('all');
     setDraft(clone(isSingleton ? activeCollection : entries[0] || {}));
     setConfirmDelete(false);
   }, [section]);
@@ -121,9 +149,13 @@ export default function AdminConsole() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Could not save changes.');
       setCollections((current) => ({ ...current, [section]: data.value }));
-      if (isSingleton) setDraft(clone(data.value));
-      else setDraft(clone(data.value[selected] || {}));
-      flash('success', `${sectionNames[section] || 'Content'} saved.`);
+      if (isSingleton) {
+        setDraft(clone(data.value));
+      } else {
+        const refreshed = data.value.find((row) => row.id === value.id);
+        setDraft(clone(refreshed || data.value[selected] || {}));
+      }
+      flash('success', `${sectionNames[section] || 'Content'} saved to Supabase.`);
     } catch (error) {
       flash('error', error.message);
     } finally {
@@ -156,24 +188,65 @@ export default function AdminConsole() {
     flash('info', 'Reverted unsaved changes.');
   }
 
-  async function authenticate(action) {
+  async function toggleFeatured(index) {
+    const item = entries[index];
+    if (!item?.id) return;
+    const nextFeatured = !item.featured;
+
+    // Optimistic update
+    setCollections((current) => ({
+      ...current,
+      [section]: current[section].map((row, idx) =>
+        idx === index ? { ...row, featured: nextFeatured } : row
+      ),
+    }));
+    if (index === selected) {
+      setDraft((d) => ({ ...d, featured: nextFeatured }));
+    }
+
+    try {
+      const response = await fetch(`/api/admin/${section}/${encodeURIComponent(item.id)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ featured: nextFeatured }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not update featured status.');
+      flash(
+        'success',
+        nextFeatured
+          ? 'Marked as Featured (visible on Facility page).'
+          : 'Removed from Facility page.'
+      );
+    } catch (error) {
+      // Revert on failure
+      setCollections((current) => ({
+        ...current,
+        [section]: current[section].map((row, idx) =>
+          idx === index ? { ...row, featured: !nextFeatured } : row
+        ),
+      }));
+      if (index === selected) {
+        setDraft((d) => ({ ...d, featured: !nextFeatured }));
+      }
+      flash('error', error.message);
+    }
+  }
+
+  async function login() {
     setBusy(true);
     setNotice(null);
     try {
       const response = await fetch('/api/admin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action, password }),
+        body: JSON.stringify({ action: 'login', email, password }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Could not sign in.');
       setPassword('');
-      const fresh = await fetch('/api/admin', { cache: 'no-store' }).then((result) => result.json());
-      setCollections(fresh.collections || {});
-      setSectionNames(fresh.names || {});
-      setDraft(clone(fresh.collections?.events?.[0] || {}));
-      setState('ready');
-      flash('success', action === 'setup' ? 'Password saved. Workspace ready.' : 'Signed in.');
+      await loadWorkspace();
+      flash('success', 'Signed in to Supabase.');
     } catch (error) {
       flash('error', error.message);
     } finally {
@@ -188,6 +261,7 @@ export default function AdminConsole() {
       body: JSON.stringify({ action: 'logout' }),
     });
     setCollections({});
+    setUserEmail('');
     setState('login');
     flash('success', 'Signed out.');
   }
@@ -195,31 +269,40 @@ export default function AdminConsole() {
   function createRecord() {
     guardNavigation(() => {
       const blank = blankRecord(entries[0] || NEW_ITEM_SHAPES[section] || {}, section);
-      const next = [...entries, blank];
+      if ('featured' in blank) blank.featured = false;
+      if (section === 'team') {
+        const minSort = entries.reduce(
+          (min, m) => (typeof m?.sortOrder === 'number' ? Math.min(min, m.sortOrder) : min),
+          0
+        );
+        blank.sortOrder = minSort - 1;
+      }
+      const next = [blank, ...entries];
       setCollections((current) => ({ ...current, [section]: next }));
-      setSelected(next.length - 1);
+      setSelected(0);
+      setFeaturedFilter('all');
       setDraft(blank);
-      flash('info', 'New item added. Fill in details and press Save changes.');
+      flash('info', 'New item added at top. Fill in details and press Save changes.');
     });
   }
 
   async function deleteRecord() {
-    const next = entries.filter((_, index) => index !== selected);
-    const nextIndex = Math.max(0, selected - 1);
+    const target = entries[selected];
+    if (!target?.id) return;
     setConfirmDelete(false);
     setBusy(true);
     try {
-      const response = await fetch('/api/admin', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ collection: section, value: next }),
+      const response = await fetch(`/api/admin/${section}/${encodeURIComponent(target.id)}`, {
+        method: 'DELETE',
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Could not delete item.');
-      setCollections((current) => ({ ...current, [section]: data.value }));
+      const next = entries.filter((_, index) => index !== selected);
+      const nextIndex = Math.max(0, selected - 1);
+      setCollections((current) => ({ ...current, [section]: next }));
       setSelected(nextIndex);
-      setDraft(clone(data.value[nextIndex] || {}));
-      flash('success', 'Item deleted.');
+      setDraft(clone(next[nextIndex] || {}));
+      flash('success', 'Item deleted from Supabase.');
     } catch (error) {
       flash('error', error.message);
     } finally {
@@ -232,28 +315,31 @@ export default function AdminConsole() {
       <div className="admin-loading">
         <RobotFace variant="analytical" size={44} />
         <span className="admin-spinner" />
-        OPENING CONTENT STUDIO
+        CONNECTING TO SUPABASE
       </div>
     );
   }
 
-  if (state === 'error' || state === 'setup' || state === 'login') {
-    const mode = state === 'setup' ? 'setup' : 'login';
+  if (state === 'error' || state === 'login') {
     return (
       <AuthScreen
-        mode={mode}
+        email={email}
+        setEmail={setEmail}
         password={password}
         setPassword={setPassword}
         showPassword={showPassword}
         setShowPassword={setShowPassword}
         busy={busy}
         notice={notice}
-        onSubmit={() => authenticate(mode)}
+        onSubmit={login}
       />
     );
   }
 
   const selectedLabel = selectedItem ? labelFor(selectedItem, selected) : 'New record';
+
+  const canManageUsers =
+    userRole === 'superadmin' || Boolean(userPermissions?.can_manage_users);
 
   return (
     <main className="admin-shell">
@@ -262,7 +348,9 @@ export default function AdminConsole() {
         collections={collections}
         sectionNames={sectionNames}
         section={section}
-        isDirty={isDirty}
+        isDirty={section !== 'access' && isDirty}
+        canManageUsers={canManageUsers}
+        allowedSections={allowedSections}
         onSelectSection={(key) => {
           if (key === section) return;
           guardNavigation(() => {
@@ -273,45 +361,61 @@ export default function AdminConsole() {
         onHelp={() =>
           flash(
             'info',
-            'Select a section, edit any field, and press Ctrl+S (or Save changes). Blog posts support Markdown preview.'
+            'Click the star on any item to show/hide it on the 3D Facility page. Press Ctrl+S to save changes to Supabase.'
           )
         }
       />
 
-      <AdminMain
-        section={section}
-        sectionNames={sectionNames}
-        collections={collections}
-        isSingleton={isSingleton}
-        entries={entries}
-        visibleEntries={visibleEntries}
-        selected={selected}
-        selectedLabel={selectedLabel}
-        query={query}
-        draft={draft}
-        busy={busy}
-        isDirty={isDirty}
-        labelFor={labelFor}
-        onSignOut={() => guardNavigation(signOut)}
-        onQueryChange={setQuery}
-        onSelectEntry={(index) => {
-          if (index === selected) return;
-          guardNavigation(() => setSelected(index));
-        }}
-        onCreateRecord={createRecord}
-        onConfirmDelete={() => setConfirmDelete(true)}
-        onDiscardChanges={discardChanges}
-        onSaveRecord={saveRecord}
-        renderFields={() => (
-          <ContentFields
-            value={draft}
-            onChange={setDraft}
-            article={section === 'blog'}
-            writingMode={writingMode}
-            setWritingMode={setWritingMode}
-          />
-        )}
-      />
+      {section === 'access' && canManageUsers ? (
+        <AccessControlPanel
+          currentUserEmail={userEmail}
+          currentUserRole={userRole}
+          sectionNames={sectionNames}
+          onSignOut={() => guardNavigation(signOut)}
+          onFlash={flash}
+        />
+      ) : (
+        <AdminMain
+          section={section}
+          sectionNames={sectionNames}
+          collections={collections}
+          isSingleton={isSingleton}
+          entries={entries}
+          visibleEntries={visibleEntries}
+          selected={selected}
+          selectedLabel={selectedLabel}
+          query={query}
+          featuredFilter={featuredFilter}
+          draft={draft}
+          busy={busy}
+          isDirty={isDirty}
+          userEmail={userEmail}
+          labelFor={labelFor}
+          onSignOut={() => guardNavigation(signOut)}
+          onQueryChange={setQuery}
+          onFeaturedFilterChange={setFeaturedFilter}
+          onSelectEntry={(index) => {
+            if (index === selected) return;
+            guardNavigation(() => setSelected(index));
+          }}
+          onToggleFeatured={toggleFeatured}
+          onCreateRecord={createRecord}
+          onConfirmDelete={() => setConfirmDelete(true)}
+          onDiscardChanges={discardChanges}
+          onSaveRecord={saveRecord}
+          renderFields={() => (
+            <ContentFields
+              value={draft}
+              onChange={setDraft}
+              article={section === 'blog'}
+              section={section}
+              imageBucket={buckets[section]}
+              writingMode={writingMode}
+              setWritingMode={setWritingMode}
+            />
+          )}
+        />
+      )}
 
       {notice && (
         <div className={`admin-toast ${notice.kind}`} role="status">
@@ -346,7 +450,6 @@ export default function AdminConsole() {
           onDiscard={() => {
             const action = pendingAction;
             setPendingAction(null);
-            setDraft(clone(selectedItem || {}));
             action();
           }}
         />

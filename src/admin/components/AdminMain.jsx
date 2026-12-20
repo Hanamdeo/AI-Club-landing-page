@@ -1,6 +1,8 @@
 'use client';
 
+import { useRef } from 'react';
 import {
+  ArrowLeft,
   Check,
   ChevronRight,
   LogOut,
@@ -8,6 +10,7 @@ import {
   RotateCcw,
   Search,
   ShieldCheck,
+  Star,
   Trash2,
   X,
 } from 'lucide-react';
@@ -25,13 +28,17 @@ export default function AdminMain({
   selected,
   selectedLabel,
   query,
+  featuredFilter,
   draft,
   busy,
   isDirty,
+  userEmail,
   labelFor,
   onSignOut,
   onQueryChange,
+  onFeaturedFilterChange,
   onSelectEntry,
+  onToggleFeatured,
   onCreateRecord,
   onConfirmDelete,
   onDiscardChanges,
@@ -39,6 +46,20 @@ export default function AdminMain({
   renderFields,
 }) {
   const sectionTitle = sectionNames[section] || 'Content';
+  const listRef = useRef(null);
+  const editorRef = useRef(null);
+  const featuredCount = isSingleton
+    ? 0
+    : entries.filter((item) => Boolean(item?.featured)).length;
+
+  function handlePickEntry(index) {
+    onSelectEntry(index);
+    if (typeof window !== 'undefined' && window.innerWidth <= 920 && editorRef.current) {
+      window.setTimeout(() => {
+        editorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+  }
 
   return (
     <section className="admin-main">
@@ -50,9 +71,9 @@ export default function AdminMain({
           {isDirty && <span className="admin-dirty-pill">UNSAVED</span>}
         </div>
         <div className="admin-top-actions">
-          <span className="admin-local-pill">
+          <span className="admin-local-pill" title={userEmail || 'Connected to Supabase'}>
             <span className="admin-live-dot" />
-            LOCAL ONLY
+            SUPABASE LIVE
           </span>
           <button type="button" className="admin-logout" onClick={onSignOut}>
             <LogOut size={14} /> Sign out
@@ -75,7 +96,9 @@ export default function AdminMain({
                   {String(Object.keys(collections).length).padStart(2, '0')} SECTIONS
                 </div>
                 <h1>{sectionTitle.toUpperCase()}</h1>
-                <p>Select a record to edit its details. Press Ctrl+S anytime to save.</p>
+                <p>
+                  Star any record to feature it on the 3D Facility page. Press Ctrl+S to save edits.
+                </p>
               </div>
             </div>
             <div className="admin-heading-actions">
@@ -83,7 +106,11 @@ export default function AdminMain({
                 <span className="active">
                   {entries.length} {entries.length === 1 ? 'RECORD' : 'RECORDS'}
                 </span>
-                <span>{isDirty ? 'MODIFIED' : 'SYNCED'}</span>
+                {!isSingleton ? (
+                  <span>{featuredCount} FEATURED</span>
+                ) : (
+                  <span>{isDirty ? 'MODIFIED' : 'SYNCED'}</span>
+                )}
               </div>
             </div>
           </div>
@@ -91,12 +118,12 @@ export default function AdminMain({
           <div className="admin-divider" />
 
           <div className="admin-workspace-meta">
-            <span>VERIFIED LOCAL RECORDS · AUTO-BACKUP ON SAVE</span>
-            <span>{isSingleton ? 'SINGLE PROFILE RECORD' : 'CLICK AN ITEM TO EDIT'}</span>
+            <span>SUPABASE POSTGRES · REAL-TIME SYNC &amp; STORAGE</span>
+            <span>{isSingleton ? 'SINGLE PROFILE RECORD' : 'FEATURED ITEMS APPEAR ON FACILITY PAGE'}</span>
           </div>
 
           <div className="admin-workspace">
-            <section className="admin-list-panel">
+            <section className="admin-list-panel" ref={listRef}>
               <div className="admin-panel-heading">
                 <div>
                   <h2>CONTENT ITEMS</h2>
@@ -130,32 +157,77 @@ export default function AdminMain({
                 )}
               </label>
 
+              {!isSingleton && (
+                <div className="admin-filter-chips" role="tablist" aria-label="Filter by featured">
+                  {[
+                    ['all', `All (${entries.length})`],
+                    ['featured', `Featured (${featuredCount})`],
+                    ['regular', `Not featured (${entries.length - featuredCount})`],
+                  ].map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      className={`admin-chip ${featuredFilter === key ? 'active' : ''}`}
+                      onClick={() => onFeaturedFilterChange(key)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               <div className="admin-item-list">
                 {visibleEntries.length ? (
                   visibleEntries.map(({ item, index }) => {
                     const { badge, sub } = metaForItem(item);
                     const isSelected = selected === index;
+                    const isFeatured = Boolean(item?.featured);
                     return (
-                      <button
+                      <div
                         key={item?.id || item?.slug || index}
-                        type="button"
-                        onClick={() => onSelectEntry(index)}
-                        className={`admin-item ${isSelected ? 'selected' : ''}`}
+                        className={`admin-item-row ${isSelected ? 'selected' : ''}`}
                       >
-                        <RobotFace
-                          variant={ROBO_VARIANTS[index % ROBO_VARIANTS.length]}
-                          size={28}
-                          className="admin-item-robo"
-                        />
-                        <span className="admin-item-copy">
-                          <span className="admin-item-meta">
-                            {badge && <span className="admin-item-badge">{badge}</span>}
-                            <small>{sub}</small>
+                        <button
+                          type="button"
+                          onClick={() => handlePickEntry(index)}
+                          className={`admin-item ${isSelected ? 'selected' : ''}`}
+                        >
+                          <RobotFace
+                            variant={ROBO_VARIANTS[index % ROBO_VARIANTS.length]}
+                            size={28}
+                            className="admin-item-robo"
+                          />
+                          <span className="admin-item-copy">
+                            <span className="admin-item-meta">
+                              {isFeatured && (
+                                <span className="admin-item-badge featured">FEATURED</span>
+                              )}
+                              {badge && <span className="admin-item-badge">{badge}</span>}
+                              <small>{sub}</small>
+                            </span>
+                            <strong>{labelFor(item, index)}</strong>
                           </span>
-                          <strong>{labelFor(item, index)}</strong>
-                        </span>
-                        <ChevronRight size={14} />
-                      </button>
+                          <ChevronRight size={14} className="admin-item-chevron" />
+                        </button>
+                        {!isSingleton && (
+                          <button
+                            type="button"
+                            className={`admin-star-btn ${isFeatured ? 'active' : ''}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onToggleFeatured(index);
+                            }}
+                            title={
+                              isFeatured
+                                ? 'Remove from Facility page'
+                                : 'Feature on Facility page'
+                            }
+                            aria-label={isFeatured ? 'Unfeature item' : 'Feature item'}
+                          >
+                            <Star size={14} strokeWidth={1.9} fill={isFeatured ? 'currentColor' : 'none'} />
+                          </button>
+                        )}
+                      </div>
                     );
                   })
                 ) : (
@@ -166,9 +238,16 @@ export default function AdminMain({
                         <Plus size={13} /> Create first item
                       </button>
                     )}
-                    {query && (
-                      <button type="button" className="admin-secondary-button" onClick={() => onQueryChange('')}>
-                        Clear filter
+                    {(query || featuredFilter !== 'all') && (
+                      <button
+                        type="button"
+                        className="admin-secondary-button"
+                        onClick={() => {
+                          onQueryChange('');
+                          onFeaturedFilterChange('all');
+                        }}
+                      >
+                        Reset filters
                       </button>
                     )}
                   </div>
@@ -176,14 +255,21 @@ export default function AdminMain({
               </div>
 
               <div className="admin-list-foot">
-                <span>Local JSON datastore. Edits reflect immediately on the site.</span>
+                <span>Star icon controls visibility on the 3D Facility page immediately.</span>
               </div>
             </section>
 
-            <section className="admin-editor-panel">
+            <section className="admin-editor-panel" ref={editorRef}>
               <div className="admin-panel-heading editor-head">
                 <div className="editor-title-block">
                   <div className="admin-editor-label">
+                    <button
+                      type="button"
+                      className="admin-back-to-list"
+                      onClick={() => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                    >
+                      <ArrowLeft size={12} /> List
+                    </button>
                     {isSingleton ? 'CLUB INFORMATION' : `EDIT ${sectionTitle.toUpperCase()}`}
                     {isDirty && <span className="admin-editor-dirty-tag">· UNSAVED CHANGES</span>}
                   </div>
@@ -227,7 +313,7 @@ export default function AdminMain({
               <div className="admin-editor-footer">
                 <span className={isDirty ? 'dirty' : ''}>
                   <ShieldCheck size={14} />
-                  {isDirty ? 'You have unsaved changes' : 'All changes saved locally'}
+                  {isDirty ? 'You have unsaved changes' : 'Synced with Supabase Postgres'}
                 </span>
                 <div className="admin-editor-footer-actions">
                   <kbd className="admin-kbd">Ctrl+S</kbd>
@@ -250,10 +336,10 @@ export default function AdminMain({
               <ShieldCheck size={16} />
             </div>
             <div>
-              <strong>PRIVATE LOCAL WORKSPACE</strong>
-              <span>Changes stay on this machine while the local admin server is running.</span>
+              <strong>SUPABASE PROTECTED WORKSPACE</strong>
+              <span>Signed in as {userEmail || 'admin'} · Changes sync to Postgres &amp; Storage.</span>
             </div>
-            <span className="admin-note-lock">SESSION PROTECTED</span>
+            <span className="admin-note-lock">RLS ENABLED</span>
           </div>
         </div>
       </div>
