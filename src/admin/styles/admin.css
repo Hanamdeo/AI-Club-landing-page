@@ -25,15 +25,15 @@
 
 .admin-shell {
   display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
+  grid-template-columns: 68px minmax(0, 1fr);
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  transition: grid-template-columns 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: grid-template-columns 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.admin-shell.sidebar-collapsed {
-  grid-template-columns: 68px minmax(0, 1fr);
+.admin-shell.sidebar-auto:has(.admin-sidebar.is-expanded) {
+  grid-template-columns: 248px minmax(0, 1fr);
 }
 
 /* ============================================================
@@ -2714,15 +2714,29 @@
   }
 }
 
-/* Icons8 animated GIF sidebar icons (static PNG at rest, animated GIF on hover) */
+/* Force Icons8 PNGs & GIFs into pure white line-art with NO white box background.
+   Icons8 GIFs have black strokes on a solid white background:
+   invert(1) turns white bg -> pure black (invisible under mix-blend-mode: screen)
+   and black strokes -> crisp bright white! */
 .admin-icons8-img {
   width: 18px;
   height: 18px;
   object-fit: contain;
   display: block;
-  opacity: 0.72;
-  transition: opacity 0.16s ease, filter 0.16s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0.78;
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
+}
+
+.admin-icons8-img.is-png {
+  filter: grayscale(1) brightness(1.15);
+  mix-blend-mode: screen;
+}
+
+.admin-icons8-img.is-gif {
+  filter: grayscale(1) invert(1) contrast(1.45) brightness(1.08);
+  mix-blend-mode: screen;
+  opacity: 1;
 }
 
 .admin-nav-item:hover .admin-icons8-img,
@@ -2731,9 +2745,14 @@
   transform: scale(1.08);
 }
 
-/* Keep Icons8 icons bright & crisp on dark smooth active/hover pills */
-.admin-sidebar .admin-nav-item.active .admin-icons8-img {
-  filter: none;
+.admin-sidebar .admin-nav-item.active .admin-icons8-img.is-png {
+  filter: grayscale(1) brightness(1.3);
+  opacity: 1;
+}
+
+.admin-sidebar .admin-nav-item.active .admin-icons8-img.is-gif {
+  filter: grayscale(1) invert(1) contrast(1.5) brightness(1.15);
+  mix-blend-mode: screen;
   opacity: 1;
 }
 

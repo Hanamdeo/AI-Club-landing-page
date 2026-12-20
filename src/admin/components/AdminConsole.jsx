@@ -34,28 +34,6 @@ export default function AdminConsole() {
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [pendingAction, setPendingAction] = useState(null);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem('aiclub_admin_sidebar_collapsed');
-      if (saved === 'true') setSidebarCollapsed(true);
-    } catch {
-      // Ignore storage errors
-    }
-  }, []);
-
-  const toggleSidebar = useCallback(() => {
-    setSidebarCollapsed((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem('aiclub_admin_sidebar_collapsed', String(next));
-      } catch {
-        // Ignore storage errors
-      }
-      return next;
-    });
-  }, []);
 
   const loadWorkspace = useCallback(async () => {
     const response = await fetch('/api/admin', { cache: 'no-store' });
@@ -364,7 +342,7 @@ export default function AdminConsole() {
     userRole === 'superadmin' || Boolean(userPermissions?.can_manage_users);
 
   return (
-    <main className={`admin-shell ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
+    <main className="admin-shell sidebar-auto">
       <AdminSidebar
         navItems={NAV_ITEMS}
         collections={collections}
@@ -373,8 +351,6 @@ export default function AdminConsole() {
         isDirty={section !== 'access' && isDirty}
         canManageUsers={canManageUsers}
         allowedSections={allowedSections}
-        collapsed={sidebarCollapsed}
-        onToggleCollapse={toggleSidebar}
         onSelectSection={(key) => {
           if (key === section) return;
           guardNavigation(() => {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { PanelLeftClose, PanelLeftOpen, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import RobotFace from '@/components/ui/RobotFace';
 
 // Icons8 animated IDs mapped to sidebar sections.
@@ -28,7 +28,8 @@ function SidebarNavIcon({ iconKey, FallbackIcon, isHovered }) {
   }
 
   const format = isHovered ? 'gif' : 'png';
-  const src = `https://img.icons8.com/?size=96&id=${id}&format=${format}&color=f7f7f7`;
+  const colorParam = isHovered ? '000000' : 'f7f7f7';
+  const src = `https://img.icons8.com/?size=96&id=${id}&format=${format}&color=${colorParam}`;
 
   return (
     <img
@@ -37,7 +38,7 @@ function SidebarNavIcon({ iconKey, FallbackIcon, isHovered }) {
       width={18}
       height={18}
       aria-hidden="true"
-      className="admin-icons8-img"
+      className={`admin-icons8-img ${isHovered ? 'is-gif' : 'is-png'}`}
       loading="eager"
       decoding="async"
       onError={() => setBroken(true)}
@@ -53,11 +54,11 @@ export default function AdminSidebar({
   isDirty,
   canManageUsers,
   allowedSections = [],
-  collapsed = false,
-  onToggleCollapse,
   onSelectSection,
 }) {
   const [hoveredKey, setHoveredKey] = useState(null);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const collapsed = !isExpanded;
 
   const visibleNavItems = navItems.filter(([key]) => {
     if (!allowedSections || allowedSections.length === 0) return true;
@@ -65,7 +66,14 @@ export default function AdminSidebar({
   });
 
   return (
-    <aside className={`admin-sidebar ${collapsed ? 'is-collapsed' : ''}`}>
+    <aside
+      className={`admin-sidebar ${collapsed ? 'is-collapsed' : 'is-expanded'}`}
+      onMouseEnter={() => setIsExpanded(true)}
+      onMouseLeave={() => {
+        setIsExpanded(false);
+        setHoveredKey(null);
+      }}
+    >
       <div className="admin-brand">
         <div className="admin-robo-mark" title="AI Club Content Studio">
           <RobotFace variant={isDirty ? 'curious' : 'friendly'} size={collapsed ? 30 : 34} />
@@ -76,15 +84,6 @@ export default function AdminSidebar({
             <small>CONTENT STUDIO</small>
           </div>
         )}
-        <button
-          type="button"
-          className="admin-collapse-btn"
-          onClick={onToggleCollapse}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        >
-          {collapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
-        </button>
       </div>
 
       {!collapsed && <div className="admin-sidebar-label">WORKSPACE</div>}
@@ -103,7 +102,10 @@ export default function AdminSidebar({
               onClick={() => onSelectSection(key)}
               onMouseEnter={() => setHoveredKey(key)}
               onMouseLeave={() => setHoveredKey((prev) => (prev === key ? null : prev))}
-              onFocus={() => setHoveredKey(key)}
+              onFocus={() => {
+                setIsExpanded(true);
+                setHoveredKey(key);
+              }}
               onBlur={() => setHoveredKey((prev) => (prev === key ? null : prev))}
               aria-current={active ? 'page' : undefined}
               title={collapsed ? `${label} (${count})` : undefined}
@@ -140,7 +142,10 @@ export default function AdminSidebar({
               onClick={() => onSelectSection('access')}
               onMouseEnter={() => setHoveredKey('access')}
               onMouseLeave={() => setHoveredKey((prev) => (prev === 'access' ? null : prev))}
-              onFocus={() => setHoveredKey('access')}
+              onFocus={() => {
+                setIsExpanded(true);
+                setHoveredKey('access');
+              }}
               onBlur={() => setHoveredKey((prev) => (prev === 'access' ? null : prev))}
               aria-current={section === 'access' ? 'page' : undefined}
               title={collapsed ? 'Access control' : undefined}
