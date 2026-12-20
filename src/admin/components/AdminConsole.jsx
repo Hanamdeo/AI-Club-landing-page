@@ -56,6 +56,7 @@ export default function AdminConsole() {
           ? data.user.allowedSections[0]
           : 'events';
       setSection(firstAllowed);
+      setSelected(0);
       const list = data.collections?.[firstAllowed];
       setDraft(clone(Array.isArray(list) ? list[0] || {} : list || {}));
       setState('ready');
@@ -132,9 +133,7 @@ export default function AdminConsole() {
     if (value.slug === '' && (value.title || value.name || value.topic || value.headline)) {
       value.slug = slugify(value.title || value.name || value.topic || value.headline);
     }
-    const updated = isSingleton
-      ? value
-      : entries.map((entry, index) => (index === selected ? value : entry));
+    const updated = isSingleton ? value : [value];
     if (!value || Array.isArray(value) || typeof value !== 'object') {
       flash('error', 'Record must be a valid object.');
       return;
@@ -152,8 +151,15 @@ export default function AdminConsole() {
       if (isSingleton) {
         setDraft(clone(data.value));
       } else {
-        const refreshed = data.value.find((row) => row.id === value.id);
-        setDraft(clone(refreshed || data.value[selected] || {}));
+        const nextIndex = data.value.findIndex((row) => row.id === value.id);
+        if (nextIndex >= 0) {
+          setSelected(nextIndex);
+          setDraft(clone(data.value[nextIndex]));
+        } else {
+          const fallbackIndex = Math.min(selected, Math.max(0, data.value.length - 1));
+          setSelected(fallbackIndex);
+          setDraft(clone(data.value[fallbackIndex] || {}));
+        }
       }
       flash('success', `${sectionNames[section] || 'Content'} saved to Supabase.`);
     } catch (error) {
@@ -161,7 +167,7 @@ export default function AdminConsole() {
     } finally {
       setBusy(false);
     }
-  }, [draft, entries, flash, isSingleton, section, sectionNames, selected]);
+  }, [draft, flash, isSingleton, section, sectionNames, selected]);
 
   useEffect(() => {
     if (state !== 'ready') return undefined;

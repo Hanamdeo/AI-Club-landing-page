@@ -205,11 +205,16 @@ export async function PUT(request) {
         return adminJson({ error: 'Too many records in a single batch (max 500).' }, { status: 400 });
       }
 
+      const seenIds = new Set();
       const rows = value.map((item, idx) => {
         const clean = sanitizeRecordPayload(item);
         if (!isValidRecordId(clean.id)) {
           throw new Error(`Invalid record ID at index ${idx}.`);
         }
+        if (seenIds.has(clean.id)) {
+          throw new Error(`Duplicate record ID "${clean.id}" in payload.`);
+        }
+        seenIds.add(clean.id);
         return toDb(collection, clean, idx);
       });
 
