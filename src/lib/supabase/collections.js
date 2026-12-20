@@ -400,7 +400,8 @@ export async function loadCollection(sb, collection) {
   const { data, error } = await sb
     .from(cfg.table)
     .select('*')
-    .order(cfg.orderBy, { ascending: cfg.ascending });
+    .order(cfg.orderBy, { ascending: cfg.ascending })
+    .order('id', { ascending: true });
   if (error) throw error;
   return (data || []).map((row) => fromDb(collection, row));
 }
