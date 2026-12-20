@@ -3,8 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Terminal as TerminalIcon, X, CornerDownLeft } from 'lucide-react';
 import { getUpcomingEvents, getUpcomingDiscussions, getCuratedNews, getAllProjects, getTeamMembers } from '@/lib/contentSelectors';
-import { RESEARCH_TRACKS, COMPUTE_SPECS } from '@/data/research';
-import { CLUB_INFO } from '@/data/clubInfo';
+import { useLiveContent } from '@/components/providers/ContentProvider';
 import { audioManager } from '@/utils/audioManager';
 
 const WELCOME_BANNER = [
@@ -39,6 +38,10 @@ const AVAILABLE_COMMANDS = [
  * Interactive UNIX-style terminal window querying real club data and navigating sections.
  */
 export default function TerminalCLI({ isOpen, onClose, onNavigateToSection }) {
+  const { getCollection } = useLiveContent();
+  const RESEARCH_TRACKS = getCollection('research', []);
+  const COMPUTE_SPECS = getCollection('compute', {});
+  const CLUB_INFO = getCollection('about', {});
   const [history, setHistory] = useState([
     { type: 'banner', lines: WELCOME_BANNER },
     { type: 'system', text: "System check: BDX-01 & ALL COMPUTE CLUSTERS OPERATIONAL. Ready for input." },

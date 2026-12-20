@@ -116,15 +116,13 @@ export default function HUDNavbar({ onToggleTerminal, onPrefetchTerminal }) {
                 prefetch={true}
                 onClick={(e) => handleLinkClick(e, link)}
                 className={`relative px-3 py-1 text-xs rounded-md transition-all cursor-pointer font-medium whitespace-nowrap btn-tactile ${
-                  isNavigating
-                    ? 'text-signal-green bg-white/[0.08] border border-signal-green/40 font-semibold'
-                    : isActive
+                  isNavigating || isActive
                     ? 'text-[#FFFFFF] bg-[rgba(255,255,255,0.08)] border border-[rgba(255,255,255,0.20)] font-semibold shadow-[0_0_12px_rgba(255,255,255,0.08)]'
                     : 'text-[#B8C7D4] hover:text-white hover:bg-white/[0.04] border border-transparent'
                 }`}
               >
                 <span>{link.label}</span>
-                {isActive && (
+                {(isNavigating || isActive) && (
                   <span className="absolute bottom-0 left-2 right-2 h-[1px] bg-[#FFFFFF]" />
                 )}
               </Link>
@@ -179,16 +177,14 @@ export default function HUDNavbar({ onToggleTerminal, onPrefetchTerminal }) {
                 prefetch={true}
                 onClick={(e) => handleLinkClick(e, link)}
                 className={`flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium text-left transition-all btn-tactile ${
-                  isNavigating
-                    ? 'bg-signal-green/15 border border-signal-green/50 text-signal-green font-bold shadow-[0_0_12px_rgba(34,197,94,0.3)]'
-                    : isActive
+                  isNavigating || isActive
                     ? 'bg-[rgba(255,255,255,0.08)] border border-[rgba(255,255,255,0.20)] text-[#FFFFFF] font-semibold shadow-[0_0_12px_rgba(255,255,255,0.08)]'
                     : 'text-[#B8C7D4] hover:bg-white/[0.04] hover:text-white border border-transparent'
                 }`}
               >
                 <span>{link.label}</span>
                 {isNavigating ? (
-                  <span className="text-[10px] font-mono text-signal-green uppercase tracking-wider animate-pulse font-bold">
+                  <span className="text-[10px] font-mono text-white uppercase tracking-wider animate-pulse font-bold">
                     ROUTING...
                   </span>
                 ) : isActive ? (

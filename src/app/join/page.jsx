@@ -15,10 +15,12 @@ import {
   Calendar,
   Lock,
 } from 'lucide-react';
-import { CLUB_INFO } from '@/data/clubInfo';
+import { useLiveContent } from '@/components/providers/ContentProvider';
 import { audioManager } from '@/utils/audioManager';
 
 export default function JoinPage() {
+  const { getCollection } = useLiveContent();
+  const CLUB_INFO = getCollection('about', {});
   const recruitmentStatus = CLUB_INFO.recruitment?.status || 'opening-soon';
 
   const [formData, setFormData] = useState({
@@ -331,9 +333,9 @@ export default function JoinPage() {
                 <div className="pt-2">
                   <button
                     type="submit"
-                    className="w-full py-3.5 px-6 rounded-xl bg-white hover:bg-slate-200 text-[#07090A] font-barlow-condensed font-bold text-base tracking-wider uppercase transition-all shadow-[0_0_24px_rgba(255,255,255,0.35)] flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#FFFFFF] to-[#E2E8F0] hover:brightness-95 text-black font-barlow-condensed font-bold text-base tracking-wider uppercase transition-all shadow-[0_0_14px_rgba(255,255,255,0.4)] flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <Send className="w-4 h-4 text-[#07090A]" />
+                    <Send className="w-4 h-4 text-black" />
                     <span>REGISTER CANDIDATE PROFILE</span>
                   </button>
                   <p className="text-[11px] font-mono text-slate-400 text-center mt-2.5">

@@ -20,12 +20,14 @@ import {
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
-import { RESEARCH_TRACKS } from '@/data/research';
+import { useLiveContent } from '@/components/providers/ContentProvider';
 import { getAllDiscussions } from '@/lib/contentSelectors';
 import { audioManager } from '@/utils/audioManager';
 import RobotFace from '@/components/ui/RobotFace';
 
 export default function ResearchPage() {
+  const { getCollection } = useLiveContent();
+  const RESEARCH_TRACKS = getCollection('research', []);
   const [activeTab, setActiveTab] = useState('gd-archive'); // 'gd-archive' | 'tracks'
   const [expandedGdId, setExpandedGdId] = useState(null);
   const discussions = getAllDiscussions();
@@ -83,29 +85,48 @@ export default function ResearchPage() {
             </p>
           </div>
 
-          {/* Navigation Toggle Pills */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-1.5 rounded-2xl bg-[#0C1014] border border-[rgba(255,255,255,0.22)] self-stretch sm:self-start md:self-auto w-full sm:w-auto">
+          {/* Navigation Toggle Pills with Smooth Sliding Indicator */}
+          <div
+            role="tablist"
+            aria-label="Research archive view"
+            className="relative grid grid-cols-2 items-center p-1.5 rounded-2xl bg-[#0C1014] border border-[rgba(255,255,255,0.22)] self-stretch sm:self-start md:self-auto w-full sm:w-auto sm:min-w-[330px]"
+          >
+            {/* Animated Sliding Active Pill */}
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 w-[calc(50%-6px)] rounded-xl bg-gradient-to-r from-[#FFFFFF] to-[#E2E8F0] shadow-[0_0_16px_rgba(255,255,255,0.42)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                activeTab === 'tracks' ? 'translate-x-full' : 'translate-x-0'
+              }`}
+            />
             <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'gd-archive'}
               onClick={() => {
                 try { audioManager.playClick(); } catch { }
                 setActiveTab('gd-archive');
               }}
-              className={`px-4 py-2 text-xs font-mono rounded-xl transition-all cursor-pointer text-center ${activeTab === 'gd-archive'
-                  ? 'bg-gradient-to-r from-[#FFFFFF] to-[#E2E8F0] text-black font-bold shadow-[0_0_14px_rgba(255,255,255,0.4)]'
+              className={`relative z-10 px-4 py-2 text-xs font-mono rounded-xl transition-colors duration-300 cursor-pointer text-center whitespace-nowrap ${
+                activeTab === 'gd-archive'
+                  ? 'text-black font-bold'
                   : 'text-slate-400 hover:text-white'
-                }`}
+              }`}
             >
               GD ARCHIVE ({discussions.length})
             </button>
             <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'tracks'}
               onClick={() => {
                 try { audioManager.playClick(); } catch { }
                 setActiveTab('tracks');
               }}
-              className={`px-4 py-2 text-xs font-mono rounded-xl transition-all cursor-pointer text-center ${activeTab === 'tracks'
-                  ? 'bg-gradient-to-r from-[#FFFFFF] to-[#E2E8F0] text-black font-bold shadow-[0_0_14px_rgba(255,255,255,0.4)]'
+              className={`relative z-10 px-4 py-2 text-xs font-mono rounded-xl transition-colors duration-300 cursor-pointer text-center whitespace-nowrap ${
+                activeTab === 'tracks'
+                  ? 'text-black font-bold'
                   : 'text-slate-400 hover:text-white'
-                }`}
+              }`}
             >
               RESEARCH TRACKS ({RESEARCH_TRACKS.length})
             </button>

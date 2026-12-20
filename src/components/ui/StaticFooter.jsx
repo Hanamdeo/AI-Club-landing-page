@@ -10,7 +10,7 @@ import {
   ArrowUpRight,
   Terminal,
 } from 'lucide-react';
-import { CLUB_INFO } from '@/data/clubInfo';
+import { useLiveContent } from '@/components/providers/ContentProvider';
 import { audioManager } from '@/utils/audioManager';
 
 /**
@@ -24,6 +24,8 @@ import { audioManager } from '@/utils/audioManager';
  * - Rich institutional social network with live facility telemetry
  */
 export default function StaticFooter({ onOpenTerminal }) {
+  const { getCollection } = useLiveContent();
+  const CLUB_INFO = getCollection('about', {});
   const scrollToTop = () => {
     try {
       audioManager.playWhoosh();

@@ -15,7 +15,7 @@ import {
   LayoutGrid,
   ArrowRight,
 } from 'lucide-react';
-import { TEAM_MEMBERS } from '@/data/team';
+import { useLiveContent } from '@/components/providers/ContentProvider';
 import CadreOrganicCard from '@/components/ui/CadreOrganicCard';
 import { audioManager } from '@/utils/audioManager';
 import RobotFace from '@/components/ui/RobotFace';
@@ -34,6 +34,8 @@ const TeamHierarchyTree = dynamic(
 );
 
 export default function TeamPage() {
+  const { getCollection } = useLiveContent();
+  const TEAM_MEMBERS = getCollection('team', []);
   const [viewMode, setViewMode] = useState('grid');
   const [selectedFilter, setSelectedFilter] = useState('all');
   const { photos } = useTeamPhotos();
@@ -169,7 +171,7 @@ export default function TeamPage() {
                   key={member.id}
                   member={member}
                   index={idx}
-                  photoUrl={photos[member.id] || null}
+                  photoUrl={member.imageUrl || photos[member.id] || null}
                 />
               ))}
             </div>

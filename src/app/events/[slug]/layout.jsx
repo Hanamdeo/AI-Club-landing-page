@@ -1,13 +1,13 @@
-import { EVENTS } from '@/data/events';
+import { getPublicCollection } from '@/lib/supabase/contentRepository';
 import {
-  SITE_URL,
   createMetadata,
   getEventSchema,
   getBreadcrumbSchema,
 } from '@/lib/seo';
 
 export async function generateMetadata({ params }) {
-  const event = EVENTS.find((e) => e.slug === params?.slug);
+  const events = (await getPublicCollection('events')) || [];
+  const event = events.find((e) => e.slug === params?.slug);
 
   if (!event) {
     return createMetadata({
@@ -31,8 +31,9 @@ export async function generateMetadata({ params }) {
   });
 }
 
-export default function EventDetailLayout({ children, params }) {
-  const event = EVENTS.find((e) => e.slug === params?.slug);
+export default async function EventDetailLayout({ children, params }) {
+  const events = (await getPublicCollection('events')) || [];
+  const event = events.find((e) => e.slug === params?.slug);
 
   if (!event) {
     return children;
