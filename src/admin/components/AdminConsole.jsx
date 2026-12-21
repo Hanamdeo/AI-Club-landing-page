@@ -133,41 +133,76 @@ export default function AdminConsole() {
     if (value.slug === '' && (value.title || value.name || value.topic || value.headline)) {
       value.slug = slugify(value.title || value.name || value.topic || value.headline);
     }
-    const updated = isSingleton ? value : [value];
     if (!value || Array.isArray(value) || typeof value !== 'object') {
       flash('error', 'Record must be a valid object.');
       return;
     }
+
     setBusy(true);
     try {
-      const response = await fetch('/api/admin', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ collection: section, value: updated }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Could not save changes.');
-      setCollections((current) => ({ ...current, [section]: data.value }));
+      // Singletons (about, compute) continue using PUT /api/admin
       if (isSingleton) {
+        const response = await fetch('/api/admin', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ collection: section, value }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Could not save changes.');
+        setCollections((current) => ({ ...current, [section]: data.value }));
         setDraft(clone(data.value));
-      } else {
-        const nextIndex = data.value.findIndex((row) => row.id === value.id);
-        if (nextIndex >= 0) {
-          setSelected(nextIndex);
-          setDraft(clone(data.value[nextIndex]));
-        } else {
-          const fallbackIndex = Math.min(selected, Math.max(0, data.value.length - 1));
-          setSelected(fallbackIndex);
-          setDraft(clone(data.value[fallbackIndex] || {}));
-        }
+        flash('success', `${sectionNames[section] || 'Content'} saved to Supabase.`);
+        return;
       }
-      flash('success', `${sectionNames[section] || 'Content'} saved to Supabase.`);
+
+      // List collections: save ONLY this single record via PATCH + optimistic locking (updated_at)
+      const isNew = Boolean(value._isNew);
+      const expectedUpdatedAt = isNew ? null : selectedItem?.updatedAt || null;
+      const response = await fetch(
+        `/api/admin/${section}/${encodeURIComponent(value.id)}`,
+        {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ record: value, isNew, expectedUpdatedAt }),
+        }
+      );
+      const data = await response.json();
+
+      if (response.status === 409 && data?.conflict && data?.latestItem) {
+        setCollections((current) => ({
+          ...current,
+          [section]: (current[section] || []).map((row) =>
+            row.id === data.latestItem.id ? data.latestItem : row
+          ),
+        }));
+        flash('error', data.error);
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Could not save changes.');
+      }
+
+      const savedItem = data.item;
+      setCollections((current) => ({
+        ...current,
+        [section]: (current[section] || []).map((row) =>
+          row.id === savedItem.id ? savedItem : row
+        ),
+      }));
+      setDraft(clone(savedItem));
+      flash(
+        'success',
+        isNew
+          ? `Created in ${sectionNames[section] || section}.`
+          : `${sectionNames[section] || 'Content'} saved (conflict-safe).`
+      );
     } catch (error) {
       flash('error', error.message);
     } finally {
       setBusy(false);
     }
-  }, [draft, flash, isSingleton, section, sectionNames, selected]);
+  }, [draft, flash, isSingleton, section, sectionNames, selectedItem]);
 
   useEffect(() => {
     if (state !== 'ready') return undefined;
@@ -210,14 +245,41 @@ export default function AdminConsole() {
       setDraft((d) => ({ ...d, featured: nextFeatured }));
     }
 
+    if (item._isNew) return;
+
     try {
       const response = await fetch(`/api/admin/${section}/${encodeURIComponent(item.id)}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ featured: nextFeatured }),
+        body: JSON.stringify({
+          featured: nextFeatured,
+          expectedUpdatedAt: item.updatedAt || null,
+        }),
       });
       const data = await response.json();
+      if (response.status === 409 && data?.latestItem) {
+        setCollections((current) => ({
+          ...current,
+          [section]: current[section].map((row, idx) =>
+            idx === index ? data.latestItem : row
+          ),
+        }));
+        if (index === selected) setDraft(clone(data.latestItem));
+        flash('error', 'Someone else updated this item. Refreshed to latest version.');
+        return;
+      }
       if (!response.ok) throw new Error(data.error || 'Could not update featured status.');
+      if (data.item) {
+        setCollections((current) => ({
+          ...current,
+          [section]: current[section].map((row, idx) =>
+            idx === index ? data.item : row
+          ),
+        }));
+        if (index === selected) {
+          setDraft((d) => ({ ...d, featured: data.item.featured, updatedAt: data.item.updatedAt }));
+        }
+      }
       flash(
         'success',
         nextFeatured
@@ -275,6 +337,8 @@ export default function AdminConsole() {
   function createRecord() {
     guardNavigation(() => {
       const blank = blankRecord(entries[0] || NEW_ITEM_SHAPES[section] || {}, section);
+      blank._isNew = true;
+      delete blank.updatedAt;
       if ('featured' in blank) blank.featured = false;
       if (section === 'team') {
         const minSort = entries.reduce(
@@ -296,6 +360,17 @@ export default function AdminConsole() {
     const target = entries[selected];
     if (!target?.id) return;
     setConfirmDelete(false);
+
+    if (target._isNew) {
+      const next = entries.filter((_, index) => index !== selected);
+      const nextIndex = Math.max(0, selected - 1);
+      setCollections((current) => ({ ...current, [section]: next }));
+      setSelected(nextIndex);
+      setDraft(clone(next[nextIndex] || {}));
+      flash('info', 'Unsaved draft removed.');
+      return;
+    }
+
     setBusy(true);
     try {
       const response = await fetch(`/api/admin/${section}/${encodeURIComponent(target.id)}`, {

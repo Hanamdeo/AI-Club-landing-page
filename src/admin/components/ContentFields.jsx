@@ -54,7 +54,7 @@ export default function ContentFields({
       )}
 
       {Object.entries(value)
-        .filter(([key]) => key !== 'id' && key !== 'imagePath' && key !== 'sortOrder')
+        .filter(([key]) => !['id', 'imagePath', 'sortOrder', 'updatedAt', '_isNew'].includes(key))
         .map(([key, child]) => {
           const nextPath = [...path, key];
           const label = humanize(key);

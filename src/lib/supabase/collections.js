@@ -81,9 +81,11 @@ const bool = (v) => Boolean(v);
 
 export function fromDb(collection, row) {
   if (!row) return row;
+  const meta = row.updated_at ? { updatedAt: row.updated_at } : {};
   switch (collection) {
     case 'events':
       return {
+        ...meta,
         id: row.id,
         slug: row.slug || row.id,
         title: row.title,
@@ -105,6 +107,7 @@ export function fromDb(collection, row) {
       };
     case 'projects':
       return {
+        ...meta,
         id: row.id,
         title: row.title,
         description: row.description,
@@ -120,6 +123,7 @@ export function fromDb(collection, row) {
       };
     case 'team':
       return {
+        ...meta,
         id: row.id,
         name: row.name,
         role: row.role,
@@ -141,6 +145,7 @@ export function fromDb(collection, row) {
       };
     case 'discussions':
       return {
+        ...meta,
         id: row.id,
         topic: row.topic,
         abstract: row.abstract,
@@ -160,6 +165,7 @@ export function fromDb(collection, row) {
       };
     case 'research':
       return {
+        ...meta,
         id: row.id,
         title: row.title,
         lead: row.lead,
@@ -171,6 +177,7 @@ export function fromDb(collection, row) {
       };
     case 'news':
       return {
+        ...meta,
         id: row.id,
         headline: row.headline,
         summary: row.summary,
@@ -184,6 +191,7 @@ export function fromDb(collection, row) {
       };
     case 'announcements':
       return {
+        ...meta,
         id: row.id,
         title: row.title,
         content: row.content,
@@ -197,6 +205,7 @@ export function fromDb(collection, row) {
       };
     case 'blog':
       return {
+        ...meta,
         id: row.id,
         slug: row.slug || row.id,
         title: row.title,
@@ -214,6 +223,7 @@ export function fromDb(collection, row) {
       };
     case 'gallery':
       return {
+        ...meta,
         id: row.id,
         title: row.title,
         category: row.category,
