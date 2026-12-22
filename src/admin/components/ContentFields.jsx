@@ -54,7 +54,7 @@ export default function ContentFields({
       )}
 
       {Object.entries(value)
-        .filter(([key]) => !['id', 'imagePath', 'sortOrder', 'updatedAt', '_isNew'].includes(key))
+        .filter(([key]) => !['id', 'imagePath', 'sortOrder', 'updatedAt', '_isNew', 'statusCode'].includes(key))
         .map(([key, child]) => {
           const nextPath = [...path, key];
           const label = humanize(key);
@@ -184,7 +184,7 @@ export default function ContentFields({
           const isDate = /^(date|endDate|publishDate|publishedDate|expiresAt)$/i.test(key);
           const isLink = /url|github|linkedin|website|image/i.test(key);
           const isEmail = /email/i.test(key);
-          const isStatus = /^(status|statusCode|registrationStatus)$/i.test(key);
+          const isStatus = /^(status|registrationStatus)$/i.test(key);
           const stringValue = child == null ? '' : String(child);
           const options = isStatus
             ? [
