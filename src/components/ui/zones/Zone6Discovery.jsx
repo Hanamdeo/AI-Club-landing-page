@@ -14,6 +14,7 @@ import { audioManager } from '@/utils/audioManager';
 export default function Zone6Discovery({ onReturnTop }) {
   const { getCollection } = useLiveContent();
   const CLUB_INFO = getCollection('about', {});
+  const socials = CLUB_INFO?.socials || {};
   const [inquirySent, setInquirySent] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
@@ -175,18 +176,26 @@ export default function Zone6Discovery({ onReturnTop }) {
             <div className="pt-4 border-t border-white/[0.10] mt-4 flex items-center justify-between text-xs text-slate-300 pointer-events-auto">
               <span className="font-mono text-[10px]">FACILITY CHANNELS:</span>
               <div className="flex items-center gap-4">
-                <a href={CLUB_INFO.socials.github} target="_blank" rel="noreferrer" className="hover:text-white transition-colors" aria-label="GitHub">
-                  <Github className="w-4 h-4" />
-                </a>
-                <a href={CLUB_INFO.socials.discord} target="_blank" rel="noreferrer" className="hover:text-white transition-colors" aria-label="Discord">
-                  <Discord className="w-4 h-4" />
-                </a>
-                <a href={CLUB_INFO.socials.linkedin} target="_blank" rel="noreferrer" className="hover:text-white transition-colors" aria-label="LinkedIn">
-                  <Linkedin className="w-4 h-4" />
-                </a>
-                <a href={CLUB_INFO.socials.twitter} target="_blank" rel="noreferrer" className="hover:text-white transition-colors" aria-label="Twitter / X">
-                  <Twitter className="w-4 h-4" />
-                </a>
+                {socials.github && (
+                  <a href={socials.github} target="_blank" rel="noreferrer" className="hover:text-white transition-colors" aria-label="GitHub">
+                    <Github className="w-4 h-4" />
+                  </a>
+                )}
+                {socials.discord && (
+                  <a href={socials.discord} target="_blank" rel="noreferrer" className="hover:text-white transition-colors" aria-label="Discord">
+                    <Discord className="w-4 h-4" />
+                  </a>
+                )}
+                {socials.linkedin && (
+                  <a href={socials.linkedin} target="_blank" rel="noreferrer" className="hover:text-white transition-colors" aria-label="LinkedIn">
+                    <Linkedin className="w-4 h-4" />
+                  </a>
+                )}
+                {socials.twitter && (
+                  <a href={socials.twitter} target="_blank" rel="noreferrer" className="hover:text-white transition-colors" aria-label="Twitter / X">
+                    <Twitter className="w-4 h-4" />
+                  </a>
+                )}
               </div>
             </div>
           </div>
