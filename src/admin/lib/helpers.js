@@ -7,7 +7,15 @@ export const labelFor = (item, index) =>
   `Record ${index + 1}`;
 
 export const metaForItem = (item) => {
-  const badge = item?.category || item?.status || item?.domain || null;
+  const baseBadge = item?.category || item?.status || item?.domain || null;
+  let badge = baseBadge;
+  if (item?.registrationStatus && item?.category) {
+    const lifecycle =
+      item?.status && ['past', 'cancelled', 'closed'].includes(String(item.status).toLowerCase())
+        ? String(item.status).toUpperCase()
+        : String(item.registrationStatus).toUpperCase();
+    badge = `${item.category} · ${lifecycle}`;
+  }
   const sub =
     item?.date ||
     item?.publishDate ||

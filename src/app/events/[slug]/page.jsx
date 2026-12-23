@@ -13,7 +13,8 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { getPublicCollection } from '@/lib/supabase/contentRepository';
-import { isPast, formatEventDateRange } from '@/lib/dateUtils';
+import { formatEventDateRange } from '@/lib/dateUtils';
+import { getEventRegistrationState } from '@/lib/eventStatus';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,9 +29,14 @@ export default async function EventDetailPage({ params }) {
     notFound();
   }
 
-  const isEventConcluded = isPast(event.date, event.endDate);
-  const isRegistrationOpen =
-    event.registrationStatus === 'open' && !isEventConcluded && Boolean(event.registrationUrl);
+  const {
+    isConcluded: isEventConcluded,
+    isClosed: isRegistrationClosed,
+    isWaitlist: isRegistrationWaitlist,
+    isRegistrationOpen,
+    safeRegistrationUrl,
+    detailBadgeLabel,
+  } = getEventRegistrationState(event);
   const dateDisplay = formatEventDateRange(event.date, event.endDate);
 
   return (
@@ -84,11 +90,7 @@ export default async function EventDetailPage({ params }) {
               }`}
             >
               <span className="w-2 h-2 rounded-full bg-current animate-pulse" />
-              {isEventConcluded
-                ? 'OPERATION CONCLUDED'
-                : isRegistrationOpen
-                ? 'CLEARANCE OPEN // ACTIVE'
-                : 'SCHEDULED // INTAKE PENDING'}
+              {detailBadgeLabel}
             </span>
           </div>
 
@@ -173,9 +175,9 @@ export default async function EventDetailPage({ params }) {
                 {event.seats || 'Open Capacity'}
               </span>
 
-              {isRegistrationOpen && event.registrationUrl ? (
+              {isRegistrationOpen && safeRegistrationUrl ? (
                 <a
-                  href={event.registrationUrl}
+                  href={safeRegistrationUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#FFFFFF] to-[#E2E8F0] hover:brightness-95 text-black events-mono-btn transition-all shadow-[0_0_14px_rgba(255,255,255,0.4)] font-bold"
@@ -185,7 +187,13 @@ export default async function EventDetailPage({ params }) {
                 </a>
               ) : (
                 <div className="w-full py-3 px-4 rounded-xl bg-white/[0.04] border border-white/10 text-xs font-mono text-slate-300">
-                  {isEventConcluded ? 'REGISTRATION CONCLUDED' : 'INTAKE DETAILS ANNOUNCING SOON'}
+                  {isEventConcluded
+                    ? 'REGISTRATION CONCLUDED'
+                    : isRegistrationClosed
+                    ? 'REGISTRATION CLOSED'
+                    : isRegistrationWaitlist
+                    ? 'WAITLIST ONLY'
+                    : 'INTAKE DETAILS ANNOUNCING SOON'}
                 </div>
               )}
             </div>
