@@ -32,6 +32,8 @@ pnpm-debug.log*
 .env*.local
 .env
 .env.local
+.local-admin.json
+.local-content.json
 .env.development.local
 .env.test.local
 .env.production.local

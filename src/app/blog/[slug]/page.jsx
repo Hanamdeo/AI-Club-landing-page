@@ -15,9 +15,11 @@ import {
   ExternalLink,
   ShieldCheck,
 } from 'lucide-react';
-import { BLOG_POSTS } from '@/data/blog';
+import { useLiveContent } from '@/components/providers/ContentProvider';
 
 export default function BlogDetailPage() {
+  const { getCollection } = useLiveContent();
+  const BLOG_POSTS = getCollection('blog', []);
   const params = useParams();
   const slug = params?.slug;
   const post = BLOG_POSTS.find((p) => p.slug === slug);

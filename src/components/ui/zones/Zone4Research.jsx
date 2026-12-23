@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Radio, ArrowRight, ArrowDown, BookOpen, ChevronRight, Cpu } from 'lucide-react';
-import { RESEARCH_TRACKS, COMPUTE_SPECS } from '@/data/research';
+import { useLiveContent } from '@/components/providers/ContentProvider';
 import { audioManager } from '@/utils/audioManager';
 
 /**
@@ -12,11 +12,15 @@ import { audioManager } from '@/utils/audioManager';
  * Content revealed: AI research, learning initiatives and resources.
  */
 export default function Zone4Research({ onNextZone }) {
-  const [activeTab, setActiveTab] = useState(RESEARCH_TRACKS[0].id);
+  const { getCollection, getFeatured } = useLiveContent();
+  const RESEARCH_TRACKS = getFeatured('research');
+  const COMPUTE_SPECS = getCollection('compute', {});
+  const [activeTab, setActiveTab] = useState(RESEARCH_TRACKS[0]?.id || '');
 
   const currentTrack =
     RESEARCH_TRACKS.find((d) => d.id === activeTab) ||
-    RESEARCH_TRACKS[0];
+    RESEARCH_TRACKS[0] ||
+    null;
 
   return (
     <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 select-text font-sans safe-viewport-card custom-scrollbar pointer-events-auto">

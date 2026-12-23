@@ -3,7 +3,7 @@
 import React, { useCallback } from 'react';
 import Image from 'next/image';
 import { ArrowDown } from 'lucide-react';
-import { CLUB_INFO } from '@/data/clubInfo';
+import { useLiveContent } from '@/components/providers/ContentProvider';
 import { audioManager } from '@/utils/audioManager';
 import RobotFace from '@/components/ui/RobotFace';
 
@@ -16,6 +16,8 @@ import RobotFace from '@/components/ui/RobotFace';
  *   in refined monochrome silver/slate.
  */
 export default function Zone1Hero({ onExploreClick }) {
+  const { getCollection } = useLiveContent();
+  const CLUB_INFO = getCollection('about', {});
   const handleEnter = useCallback(() => {
     audioManager.playWhoosh();
     if (onExploreClick) onExploreClick();

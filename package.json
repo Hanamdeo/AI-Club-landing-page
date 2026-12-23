@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --hostname 127.0.0.1",
+    "admin": "node scripts/start-admin.js",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
@@ -13,6 +14,8 @@
   "dependencies": {
     "@react-three/drei": "^9.117.0",
     "@react-three/fiber": "^8.17.10",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.1",
     "gsap": "^3.12.5",
     "lenis": "^1.1.18",
     "lucide-react": "^0.460.0",

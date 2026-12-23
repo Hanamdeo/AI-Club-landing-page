@@ -16,11 +16,13 @@ import {
   Calendar,
   ExternalLink,
 } from 'lucide-react';
-import { CLUB_INFO } from '@/data/clubInfo';
+import { useLiveContent } from '@/components/providers/ContentProvider';
 import { audioManager } from '@/utils/audioManager';
 import RobotFace from '@/components/ui/RobotFace';
 
 export default function AboutPage() {
+  const { getCollection } = useLiveContent();
+  const CLUB_INFO = getCollection('about', {});
   // Explicitly curated actual technical tracks maintained by AI Club (PRD 4.2 compliance)
   const actualTracks = [
     {
@@ -70,12 +72,14 @@ export default function AboutPage() {
 
   return (
     <main className="relative min-h-screen bg-[#07090A] text-white font-manrope pt-24 sm:pt-28 pb-20 sm:pb-24 px-4 sm:px-8 md:px-12 lg:px-16 overflow-hidden">
-      {/* Background Architectural Ambience - clean neutral */}
-      <div className="absolute inset-0 bg-facility-grid opacity-15 pointer-events-none" />
+      {/* Background Architectural Ambience */}
+      <div className="absolute inset-0 bg-facility-grid opacity-20 pointer-events-none" />
+      <div className="absolute top-1/4 right-1/3 w-96 h-96 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.08)_0%,transparent_70%)] pointer-events-none" />
+      <div className="absolute bottom-1/4 left-1/4 w-80 h-80 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.06)_0%,transparent_70%)] pointer-events-none" />
 
       <div className="relative z-10 max-w-6xl mx-auto">
         {/* Master Page Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-12 border-b border-white/10 pb-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-12 border-b border-[rgba(255,255,255,0.18)] pb-8">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5 text-center sm:text-left">
             <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border border-white/20 shadow-[0_0_20px_rgba(0,0,0,0.8)] shrink-0 bg-black">
               <Image
@@ -91,8 +95,7 @@ export default function AboutPage() {
               <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-barlow-condensed font-bold uppercase tracking-tight text-white leading-tight">
                 ABOUT AI CLUB
               </h1>
-              {/* Place 1: Subtle blue accent in header tagline */}
-              <p className="text-xs sm:text-sm font-mono text-[#55DFFF] uppercase tracking-wider mt-1">
+              <p className="text-xs sm:text-sm font-mono text-[#E2E8F0] uppercase tracking-wider mt-1">
                 PIONEERING THE AI REVOLUTION • MITS-DU GWALIOR
               </p>
               <p className="text-sm sm:text-base text-slate-300 font-manrope mt-2 max-w-2xl leading-relaxed">
@@ -101,8 +104,8 @@ export default function AboutPage() {
             </div>
           </div>
 
-          <div className="p-3.5 sm:p-4 px-4 sm:px-6 rounded-2xl bg-[#0C1014]/90 border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.5)] self-stretch sm:self-start md:self-auto flex items-center gap-3.5 sm:gap-4 text-left w-full sm:w-auto">
-            <RobotFace variant="friendly" size={44} className="shrink-0 drop-shadow-[0_2px_10px_rgba(85,223,255,0.25)]" />
+          <div className="p-3.5 sm:p-4 px-4 sm:px-6 rounded-2xl bg-[#0C1014]/90 border border-[rgba(255,255,255,0.22)] shadow-[0_8px_32px_rgba(0,0,0,0.5)] self-stretch sm:self-start md:self-auto flex items-center gap-3.5 sm:gap-4 text-left w-full sm:w-auto">
+            <RobotFace variant="friendly" size={44} className="shrink-0 drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)]" />
             <div className="min-w-0 flex-1">
               <span className="block text-[9px] font-mono text-slate-400 uppercase tracking-widest">
                 CAMPUS BASE
@@ -152,8 +155,7 @@ export default function AboutPage() {
                 key={pillar.code}
                 className="p-6 rounded-2xl bg-[#0C1014]/85 border border-white/10 relative overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.4)]"
               >
-                {/* Place 2: Number in Signature Shade of Blue (No hover animation) */}
-                <span className="text-4xl font-barlow-condensed font-bold text-[#55DFFF]/45 absolute top-4 right-4 select-none">
+                <span className="text-4xl font-barlow-condensed font-bold text-white/20 absolute top-4 right-4 select-none">
                   {pillar.code}
                 </span>
                 <h3 className="text-lg font-barlow-condensed font-bold uppercase text-white mb-2">
@@ -279,10 +281,10 @@ export default function AboutPage() {
           </p>
         </div>
 
-        {/* Bottom Call to Action - Place 3: Subtle Blue Accent on the Primary Button */}
-        <div className="p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl bg-[#0C1014] border border-white/10 flex flex-col md:flex-row items-center justify-between gap-6 shadow-[0_8px_32px_rgba(0,0,0,0.6)] text-center md:text-left">
+        {/* Bottom Call to Action */}
+        <div className="p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl bg-[#0C1014]/90 border border-white/10 flex flex-col md:flex-row items-center justify-between gap-6 shadow-[0_8px_32px_rgba(0,0,0,0.6)] text-center md:text-left">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 min-w-0">
-            <RobotFace variant="analytical" size={48} className="shrink-0 drop-shadow-[0_2px_12px_rgba(85,223,255,0.25)]" />
+            <RobotFace variant="analytical" size={48} className="shrink-0 drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)]" />
             <div className="min-w-0">
               <h3 className="text-xl sm:text-2xl md:text-3xl font-barlow-condensed font-bold uppercase text-white tracking-tight mb-2 break-words">
                 MEET THE STUDENT LEADS & MENTORS
@@ -295,7 +297,7 @@ export default function AboutPage() {
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 w-full md:w-auto">
             <Link
               href="/team"
-              className="flex-1 sm:flex-initial text-center px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#55DFFF] to-[#24BFEA] text-black font-bold text-xs font-mono shadow-[0_0_14px_rgba(85,223,255,0.3)] hover:brightness-110 transition-all whitespace-nowrap"
+              className="flex-1 sm:flex-initial text-center px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#FFFFFF] to-[#E2E8F0] text-black font-bold text-xs font-mono shadow-[0_0_14px_rgba(255,255,255,0.4)] hover:brightness-95 transition-all whitespace-nowrap"
             >
               VIEW TEAM CADRE ➔
             </Link>

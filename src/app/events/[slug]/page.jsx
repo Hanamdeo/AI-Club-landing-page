@@ -12,19 +12,17 @@ import {
   Users,
   ExternalLink,
 } from 'lucide-react';
-import { EVENTS } from '@/data/events';
-import { getEventBySlug } from '@/lib/contentSelectors';
+import { getPublicCollection } from '@/lib/supabase/contentRepository';
 import { isPast, formatEventDateRange } from '@/lib/dateUtils';
 
-export async function generateStaticParams() {
-  return EVENTS.flatMap((e) => [
-    { slug: e.slug },
-    { slug: e.id },
-  ]);
-}
+export const dynamic = 'force-dynamic';
 
-export default function EventDetailPage({ params }) {
-  const event = getEventBySlug(params.slug);
+export default async function EventDetailPage({ params }) {
+  const events = (await getPublicCollection('events')) || [];
+  const event =
+    events.find((ev) => ev.slug === params.slug || ev.id === params.slug) ||
+    events.find((ev) => String(ev.id || '').toLowerCase() === String(params.slug || '').toLowerCase()) ||
+    null;
 
   if (!event) {
     notFound();
@@ -68,7 +66,7 @@ export default function EventDetailPage({ params }) {
         </Link>
 
         {/* Header Hero Card */}
-        <div className="p-5 sm:p-8 md:p-10 rounded-3xl bg-[#0D1012]/95 border border-white/[0.1] shadow-[0_8px_32px_rgba(0,0,0,0.85)] mb-8">
+        <div className="p-5 sm:p-8 md:p-10 rounded-3xl bg-[#0C1014]/90 border border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.4)] mb-8">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             {/* Category Badge: IBM Plex Mono */}
             <span className="events-mono-meta px-3 py-1 rounded-full bg-[#FFFFFF]/15 border border-[#FFFFFF]/35 text-white font-semibold">
@@ -105,7 +103,7 @@ export default function EventDetailPage({ params }) {
           </p>
 
           {/* Quick Info Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 p-4 sm:p-5 rounded-2xl bg-[#080A0C] border border-white/[0.08] text-xs font-events-mono">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 p-4 sm:p-5 rounded-2xl bg-[#07090A]/80 border border-white/[0.06] text-xs font-events-mono">
             <div className="flex items-center gap-3">
               <Calendar className="w-4 h-4 text-[#FFFFFF] shrink-0" />
               <div>
@@ -137,7 +135,7 @@ export default function EventDetailPage({ params }) {
           {/* Main Details (2 cols) */}
           <div className="lg:col-span-2 space-y-6">
             {/* Prerequisites & Tooling */}
-            <div className="p-6 sm:p-7 rounded-2xl bg-[#0D1012]/90 border border-white/[0.1]">
+            <div className="p-6 sm:p-7 rounded-2xl bg-[#0C1014]/90 border border-white/10">
               <div className="flex items-center gap-2 mb-4 events-mono-meta text-white font-semibold">
                 <ShieldCheck className="w-4 h-4 text-[#FFFFFF]" />
                 <span>PREREQUISITES & CLEARANCE REQUIREMENTS</span>
@@ -148,7 +146,7 @@ export default function EventDetailPage({ params }) {
             </div>
 
             {/* Operational Directive */}
-            <div className="p-6 sm:p-7 rounded-2xl bg-[#0D1012]/90 border border-white/[0.1]">
+            <div className="p-6 sm:p-7 rounded-2xl bg-[#0C1014]/90 border border-white/10">
               <div className="flex items-center gap-2 mb-4 events-mono-meta text-[#FFFFFF] font-semibold">
                 <Cpu className="w-4 h-4 text-[#E2E8F0]" />
                 <span>SYSTEM BRIEFING & CURRICULUM</span>
@@ -167,11 +165,11 @@ export default function EventDetailPage({ params }) {
           {/* Right Sidebar: Registration & Logistics (1 col) */}
           <div className="space-y-6">
             {/* Registration Card */}
-            <div className="p-6 rounded-2xl bg-[#0D1012] border border-[#FFFFFF]/35 shadow-[0_4px_24px_rgba(255,255,255,0.18)] text-center">
+            <div className="p-6 rounded-2xl bg-[#0C1014]/90 border border-white/15 shadow-[0_4px_24px_rgba(0,0,0,0.4)] text-center">
               <span className="events-mono-meta text-slate-400 block mb-1">
                 SEAT AVAILABILITY
               </span>
-              <span className="text-2xl sm:text-3xl font-bold font-events-heading bg-gradient-to-r from-[#FFFFFF] via-[#E2E8F0] to-[#FFFFFF] bg-clip-text text-transparent tracking-wider block mb-4 leading-tight">
+              <span className="text-2xl sm:text-3xl font-bold font-events-heading text-white tracking-wider block mb-4 leading-tight">
                 {event.seats || 'Open Capacity'}
               </span>
 
@@ -180,10 +178,10 @@ export default function EventDetailPage({ params }) {
                   href={event.registrationUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#E2E8F0] via-[#FFFFFF] to-[#E2E8F0] text-[#000000] events-mono-btn transition-all shadow-[0_0_22px_rgba(255,255,255,0.45)] font-black"
+                  className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#FFFFFF] to-[#E2E8F0] hover:brightness-95 text-black events-mono-btn transition-all shadow-[0_0_14px_rgba(255,255,255,0.4)] font-bold"
                 >
                   <span>OFFICIAL REGISTRATION</span>
-                  <ExternalLink className="w-4 h-4 text-[#000000]" />
+                  <ExternalLink className="w-4 h-4 text-black" />
                 </a>
               ) : (
                 <div className="w-full py-3 px-4 rounded-xl bg-white/[0.04] border border-white/10 text-xs font-mono text-slate-300">
@@ -193,7 +191,7 @@ export default function EventDetailPage({ params }) {
             </div>
 
             {/* Coordinator Contact Card */}
-            <div className="p-6 rounded-2xl bg-[#0D1012] border border-white/[0.08]">
+            <div className="p-6 rounded-2xl bg-[#0C1014]/90 border border-white/10">
               <div className="flex items-center gap-2 mb-3 events-mono-meta text-slate-400">
                 <Users className="w-4 h-4 text-white" />
                 <span>OPERATION COORDINATOR</span>

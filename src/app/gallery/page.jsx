@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import { useLiveContent } from '@/components/providers/ContentProvider';
 import {
   Image as ImageIcon,
   ChevronRight,
@@ -15,76 +16,9 @@ import {
 } from 'lucide-react';
 import { audioManager } from '@/utils/audioManager';
 
-export const GALLERY_ITEMS = [
-  {
-    id: 'gal-001',
-    title: 'HACK_AI 36-Hour National Code Sprint',
-    category: 'Hackathons',
-    date: '2026-11-16',
-    caption: 'Student teams prototyping autonomous multi-agent tool harnesses in the main compute auditorium.',
-    eventSlug: 'hack-ai-national-hackathon',
-    eventTitle: 'HACK_AI 36-Hour Hackathon',
-    alt: 'Participants working on laptops in a collegiate hackathon code sprint',
-    image: '/images/gallery/hackathon.jpg',
-  },
-  {
-    id: 'gal-002',
-    title: 'CUDA TensorRT Kernel Optimization Lab',
-    category: 'Workshops',
-    date: '2026-10-24',
-    caption: 'Hardware-level profiling on workstation GPUs analyzing warp divergence and shared memory bank conflicts.',
-    eventSlug: 'cuda-kernel-optimization-workshop',
-    eventTitle: 'CUDA Kernel Optimization Workshop',
-    alt: 'High-performance GPU cluster server rack infrastructure',
-    image: '/images/gallery/gpu-lab.jpg',
-  },
-  {
-    id: 'gal-003',
-    title: 'Adversarial Paper Reading Circle: Reasoning Verifiers',
-    category: 'Paper Circles',
-    date: '2026-10-18',
-    caption: 'Deconstructing test-time search algorithms and Monte Carlo Tree Search in seminar room 102.',
-    eventSlug: 'hack-ai-national-hackathon',
-    eventTitle: 'Weekly Reading Group',
-    alt: 'Researchers collaborating in student AI paper reading circle',
-    image: '/images/gallery/reading-group.jpg',
-  },
-  {
-    id: 'gal-004',
-    title: 'Autonomous Quadruped Robot Embodiment Test',
-    category: 'Hardware Labs',
-    date: '2026-09-30',
-    caption: 'Testing ROS2 micro-controllers and SLAM depth cameras on student-assembled companion chassis.',
-    eventSlug: 'hack-ai-national-hackathon',
-    eventTitle: 'Robotics Lab Trials',
-    alt: 'Advanced robotics testing and autonomous companion trials',
-    image: '/images/gallery/robotics.jpg',
-  },
-  {
-    id: 'gal-005',
-    title: 'Agentic Tool Protocol Architecture Showcase',
-    category: 'Demonstrations',
-    date: '2026-09-12',
-    caption: 'Live public demonstration of Model Context Protocol (MCP) servers connected to sandboxed execution kernels.',
-    eventSlug: 'agentic-ai-protocol-symposium',
-    eventTitle: 'Agentic Protocol Symposium',
-    alt: 'Technical symposium presentation on autonomous agentic systems',
-    image: '/images/gallery/agentic.jpg',
-  },
-  {
-    id: 'gal-006',
-    title: 'Model Distillation & Quantization Benchmarks',
-    category: 'Workshops',
-    date: '2026-08-28',
-    caption: 'Benchmarking 4-bit AWQ and GPTQ quantized model checkpoints on consumer laptops.',
-    eventSlug: 'cuda-kernel-optimization-workshop',
-    eventTitle: 'Model Distillation Session',
-    alt: 'Terminal displaying neural network benchmarks and code evaluation metrics',
-    image: '/images/gallery/benchmarks.jpg',
-  },
-];
-
 export default function GalleryPage() {
+  const { getCollection } = useLiveContent();
+  const GALLERY_ITEMS = getCollection('gallery', []);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [lightboxIndex, setLightboxIndex] = useState(null);
 
@@ -171,8 +105,8 @@ export default function GalleryPage() {
                 }}
                 className={`px-3.5 py-1.5 text-xs font-mono rounded-full transition-all cursor-pointer whitespace-nowrap ${
                   active
-                    ? 'bg-[rgba(255,255,255,0.2)] text-white border border-[#FFFFFF] shadow-[0_0_12px_rgba(255,255,255,0.3)] font-semibold'
-                    : 'bg-[#0C1014] text-slate-400 hover:text-white border border-[rgba(255,255,255,0.14)]'
+                    ? 'bg-gradient-to-r from-[#FFFFFF] to-[#E2E8F0] text-black font-bold shadow-[0_0_14px_rgba(255,255,255,0.4)]'
+                    : 'bg-[#0C1014] text-slate-400 hover:text-white border border-white/10'
                 }`}
               >
                 {cat}
@@ -190,9 +124,9 @@ export default function GalleryPage() {
                 try { audioManager.playClick(); } catch {}
                 setLightboxIndex(index);
               }}
-              className="group cursor-pointer rounded-2xl bg-[#0C1014]/90 border border-white/10 hover:border-[#24BFEA]/60 hover:shadow-[0_8px_32px_rgba(36,191,234,0.22)] overflow-hidden transition-all duration-300 flex flex-col justify-between"
+              className="group cursor-pointer rounded-2xl bg-[#0C1014]/90 border border-white/10 hover:border-white/25 hover:shadow-[0_8px_32px_rgba(0,0,0,0.6)] overflow-hidden transition-all duration-300 flex flex-col justify-between"
             >
-              {/* Visual Photo Frame with Dark Website Blue Hover Overlay */}
+              {/* Visual Photo Frame with Obsidian Monochrome Overlay */}
               <div className="relative h-52 w-full overflow-hidden bg-[#07090A]">
                 {/* Real High-Resolution Photo */}
                 <img
@@ -201,8 +135,8 @@ export default function GalleryPage() {
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
 
-                {/* Dark Website Blue Gradient Overlay that deepens on hover */}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#050C12] via-[#05111B]/60 to-[#0A1A28]/40 group-hover:from-[#03090F] group-hover:via-[#051829]/85 group-hover:to-[#07243B]/70 transition-all duration-300 pointer-events-none" />
+                {/* Dark Obsidian Gradient Overlay that deepens on hover */}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#07090A] via-[#0C1014]/55 to-[#07090A]/30 group-hover:from-[#07090A] group-hover:via-[#0C1014]/75 group-hover:to-[#07090A]/50 transition-all duration-300 pointer-events-none" />
 
                 {/* Overlaid Meta Badges & Heading */}
                 <div className="absolute inset-0 p-4 flex flex-col justify-between pointer-events-none">
@@ -210,17 +144,17 @@ export default function GalleryPage() {
                     <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-[#07090A]/85 border border-white/[0.15] text-white backdrop-blur-sm">
                       {item.category}
                     </span>
-                    <div className="w-8 h-8 rounded-full bg-[#07090A]/85 border border-white/[0.15] group-hover:border-[#55DFFF]/60 flex items-center justify-center text-slate-300 group-hover:text-[#55DFFF] transition-colors shadow-md backdrop-blur-sm">
+                    <div className="w-8 h-8 rounded-full bg-[#07090A]/85 border border-white/[0.15] group-hover:border-white/40 flex items-center justify-center text-slate-300 group-hover:text-white transition-colors shadow-md backdrop-blur-sm">
                       <Maximize2 className="w-3.5 h-3.5" />
                     </div>
                   </div>
 
                   <div>
                     <div className="text-[10px] font-mono text-slate-300 flex items-center gap-1.5 mb-1 drop-shadow-md">
-                      <Calendar className="w-3 h-3 text-[#55DFFF]" />
+                      <Calendar className="w-3 h-3 text-[#E2E8F0]" />
                       <span>{item.date}</span>
                     </div>
-                    <h3 className="text-lg font-barlow-condensed font-bold uppercase text-white leading-tight drop-shadow-md group-hover:text-[#55DFFF] transition-colors">
+                    <h3 className="text-lg font-barlow-condensed font-bold uppercase text-white leading-tight drop-shadow-md group-hover:text-[#E2E8F0] transition-colors">
                       {item.title}
                     </h3>
                   </div>
@@ -235,7 +169,7 @@ export default function GalleryPage() {
 
                 <div className="pt-2 border-t border-white/[0.08] flex items-center justify-between text-[11px] font-mono text-slate-400">
                   <span className="truncate">{item.eventTitle}</span>
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#55DFFF] group-hover:translate-x-1 transition-all shrink-0" />
+                  <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-white group-hover:translate-x-1 transition-all shrink-0" />
                 </div>
               </div>
             </div>
@@ -289,7 +223,7 @@ export default function GalleryPage() {
                     e.stopPropagation();
                     handlePrev();
                   }}
-                  className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 p-2 sm:p-2.5 rounded-full bg-black/70 hover:bg-[#55DFFF] hover:text-black border border-white/[0.2] text-white transition-all cursor-pointer shadow-lg"
+                  className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 p-2 sm:p-2.5 rounded-full bg-black/70 hover:bg-white hover:text-black border border-white/[0.2] text-white transition-all cursor-pointer shadow-lg"
                   aria-label="Previous Image"
                 >
                   <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -299,7 +233,7 @@ export default function GalleryPage() {
                     e.stopPropagation();
                     handleNext();
                   }}
-                  className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 p-2 sm:p-2.5 rounded-full bg-black/70 hover:bg-[#55DFFF] hover:text-black border border-white/[0.2] text-white transition-all cursor-pointer shadow-lg"
+                  className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 p-2 sm:p-2.5 rounded-full bg-black/70 hover:bg-white hover:text-black border border-white/[0.2] text-white transition-all cursor-pointer shadow-lg"
                   aria-label="Next Image"
                 >
                   <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -321,7 +255,7 @@ export default function GalleryPage() {
                 <Link
                   href={`/events/${activeItem.eventSlug}`}
                   onClick={closeLightbox}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl btn-glass-cyan text-xs font-mono font-bold transition-all shrink-0 self-start sm:self-auto"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#FFFFFF] to-[#E2E8F0] text-black text-xs font-mono font-bold shadow-[0_0_14px_rgba(255,255,255,0.4)] hover:brightness-95 transition-all shrink-0 self-start sm:self-auto"
                 >
                   <span>VIEW ASSOCIATED EVENT</span>
                   <ExternalLink className="w-3.5 h-3.5" />

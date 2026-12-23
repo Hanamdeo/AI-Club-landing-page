@@ -1,6 +1,5 @@
 import { SITE_URL } from '@/lib/seo';
-import { BLOG_POSTS } from '@/data/blog';
-import { EVENTS } from '@/data/events';
+import { getPublicCollection } from '@/lib/supabase/contentRepository';
 
 /**
  * Next.js App Router dynamic sitemap generator
@@ -74,16 +73,18 @@ export default async function sitemap() {
     },
   ];
 
-  // Dynamic Blog Posts
-  const blogRoutes = BLOG_POSTS.map((post) => ({
+  // Dynamic Blog Posts from Supabase
+  const blogPosts = (await getPublicCollection('blog')) || [];
+  const blogRoutes = blogPosts.map((post) => ({
     url: `${SITE_URL}/blog/${post.slug}`,
     lastModified: post.publishDate ? new Date(post.publishDate).toISOString() : currentDate,
     changeFrequency: 'monthly',
     priority: 0.85,
   }));
 
-  // Dynamic Events
-  const eventRoutes = EVENTS.map((event) => ({
+  // Dynamic Events from Supabase
+  const eventsList = (await getPublicCollection('events')) || [];
+  const eventRoutes = eventsList.map((event) => ({
     url: `${SITE_URL}/events/${event.slug}`,
     lastModified: event.date ? new Date(event.date).toISOString() : currentDate,
     changeFrequency: 'weekly',

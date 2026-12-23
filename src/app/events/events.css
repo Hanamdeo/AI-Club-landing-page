@@ -36,11 +36,11 @@
 .events-page {
   --color-cyan: #FFFFFF;
   --color-blue: #E2E8F0;
-  --color-blue-deep: #08121A;
-  --color-black-deep: #050C12;
-  --color-black-card: #08121A;
+  --color-blue-deep: #0C1014;
+  --color-black-deep: #07090A;
+  --color-black-card: #0C1014;
   --color-white-pure: #FFFFFF;
-  --color-white-off: #F0F6F7;
+  --color-white-off: #E2E8F0;
 
   --font-cs-slade-3d: var(--font-archivo-face), 'Archivo', sans-serif;
   --font-morque-blur: var(--font-archivo-face), 'Archivo', sans-serif;
@@ -77,12 +77,7 @@
   text-transform: uppercase !important;
   letter-spacing: -0.01em !important;
   color: #FFFFFF !important;
-  text-shadow: 
-    1px 1px 0px rgba(255, 255, 255, 0.95),
-    2px 2px 0px rgba(255, 255, 255, 0.85),
-    3px 3px 0px rgba(14, 116, 144, 0.75),
-    4px 4px 0px rgba(8, 47, 73, 0.65),
-    6px 6px 14px rgba(0, 0, 0, 0.95);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
 }
 
 /* Morque Blur Style with Cyan & Blue Glow */
@@ -101,36 +96,30 @@
   -webkit-filter: blur(0.35px);
 }
 
-/* 1. Hero Heading: White to Cyan Gradient with 3D Core Depth */
+/* 1. Hero Heading: Clean Crisp White matching Research & GD Archive */
 .events-page .events-hero-title {
-  font-family: var(--font-cs-slade-3d) !important;
+  font-family: var(--font-heading) !important;
   font-weight: 800 !important;
-  font-size: clamp(32px, 7.5vw, 88px) !important;
-  line-height: 0.95 !important;
-  letter-spacing: -0.015em !important;
+  font-size: clamp(32px, 6.5vw, 76px) !important;
+  line-height: 1.02 !important;
+  letter-spacing: -0.025em !important;
   text-transform: uppercase !important;
   overflow-wrap: break-word !important;
   word-break: break-word !important;
-  background: linear-gradient(135deg, #FFFFFF 0%, #FFFFFF 35%, #CFFAFE 70%, #FFFFFF 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 4px 20px rgba(255, 255, 255, 0.3)) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.9));
+  color: #FFFFFF !important;
 }
 
 /* Detail Page Hero Title */
 .events-page .events-detail-title {
-  font-family: var(--font-cs-slade-3d) !important;
-  font-weight: 700 !important;
+  font-family: var(--font-heading) !important;
+  font-weight: 800 !important;
   font-size: clamp(26px, 5vw, 56px) !important;
-  line-height: 0.98 !important;
-  letter-spacing: -0.015em !important;
+  line-height: 1.02 !important;
+  letter-spacing: -0.025em !important;
   text-transform: uppercase !important;
   overflow-wrap: break-word !important;
   word-break: break-word !important;
-  background: linear-gradient(135deg, #FFFFFF 0%, #FFFFFF 40%, #CFFAFE 75%, #FFFFFF 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 4px 18px rgba(255, 255, 255, 0.28));
+  color: #FFFFFF !important;
 }
 
 .events-page .events-hero-title,

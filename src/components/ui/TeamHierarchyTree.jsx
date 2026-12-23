@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ShieldCheck,
   ChevronDown,
@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { TEAM_HIERARCHY_TREE } from '@/data/team';
+import { useLiveContent } from '@/components/providers/ContentProvider';
 import { audioManager } from '@/utils/audioManager';
 import MemberPhoto from '@/components/ui/MemberPhoto';
 import { useTeamPhotos } from '@/hooks/useTeamPhotos';
@@ -21,6 +21,23 @@ if (typeof window !== 'undefined') {
 }
 
 export default function TeamHierarchyTree({ photos: externalPhotos }) {
+  const { getCollection } = useLiveContent();
+  const teamMembers = getCollection('team', []);
+  const TEAM_HIERARCHY_TREE = useMemo(() => {
+    const l1 = teamMembers.filter((m) => m.level === 'L1');
+    const l2 = teamMembers.filter((m) => m.level === 'L2');
+    const l3 = teamMembers.filter((m) => m.level === 'L3');
+    const l4 = teamMembers.filter((m) => m.level === 'L4');
+    return {
+      levels: [
+        { rows: [{ members: l1[0] ? [l1[0]] : [] }, { members: l1[1] ? [l1[1]] : [] }] },
+        { rows: [{ members: l2 }] },
+        { rows: [{ members: l3 }] },
+        { rows: [{ members: l4.slice(0, 5) }, { members: l4.slice(5) }] },
+      ],
+    };
+  }, [teamMembers]);
+
   const containerRef = useRef(null);
   const treeRef = useRef(null);
   const spineRef = useRef(null);
@@ -187,22 +204,26 @@ export default function TeamHierarchyTree({ photos: externalPhotos }) {
 
           {/* President Card */}
           <div className="max-w-[340px] sm:max-w-[360px] mx-auto mb-8 sm:mb-10">
-            <MemberNodeCard
-              member={TEAM_HIERARCHY_TREE.levels[0].rows[0].members[0]}
-              photoUrl={photos[TEAM_HIERARCHY_TREE.levels[0].rows[0].members[0]?.id] || null}
-              prominent
-              onClick={() => setSelectedMember(TEAM_HIERARCHY_TREE.levels[0].rows[0].members[0])}
-            />
+            {TEAM_HIERARCHY_TREE.levels[0].rows[0].members[0] && (
+              <MemberNodeCard
+                member={TEAM_HIERARCHY_TREE.levels[0].rows[0].members[0]}
+                photoUrl={TEAM_HIERARCHY_TREE.levels[0].rows[0].members[0]?.imageUrl || photos[TEAM_HIERARCHY_TREE.levels[0].rows[0].members[0]?.id] || null}
+                prominent
+                onClick={() => setSelectedMember(TEAM_HIERARCHY_TREE.levels[0].rows[0].members[0])}
+              />
+            )}
           </div>
 
           {/* Vice President Card */}
           <div className="max-w-[340px] sm:max-w-[360px] mx-auto">
-            <MemberNodeCard
-              member={TEAM_HIERARCHY_TREE.levels[0].rows[1].members[0]}
-              photoUrl={photos[TEAM_HIERARCHY_TREE.levels[0].rows[1].members[0]?.id] || null}
-              prominent
-              onClick={() => setSelectedMember(TEAM_HIERARCHY_TREE.levels[0].rows[1].members[0])}
-            />
+            {TEAM_HIERARCHY_TREE.levels[0].rows[1].members[0] && (
+              <MemberNodeCard
+                member={TEAM_HIERARCHY_TREE.levels[0].rows[1].members[0]}
+                photoUrl={TEAM_HIERARCHY_TREE.levels[0].rows[1].members[0]?.imageUrl || photos[TEAM_HIERARCHY_TREE.levels[0].rows[1].members[0]?.id] || null}
+                prominent
+                onClick={() => setSelectedMember(TEAM_HIERARCHY_TREE.levels[0].rows[1].members[0])}
+              />
+            )}
           </div>
         </section>
 

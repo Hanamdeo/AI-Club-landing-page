@@ -1,13 +1,13 @@
-import { BLOG_POSTS } from '@/data/blog';
+import { getPublicCollection } from '@/lib/supabase/contentRepository';
 import {
-  SITE_URL,
   createMetadata,
   getBlogPostingSchema,
   getBreadcrumbSchema,
 } from '@/lib/seo';
 
 export async function generateMetadata({ params }) {
-  const post = BLOG_POSTS.find((p) => p.slug === params?.slug);
+  const posts = (await getPublicCollection('blog')) || [];
+  const post = posts.find((p) => p.slug === params?.slug);
 
   if (!post) {
     return createMetadata({
@@ -28,8 +28,9 @@ export async function generateMetadata({ params }) {
   });
 }
 
-export default function BlogPostLayout({ children, params }) {
-  const post = BLOG_POSTS.find((p) => p.slug === params?.slug);
+export default async function BlogPostLayout({ children, params }) {
+  const posts = (await getPublicCollection('blog')) || [];
+  const post = posts.find((p) => p.slug === params?.slug);
 
   if (!post) {
     return children;
