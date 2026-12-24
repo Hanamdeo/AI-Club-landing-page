@@ -16,6 +16,7 @@ import { ANNOUNCEMENTS } from '@/data/announcements';
 import { TEAM_MEMBERS } from '@/data/team';
 import { CLUB_INFO } from '@/data/clubInfo';
 import { isPast, getNow } from './dateUtils';
+import { resolveEventStatus, getEventRegistrationState } from './eventStatus';
 
 let liveSnapshot = null;
 
@@ -43,15 +44,6 @@ const getClubInfoSource = () =>
   liveSnapshot?.about && typeof liveSnapshot.about === 'object' ? liveSnapshot.about : CLUB_INFO;
 
 /**
- * Resolve event status dynamically based on current date
- */
-function resolveEventStatus(event) {
-  if (event.status === 'cancelled') return 'cancelled';
-  if (isPast(event.date)) return 'past';
-  return 'upcoming';
-}
-
-/**
  * Resolve discussion status dynamically
  */
 function resolveDiscussionStatus(gd) {
@@ -69,12 +61,14 @@ export function getAllEvents() {
   }));
 }
 
+export { resolveEventStatus, getEventRegistrationState };
+
 /**
  * Get upcoming events, prioritizing featured items first
  */
 export function getUpcomingEvents() {
   return getAllEvents()
-    .filter((ev) => ev.status === 'upcoming')
+    .filter((ev) => ev.status === 'upcoming' || ev.status === 'open')
     .sort((a, b) => {
       if (a.featured && !b.featured) return -1;
       if (!a.featured && b.featured) return 1;
