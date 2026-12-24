@@ -2855,3 +2855,378 @@
     animation: none !important;
   }
 }
+
+/* =====================================================================
+ * Dynamic Event Registration & QR Code Manager
+ * ===================================================================== */
+.admin-link-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border: 1px solid var(--admin-line);
+  border-radius: 7px;
+  background: var(--admin-surface);
+  color: var(--admin-text-soft);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.admin-link-back:hover {
+  border-color: var(--admin-line-strong);
+  color: var(--admin-text);
+  background: var(--admin-surface-2);
+}
+
+.admin-reg-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px;
+  margin-bottom: 18px;
+  border: 1px solid var(--admin-line);
+  border-radius: 12px;
+  background: var(--admin-surface);
+}
+
+.admin-reg-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--admin-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.admin-reg-tab:hover {
+  color: var(--admin-text);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.admin-reg-tab.active {
+  background: var(--admin-accent);
+  color: var(--admin-accent-ink);
+}
+
+.admin-reg-section {
+  display: grid;
+  gap: 16px;
+}
+
+.admin-reg-builder-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+}
+
+.admin-reg-builder-head h2 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--admin-text-soft);
+}
+
+.admin-reg-fields-list {
+  display: grid;
+  gap: 12px;
+}
+
+.admin-reg-field-card {
+  border: 1px solid var(--admin-line);
+  border-radius: 12px;
+  background: var(--admin-surface);
+  padding: 14px 16px;
+  transition: border-color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
+}
+
+.admin-reg-field-card:hover {
+  border-color: var(--admin-line-strong);
+}
+
+.admin-reg-field-card.dragging {
+  opacity: 0.55;
+  border-style: dashed;
+  border-color: var(--admin-accent);
+}
+
+.admin-reg-field-draft {
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.38);
+  background: var(--admin-surface-2);
+}
+
+.admin-reg-field-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--admin-line);
+}
+
+.admin-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--admin-muted);
+  font-size: 11px;
+  cursor: grab;
+  user-select: none;
+}
+
+.admin-drag-handle:active {
+  cursor: grabbing;
+}
+
+.admin-drag-handle strong {
+  color: var(--admin-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-reg-field-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Live Preview */
+.admin-reg-preview-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 12px 0;
+}
+
+.admin-reg-preview-card {
+  width: min(680px, 100%);
+  border: 1px solid var(--admin-line);
+  border-radius: 16px;
+  background: #07090a;
+  padding: 24px;
+}
+
+/* QR Code Panel */
+.admin-qr-panel {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  padding: 24px;
+  border: 1px solid var(--admin-line);
+  border-radius: 14px;
+  background: var(--admin-surface);
+}
+
+.admin-qr-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  aspect-ratio: 1 / 1;
+}
+
+.admin-qr-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.admin-qr-info h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  color: var(--admin-text);
+}
+
+.admin-qr-info p {
+  margin: 0 0 14px;
+  color: var(--admin-muted);
+  font-size: 13px;
+}
+
+.admin-qr-url {
+  padding: 10px 12px;
+  border: 1px solid var(--admin-line);
+  border-radius: 8px;
+  background: var(--admin-bg);
+  margin-bottom: 16px;
+  overflow-x: auto;
+}
+
+.admin-qr-url code {
+  color: var(--admin-text-soft);
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.admin-qr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-qr-actions a.admin-secondary-button {
+  text-decoration: none;
+}
+
+/* Stats Grid */
+.admin-reg-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.admin-reg-stat {
+  border: 1px solid var(--admin-line);
+  border-radius: 12px;
+  background: var(--admin-surface);
+  padding: 14px 16px;
+  display: grid;
+  gap: 6px;
+}
+
+.admin-reg-stat span {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--admin-dim);
+}
+
+.admin-reg-stat strong {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--admin-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Toolbar */
+.admin-reg-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-reg-search {
+  flex: 1 1 220px;
+  min-width: 180px;
+  padding: 9px 12px;
+  border: 1px solid var(--admin-line);
+  border-radius: 8px;
+  background: var(--admin-surface);
+  color: var(--admin-text);
+  font-size: 12.5px;
+  outline: none;
+}
+
+.admin-reg-search:focus {
+  border-color: var(--admin-line-strong);
+}
+
+/* Participant Table */
+.admin-reg-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--admin-line);
+  border-radius: 12px;
+  background: var(--admin-surface);
+}
+
+.admin-reg-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.admin-reg-table th,
+.admin-reg-table td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--admin-line);
+  vertical-align: middle;
+}
+
+.admin-reg-table th {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--admin-dim);
+  background: var(--admin-surface-2);
+}
+
+.admin-reg-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-reg-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.admin-reg-table code {
+  color: var(--admin-text-soft);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Detail Modal Rows */
+.admin-reg-detail-row {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  border: 1px solid var(--admin-line);
+  border-radius: 8px;
+  background: var(--admin-bg);
+}
+
+.admin-reg-detail-row span {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--admin-dim);
+}
+
+.admin-reg-detail-row strong {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--admin-text);
+  word-break: break-word;
+}
+
+@media (max-width: 980px) {
+  .admin-reg-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .admin-qr-panel {
+    grid-template-columns: 1fr;
+  }
+  .admin-qr-box {
+    max-width: 260px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-reg-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-reg-preview-card {
+    padding: 16px;
+  }
+}
