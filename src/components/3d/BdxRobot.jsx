@@ -12,15 +12,54 @@ function lerpAngle(from, to, t) {
   return from + shortest * t;
 }
 
-// Facility corridor spline control points across 6 Progressive Depth Zones (Right Docked on Desktop)
+// Facility corridor spline control points across 6 Progressive Depth Zones
+// Desktop alternates lanes cleanly (Right -> Left -> Right -> Left -> Right -> Left)
+// so NEX-01 always floats on the opposite side of the incoming HUD card.
 const DESKTOP_CONTROL_POINTS = [
-  new THREE.Vector3(1.35, 1.20, 7.8),    // p = 0.00: Zone 01 Entry threshold (docked right, corridor completely clear)
-  new THREE.Vector3(1.20, 1.20, -1.0),   // p = 0.20: Zone 02
-  new THREE.Vector3(1.10, 1.20, -13.0),  // p = 0.40: Zone 03
-  new THREE.Vector3(1.05, 1.20, -24.0),  // p = 0.60: Zone 04
-  new THREE.Vector3(1.00, 1.15, -35.0),  // p = 0.80: Zone 05
-  new THREE.Vector3(0.00, 1.15, -45.0),  // p = 1.00: Zone 06
+  new THREE.Vector3(1.42, 1.20, 7.8),    // p = 0.00: Zone 01 Entry (RIGHT lane; card LEFT)
+  new THREE.Vector3(-1.42, 1.20, -1.0),  // p = 0.20: Zone 02 Featured (LEFT lane; card RIGHT)
+  new THREE.Vector3(1.40, 1.20, -13.0),  // p = 0.40: Zone 03 Community (RIGHT lane; card LEFT)
+  new THREE.Vector3(-1.40, 1.20, -24.0), // p = 0.60: Zone 04 Research (LEFT lane; card RIGHT)
+  new THREE.Vector3(1.36, 1.15, -35.0),  // p = 0.80: Zone 05 Projects (RIGHT lane; card LEFT)
+  new THREE.Vector3(-1.36, 1.15, -45.0), // p = 1.00: Zone 06 Discovery (LEFT lane; card RIGHT)
 ];
+
+// Deterministic alternating lane X schedule aligned with the 6 zone scroll ranges
+// (stays settled in lane inside each zone, sweeps smoothly across the aisle between zones).
+const DESKTOP_LANE_ANCHORS = [
+  { p: 0.00, x: 1.42 },
+  { p: 0.13, x: 1.42 },   // Zone 01 holds RIGHT
+  { p: 0.21, x: -1.42 },  // Crosses smoothly to LEFT entering Zone 02
+  { p: 0.30, x: -1.42 },  // Zone 02 holds LEFT
+  { p: 0.38, x: 1.40 },   // Crosses smoothly to RIGHT entering Zone 03
+  { p: 0.47, x: 1.40 },   // Zone 03 holds RIGHT
+  { p: 0.55, x: -1.40 },  // Crosses smoothly to LEFT entering Zone 04
+  { p: 0.64, x: -1.40 },  // Zone 04 holds LEFT
+  { p: 0.72, x: 1.36 },   // Crosses smoothly to RIGHT entering Zone 05
+  { p: 0.81, x: 1.36 },   // Zone 05 holds RIGHT
+  { p: 0.89, x: -1.36 },  // Crosses smoothly to LEFT entering Zone 06
+  { p: 1.00, x: -1.36 },  // Zone 06 holds LEFT
+];
+
+function sampleDesktopLaneX(p) {
+  const clamped = Math.max(0, Math.min(1, p));
+  for (let i = 0; i < DESKTOP_LANE_ANCHORS.length - 1; i++) {
+    const a = DESKTOP_LANE_ANCHORS[i];
+    const b = DESKTOP_LANE_ANCHORS[i + 1];
+    if (clamped >= a.p && clamped <= b.p) {
+      const span = b.p - a.p;
+      if (span <= 0) return { x: b.x, dxDp: 0 };
+      const u = (clamped - a.p) / span;
+      const ease = u * u * (3 - 2 * u);
+      const x = a.x + (b.x - a.x) * ease;
+      // Derivative dx/dp for smooth banking & travel heading during lane change
+      const dEase = 6 * u * (1 - u);
+      const dxDp = ((b.x - a.x) * dEase) / span;
+      return { x, dxDp };
+    }
+  }
+  return { x: -1.36, dxDp: 0 };
+}
 
 const MOBILE_CONTROL_POINTS = [
   new THREE.Vector3(0.00, 2.05, 7.8),    // p = 0.00: Floats majestically in unobstructed upper viewport
@@ -132,7 +171,7 @@ export default function BdxRobot({
   const progressSmoothed = useRef(0);
   const prevProgress = useRef(0);
   const smoothedVelocity = useRef(0);
-  const currentPos = useRef(new THREE.Vector3(1.35, 1.20, 7.8));
+  const currentPos = useRef(new THREE.Vector3(1.42, 1.20, 7.8));
   const currentRotY = useRef(0.0);
   const currentPitchX = useRef(0);
   const currentRollZ = useRef(0);
@@ -704,17 +743,32 @@ export default function BdxRobot({
       const velocity = smoothedVelocity.current;
       const absVel = Math.abs(velocity);
 
-      // 3. Smooth continuous 3D Path Sampling (C1 continuous Catmull-Rom spline)
+      // 3. Smooth continuous 3D Path Sampling (C1 continuous depth spline + alternating desktop lane X)
       const curve = isMobileRef.current ? mobileCurve : desktopCurve;
       const targetPos = curve.getPoint(p);
       const tangent = curve.getTangent(p);
+      if (!isMobileRef.current) {
+        const lane = sampleDesktopLaneX(p);
+        targetPos.x = lane.x;
+        // Reflect true lateral lane-crossing direction in the tangent for natural turning & banking
+        const zSpan = -52.8; // Total corridor delta Z across p = 0 -> 1
+        const tx = lane.dxDp;
+        const tz = zSpan;
+        const tLen = Math.hypot(tx, tangent.y, tz) || 1;
+        tangent.set(tx / tLen, tangent.y, tz / tLen);
+      }
 
-      // Damped position interpolation (guarantees smooth glide to target)
-      currentPos.current.lerp(targetPos, 1 - Math.exp(-safeDelta * 9.0));
+      // Damped position interpolation (guarantees smooth glide across lanes)
+      currentPos.current.lerp(targetPos, 1 - Math.exp(-safeDelta * 8.5));
 
       // 4. Direction of Travel vs Settle Orientation
-      // Idle settle orientation at facility landmark waypoints
-      const settleAngle = getIdleAngle(p);
+      // When settled in a lane, angle slightly inward toward the opposite card (flattering 3/4 view)
+      const inwardAngle = isMobileRef.current
+        ? 0.0
+        : targetPos.x > 0
+          ? -0.22
+          : 0.22;
+      const settleAngle = getIdleAngle(p) + inwardAngle;
 
       // Travel heading:
       // Forward motion: faces along path tangent (towards -Z corridor)
@@ -745,7 +799,7 @@ export default function BdxRobot({
       const targetPitchX = Math.min(0.12, Math.max(-0.12, velocity * 0.18));
       currentPitchX.current += (targetPitchX - currentPitchX.current) * (1 - Math.exp(-safeDelta * 4.0));
 
-      const targetRollZ = Math.min(0.14, Math.max(-0.14, -tangent.x * velocity * 0.35));
+      const targetRollZ = Math.min(0.22, Math.max(-0.22, -tangent.x * velocity * 0.42));
       currentRollZ.current += (targetRollZ - currentRollZ.current) * (1 - Math.exp(-safeDelta * 4.0));
 
       // 6. Idle Hover Bobbing (Damped during flight)

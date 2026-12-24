@@ -8,6 +8,7 @@ import DataCentreCeiling from './DataCentreCeiling';
 import EnterpriseServerRacks from './EnterpriseServerRacks';
 import InRowCoolingUnits from './InRowCoolingUnits';
 import DataCentreSignage from './DataCentreSignage';
+import ServerCursorSwarm from './ServerCursorSwarm';
 import InteractiveServerRack from './landmarks/InteractiveServerRack';
 import BdxRobot from './BdxRobot';
 import EntranceGate from './landmarks/EntranceGate';
@@ -231,6 +232,10 @@ export default function SceneContainer({
         />
 
         <InRowCoolingUnits />
+        <ServerCursorSwarm
+          scrollProgress={scrollProgress}
+          scrollProgressRef={scrollProgressRef}
+        />
         <DataCentreSignage />
 
         {/* Section Landmarks */}

@@ -464,78 +464,78 @@ export default function Home() {
         </div>
       ) : (
         <div className="fixed inset-0 pointer-events-none z-10 overflow-hidden">
-          {/* ZONE 01: ENTRY ZONE (Welcome, AI Club Intro, Primary Actions) */}
+          {/* ZONE 01: ENTRY ZONE (Robot RIGHT -> Card docked & slides in from LEFT) */}
           <div
-            className={`w-full h-full absolute inset-0 transition-all duration-300 ease-out transform pointer-events-none ${
+            className={`w-full h-full absolute inset-0 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] transform pointer-events-none ${
               activeZoneIndex === 0
-                ? 'opacity-100 translate-y-0 scale-100 visible'
-                : 'opacity-0 translate-y-8 scale-95 invisible pointer-events-none'
+                ? 'opacity-100 translate-x-0 scale-100 visible'
+                : 'opacity-0 -translate-x-24 scale-[0.98] invisible pointer-events-none'
             }`}
           >
             <Zone1Hero onExploreClick={() => handleNavigateToZone(1)} />
           </div>
 
-          {/* ZONE 02: FEATURED ZONE (Highlighted server cluster & upcoming activities) */}
+          {/* ZONE 02: FEATURED ZONE (Robot LEFT -> Card docked & slides in from RIGHT) */}
           <div
-            className={`w-full h-full absolute inset-0 flex items-center justify-center p-4 sm:p-6 md:p-8 transition-all duration-200 ease-out transform ${
+            className={`w-full h-full absolute inset-0 flex items-center justify-end p-4 sm:p-6 lg:pr-10 xl:pr-14 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] transform ${
               activeZoneIndex === 1
-                ? 'opacity-100 translate-y-0 scale-100 visible'
-                : 'opacity-0 translate-y-8 scale-95 invisible pointer-events-none'
+                ? 'opacity-100 translate-x-0 scale-100 visible'
+                : 'opacity-0 translate-x-24 scale-[0.98] invisible pointer-events-none'
             }`}
           >
-            <div className="w-full max-w-6xl">
+            <div className="w-full md:w-[68%] lg:w-[56%] xl:w-[52%] max-w-[740px]">
               <Zone2Featured onNextZone={() => handleNavigateToZone(2)} />
             </div>
           </div>
 
-          {/* ZONE 03: COMMUNITY ZONE (Discussions, reading circles & student culture) */}
+          {/* ZONE 03: COMMUNITY ZONE (Robot RIGHT -> Card docked & slides in from LEFT) */}
           <div
-            className={`w-full h-full absolute inset-0 flex items-center justify-center p-4 sm:p-6 md:p-8 transition-all duration-200 ease-out transform ${
+            className={`w-full h-full absolute inset-0 flex items-center justify-start p-4 sm:p-6 lg:pl-16 xl:pl-20 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] transform ${
               activeZoneIndex === 2
-                ? 'opacity-100 translate-y-0 scale-100 visible'
-                : 'opacity-0 translate-y-8 scale-95 invisible pointer-events-none'
+                ? 'opacity-100 translate-x-0 scale-100 visible'
+                : 'opacity-0 -translate-x-24 scale-[0.98] invisible pointer-events-none'
             }`}
           >
-            <div className="w-full max-w-6xl">
+            <div className="w-full md:w-[68%] lg:w-[56%] xl:w-[52%] max-w-[740px]">
               <Zone3Community onNextZone={() => handleNavigateToZone(3)} />
             </div>
           </div>
 
-          {/* ZONE 04: RESEARCH ZONE (Intelligence Core, research tracks & preprints) */}
+          {/* ZONE 04: RESEARCH ZONE (Robot LEFT -> Card docked & slides in from RIGHT) */}
           <div
-            className={`w-full h-full absolute inset-0 flex items-center justify-center p-4 sm:p-6 md:p-8 transition-all duration-200 ease-out transform ${
+            className={`w-full h-full absolute inset-0 flex items-center justify-end p-4 sm:p-6 lg:pr-10 xl:pr-14 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] transform ${
               activeZoneIndex === 3
-                ? 'opacity-100 translate-y-0 scale-100 visible'
-                : 'opacity-0 translate-y-8 scale-95 invisible pointer-events-none'
+                ? 'opacity-100 translate-x-0 scale-100 visible'
+                : 'opacity-0 translate-x-24 scale-[0.98] invisible pointer-events-none'
             }`}
           >
-            <div className="w-full max-w-6xl">
+            <div className="w-full md:w-[68%] lg:w-[56%] xl:w-[52%] max-w-[740px]">
               <Zone4Research onNextZone={() => handleNavigateToZone(4)} />
             </div>
           </div>
 
-          {/* ZONE 05: PROJECTS ZONE (Project showcase displays & hardware builds) */}
+          {/* ZONE 05: PROJECTS ZONE (Robot RIGHT -> Card docked & slides in from LEFT) */}
           <div
-            className={`w-full h-full absolute inset-0 flex items-center justify-center p-4 sm:p-6 md:p-8 transition-all duration-200 ease-out transform ${
+            className={`w-full h-full absolute inset-0 flex items-center justify-start p-4 sm:p-6 lg:pl-16 xl:pl-20 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] transform ${
               activeZoneIndex === 4
-                ? 'opacity-100 translate-y-0 scale-100 visible'
-                : 'opacity-0 translate-y-8 scale-95 invisible pointer-events-none'
+                ? 'opacity-100 translate-x-0 scale-100 visible'
+                : 'opacity-0 -translate-x-24 scale-[0.98] invisible pointer-events-none'
             }`}
           >
-            <div className="w-full max-w-6xl">
+            <div className="w-full md:w-[68%] lg:w-[56%] xl:w-[52%] max-w-[740px]">
               <Zone5Projects onNextZone={() => handleNavigateToZone(5)} />
             </div>
           </div>
 
-          {/* ZONE 06: DISCOVERY / EXIT ZONE (Final landmark & navigation hub) */}
+          {/* ZONE 06: DISCOVERY / EXIT ZONE (Robot LEFT -> Card docked & slides in from RIGHT) */}
           <div
-            className={`w-full h-full absolute inset-0 flex items-center justify-center p-4 sm:p-6 md:p-8 transition-all duration-200 ease-out transform ${
+            className={`w-full h-full absolute inset-0 flex items-center justify-end p-4 sm:p-6 lg:pr-10 xl:pr-14 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] transform ${
               activeZoneIndex === 5
-                ? 'opacity-100 translate-y-0 scale-100 visible'
-                : 'opacity-0 translate-y-8 scale-95 invisible pointer-events-none'
+                ? 'opacity-100 translate-x-0 scale-100 visible'
+                : 'opacity-0 translate-x-24 scale-[0.98] invisible pointer-events-none'
             }`}
           >
-            <div className="w-full max-w-6xl">
+            <div className="w-full md:w-[68%] lg:w-[56%] xl:w-[52%] max-w-[740px]">
               <Zone6Discovery onReturnTop={() => handleNavigateToZone(0)} />
             </div>
           </div>
