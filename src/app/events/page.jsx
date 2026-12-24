@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import {
   Calendar,
@@ -14,7 +14,8 @@ import {
   LayoutGrid,
   Layers,
 } from 'lucide-react';
-import { getAllEvents } from '@/lib/contentSelectors';
+import { getAllEvents, getEventRegistrationState, resolveEventStatus } from '@/lib/contentSelectors';
+import { useLiveContent } from '@/components/providers/ContentProvider';
 import { filterByCategory, getUniqueCategories } from '@/lib/contentHelpers';
 import { formatEventDateRange } from '@/lib/dateUtils';
 import { createWheelNavState, processCarouselWheelEvent } from '@/lib/carouselWheel';
@@ -23,7 +24,17 @@ import HolographicCard from '@/components/ui/HolographicCard';
 import RobotFace from '@/components/ui/RobotFace';
 
 export default function EventsPage() {
-  const events = getAllEvents();
+  const { getCollection } = useLiveContent();
+  const events = useMemo(() => {
+    const liveEvents = getCollection('events', null);
+    if (Array.isArray(liveEvents)) {
+      return liveEvents.map((ev) => ({
+        ...ev,
+        status: resolveEventStatus(ev),
+      }));
+    }
+    return getAllEvents();
+  }, [getCollection]);
   const categories = getUniqueCategories(events, 'category');
 
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -44,15 +55,17 @@ export default function EventsPage() {
   ];
 
   const filteredEvents = filterByCategory(events, selectedCategory, 'category').filter((ev) => {
+    const regState = getEventRegistrationState(ev);
+
     // Status filter
     if (selectedStatus === 'open') {
-      if (ev.registrationStatus !== 'open' || ev.status === 'past') return false;
+      if (!regState.isRegistrationOpen) return false;
     } else if (selectedStatus === 'upcoming') {
-      if (ev.status !== 'upcoming') return false;
+      if (regState.resolvedStatus !== 'upcoming' && regState.resolvedStatus !== 'open') return false;
     } else if (selectedStatus === 'closed') {
-      if (ev.registrationStatus === 'open' && ev.status !== 'past') return false;
+      if (regState.isRegistrationOpen || regState.isConcluded) return false;
     } else if (selectedStatus === 'past') {
-      if (ev.status !== 'past' && ev.status !== 'concluded') return false;
+      if (!regState.isConcluded) return false;
     }
 
     if (!searchQuery.trim()) return true;
@@ -320,8 +333,12 @@ export default function EventsPage() {
                 if (!isVisible) return null;
 
                 const isCenter = offset === 0;
-                const isConcluded = ev.status === 'past';
-                const isRegOpen = ev.registrationStatus === 'open' && !isConcluded;
+                const {
+                  isConcluded,
+                  isRegistrationOpen: isRegOpen,
+                  safeRegistrationUrl,
+                  badgeLabel,
+                } = getEventRegistrationState(ev);
                 const dateDisplay = formatEventDateRange(ev.date, ev.endDate);
 
                 const translateX = offset * 280;
@@ -373,7 +390,7 @@ export default function EventsPage() {
                             }`}
                           >
                             <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
-                            {isConcluded ? 'CONCLUDED' : isRegOpen ? 'REGISTRATION OPEN' : 'INTAKE PENDING'}
+                            {badgeLabel}
                           </span>
                         </div>
 
@@ -413,6 +430,7 @@ export default function EventsPage() {
                           <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover/btn:translate-x-1 group-hover/btn:text-[#FFFFFF] transition-all" />
                         </Link>
 
+                        {isRegOpen && safeRegistrationUrl && (
                         {ev.registrationEnabled && !isConcluded ? (
                           <Link
                             href={`/events/${slug}/register`}
@@ -423,9 +441,10 @@ export default function EventsPage() {
                           </Link>
                         ) : isRegOpen && ev.registrationUrl ? (
                           <a
-                            href={ev.registrationUrl}
+                            href={safeRegistrationUrl}
                             target="_blank"
                             rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
                             className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#FFFFFF] to-[#E2E8F0] hover:brightness-95 text-black events-mono-btn transition-all shadow-[0_0_14px_rgba(255,255,255,0.4)] shrink-0 font-bold text-center"
                           >
                             <span>REGISTER</span>
@@ -485,8 +504,12 @@ export default function EventsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredEvents.map((ev) => {
               const isFeatured = ev.featured;
-              const isConcluded = ev.status === 'past';
-              const isRegOpen = ev.registrationStatus === 'open' && !isConcluded;
+              const {
+                isConcluded,
+                isRegistrationOpen: isRegOpen,
+                safeRegistrationUrl,
+                badgeLabel,
+              } = getEventRegistrationState(ev);
               const slug = ev.slug || ev.id;
               const dateDisplay = formatEventDateRange(ev.date, ev.endDate);
 
@@ -515,7 +538,7 @@ export default function EventsPage() {
                         }`}
                       >
                         <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
-                        {isConcluded ? 'CONCLUDED' : isRegOpen ? 'REGISTRATION OPEN' : 'INTAKE PENDING'}
+                        {badgeLabel}
                       </span>
                     </div>
 
@@ -555,6 +578,7 @@ export default function EventsPage() {
                       <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover/btn:translate-x-1 group-hover/btn:text-[#FFFFFF] transition-all" />
                     </Link>
 
+                    {isRegOpen && safeRegistrationUrl && (
                     {ev.registrationEnabled && !isConcluded ? (
                       <Link
                         href={`/events/${slug}/register`}
@@ -565,7 +589,7 @@ export default function EventsPage() {
                       </Link>
                     ) : isRegOpen && ev.registrationUrl ? (
                       <a
-                        href={ev.registrationUrl}
+                        href={safeRegistrationUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#FFFFFF] to-[#E2E8F0] hover:brightness-95 text-black events-mono-btn transition-all shadow-[0_0_14px_rgba(255,255,255,0.4)] shrink-0 font-bold text-center"

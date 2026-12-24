@@ -54,6 +54,7 @@ export default function ContentFields({
       )}
 
       {Object.entries(value)
+        .filter(([key]) => !['id', 'imagePath', 'sortOrder', 'updatedAt', '_isNew', 'statusCode'].includes(key))
         .filter(([key]) => {
           const hidden = ['id', 'imagePath', 'sortOrder', 'updatedAt', '_isNew'];
           if (isRoot && section === 'events') {
@@ -195,13 +196,14 @@ export default function ContentFields({
           const isDate = /^(date|endDate|publishDate|publishedDate|expiresAt)$/i.test(key);
           const isLink = /url|github|linkedin|website|image/i.test(key);
           const isEmail = /email/i.test(key);
-          const isStatus = /^(status|statusCode|registrationStatus)$/i.test(key);
+          const isStatus = /^(status|registrationStatus)$/i.test(key);
           const stringValue = child == null ? '' : String(child);
-          const options = isStatus
-            ? [
-                ...new Set(
-                  [
-                    stringValue,
+          const statusPresets =
+            key === 'registrationStatus'
+              ? ['open', 'closed', 'waitlist']
+              : section === 'events' && key === 'status'
+                ? ['upcoming', 'open', 'past', 'cancelled', 'closed']
+                : [
                     'draft',
                     'published',
                     'archived',
@@ -212,9 +214,9 @@ export default function ContentFields({
                     'open',
                     'closed',
                     'waitlist',
-                  ].filter(Boolean)
-                ),
-              ]
+                  ];
+          const options = isStatus
+            ? [...new Set([stringValue, ...statusPresets].filter(Boolean))]
             : [];
 
           return (
@@ -262,14 +264,18 @@ export default function ContentFields({
                         [key],
                         typeof child === 'number'
                           ? Number(event.target.value)
-                          : event.target.value
+                          : key === 'registrationUrl'
+                            ? event.target.value.trim()
+                            : event.target.value
                       )
                     )
                   }
                   placeholder={
                     key === 'slug'
                       ? 'Leave blank to create from the title'
-                      : `Enter ${label.toLowerCase()}`
+                      : key === 'registrationUrl'
+                        ? 'https://forms.gle/...'
+                        : `Enter ${label.toLowerCase()}`
                   }
                 />
               )}
