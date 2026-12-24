@@ -12,15 +12,49 @@ function lerpAngle(from, to, t) {
   return from + shortest * t;
 }
 
-// Facility corridor spline control points across 6 Progressive Depth Zones (Right Docked on Desktop)
+// Facility corridor spline control points across 6 Progressive Depth Zones (Alternating Right/Left on Desktop)
+// Zone 01 (Entry):     Robot RIGHT (+1.35) | Card LEFT
+// Zone 02 (Featured):  Robot LEFT  (-1.35) | Card RIGHT
+// Zone 03 (Community): Robot RIGHT (+1.35) | Card LEFT
+// Zone 04 (Research):  Robot LEFT  (-1.35) | Card RIGHT
+// Zone 05 (Projects):  Robot RIGHT (+1.35) | Card LEFT
+// Zone 06 (Discovery): Robot LEFT  (-1.35) | Card RIGHT
 const DESKTOP_CONTROL_POINTS = [
-  new THREE.Vector3(1.35, 1.20, 7.8),    // p = 0.00: Zone 01 Entry threshold (docked right, corridor completely clear)
-  new THREE.Vector3(1.20, 1.20, -1.0),   // p = 0.20: Zone 02
-  new THREE.Vector3(1.10, 1.20, -13.0),  // p = 0.40: Zone 03
-  new THREE.Vector3(1.05, 1.20, -24.0),  // p = 0.60: Zone 04
-  new THREE.Vector3(1.00, 1.15, -35.0),  // p = 0.80: Zone 05
-  new THREE.Vector3(0.00, 1.15, -45.0),  // p = 1.00: Zone 06
+  new THREE.Vector3( 1.35, 1.20,   7.8),   // p = 0.00: Zone 01 Entry (Right)
+  new THREE.Vector3(-1.35, 1.20,  -1.0),   // p = 0.20: Zone 02 Featured (Left)
+  new THREE.Vector3( 1.35, 1.20, -13.0),   // p = 0.40: Zone 03 Community (Right)
+  new THREE.Vector3(-1.35, 1.20, -24.0),   // p = 0.60: Zone 04 Research (Left)
+  new THREE.Vector3( 1.35, 1.15, -35.0),   // p = 0.80: Zone 05 Projects (Right)
+  new THREE.Vector3(-1.35, 1.15, -45.0),   // p = 1.00: Zone 06 Discovery (Left)
 ];
+
+// Zone boundaries matching src/app/page.jsx activeZoneIndex transitions
+const ZONE_SWITCH_BOUNDARIES = [0.17, 0.34, 0.51, 0.68, 0.85];
+const ZONE_SIDE_X = [1.35, -1.35, 1.35, -1.35, 1.35, -1.35];
+const SIDE_TRANSITION_HALF = 0.045;
+
+// Smoothstep plateau function for lateral X: keeps robot firmly parked on its side
+// while reading a zone card, and glides smoothly across the aisle between zones.
+function getAlternatingDesktopX(p) {
+  let x = ZONE_SIDE_X[0];
+  for (let i = 0; i < ZONE_SWITCH_BOUNDARIES.length; i++) {
+    const b = ZONE_SWITCH_BOUNDARIES[i];
+    const start = b - SIDE_TRANSITION_HALF;
+    const end = b + SIDE_TRANSITION_HALF;
+    if (p <= start) break;
+    const fromX = ZONE_SIDE_X[i];
+    const toX = ZONE_SIDE_X[i + 1];
+    if (p >= end) {
+      x = toX;
+    } else {
+      const t = (p - start) / (end - start);
+      const ease = t * t * (3 - 2 * t);
+      x = fromX + (toX - fromX) * ease;
+      break;
+    }
+  }
+  return x;
+}
 
 const MOBILE_CONTROL_POINTS = [
   new THREE.Vector3(0.00, 2.05, 7.8),    // p = 0.00: Floats majestically in unobstructed upper viewport
@@ -31,9 +65,13 @@ const MOBILE_CONTROL_POINTS = [
   new THREE.Vector3(0.00, 1.15, -45.0),  // p = 1.00 (centered)
 ];
 
-// Continuous idle settle orientation: Perfectly centered facing forward towards camera
-function getIdleAngle() {
-  return 0.0;
+// Subtle idle settle orientation: gently turns toward the active card on the opposite side
+function getIdleAngle(p, isMobile = false) {
+  if (isMobile) return 0.0;
+  const x = getAlternatingDesktopX(p);
+  // Right side (+x) -> face slightly left (-0.18 rad) toward left card
+  // Left side  (-x) -> face slightly right (+0.18 rad) toward right card
+  return -(x / 1.35) * 0.18;
 }
 
 /**
@@ -704,17 +742,29 @@ export default function BdxRobot({
       const velocity = smoothedVelocity.current;
       const absVel = Math.abs(velocity);
 
-      // 3. Smooth continuous 3D Path Sampling (C1 continuous Catmull-Rom spline)
+      // 3. Smooth continuous 3D Path Sampling (C1 continuous Catmull-Rom spline for Y/Z)
+      // On desktop, override X with zone-plateau smoothstep so the robot stays parked cleanly
+      // on the opposite side of each card and smoothly glides across the aisle between zones.
       const curve = isMobileRef.current ? mobileCurve : desktopCurve;
       const targetPos = curve.getPoint(p);
       const tangent = curve.getTangent(p);
+
+      if (!isMobileRef.current) {
+        const dp = 0.005;
+        const xNow = getAlternatingDesktopX(p);
+        const xNext = getAlternatingDesktopX(Math.min(1, p + dp));
+        const xPrev = getAlternatingDesktopX(Math.max(0, p - dp));
+        targetPos.x = xNow;
+        tangent.x = (xNext - xPrev) / Math.max(0.001, Math.min(1, p + dp) - Math.max(0, p - dp));
+        tangent.normalize();
+      }
 
       // Damped position interpolation (guarantees smooth glide to target)
       currentPos.current.lerp(targetPos, 1 - Math.exp(-safeDelta * 9.0));
 
       // 4. Direction of Travel vs Settle Orientation
-      // Idle settle orientation at facility landmark waypoints
-      const settleAngle = getIdleAngle(p);
+      // Idle settle orientation at facility landmark waypoints (faces gently toward opposite card)
+      const settleAngle = getIdleAngle(p, isMobileRef.current);
 
       // Travel heading:
       // Forward motion: faces along path tangent (towards -Z corridor)

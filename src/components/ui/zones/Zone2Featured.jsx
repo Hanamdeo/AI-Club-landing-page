@@ -22,43 +22,43 @@ export default function Zone2Featured({ onNextZone }) {
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 select-none font-sans safe-viewport-card custom-scrollbar">
-      <div className="glass-panel p-6 sm:p-8 rounded-2xl relative shadow-[0_16px_48px_rgba(0,0,0,0.65)]">
+    <div className="w-full select-none font-sans safe-viewport-card custom-scrollbar">
+      <div className="glass-panel p-5 sm:p-6 rounded-2xl relative shadow-[0_16px_48px_rgba(0,0,0,0.65)]">
         {/* Top Telemetry Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-2.5 mb-5 border-b border-white/[0.12] text-[10px] font-mono">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-4 border-b border-white/[0.12] text-[10px] font-mono">
           <div className="flex items-center gap-2 text-white">
             <span className="w-2 h-2 rounded-full bg-white animate-pulse shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
             <span className="font-bold tracking-widest uppercase">
-              ZONE 02 // FEATURED DEPLOYMENTS & EVENTS
+              ZONE 02 // FEATURED EVENTS
             </span>
           </div>
-          <div className="flex items-center gap-2 text-slate-300">
+          <div className="flex items-center gap-1.5 text-slate-300">
             <Sparkles className="w-3.5 h-3.5 text-white" />
             <span className="tracking-tight uppercase">
-              CLUSTER DISPATCH • REGISTRATION ACTIVE
+              REGISTRATION ACTIVE
             </span>
           </div>
         </div>
 
         {/* Section Heading */}
-        <div className="mb-6">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-white tracking-tight mb-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+        <div className="mb-4">
+          <h2 className="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight mb-1.5 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
             Featured Activities & Hackathons
           </h2>
-          <p className="text-xs sm:text-sm text-slate-200 font-sans max-w-2xl leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
+          <p className="text-xs sm:text-[13px] text-slate-200 font-sans leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
             High-throughput 36-hour code sprints, low-latency CUDA GPU acceleration workshops, and weekly paper deconstructions.
           </p>
         </div>
 
         {/* Featured Events Frosted Glass Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 mb-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-3.5 mb-5">
           {ZONE_OPERATIONS.events.slice(0, 2).map((ev) => {
             const isRegistered = registeredEvents.includes(ev.id);
 
             return (
               <div
                 key={ev.id}
-                className="group relative rounded-xl p-5 sm:p-6 glass-card transition-all duration-300 flex flex-col justify-between"
+                className="group relative rounded-xl p-4 sm:p-5 glass-card transition-all duration-300 flex flex-col justify-between"
               >
                 <div>
                   {/* Badge & Date */}

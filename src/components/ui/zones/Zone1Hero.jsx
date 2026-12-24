@@ -30,8 +30,8 @@ export default function Zone1Hero({ onExploreClick }) {
       {/* Leaves entire screen center and right wide open for the robot  */}
       {/* ============================================================== */}
       <div className="w-full mt-auto mb-3 sm:mb-24 sm:my-auto pointer-events-none flex">
-        {/* Left-docked Floating Holographic HUD Card - Zero overlap with robot */}
-        <div className="w-full sm:max-w-[380px] lg:max-w-[400px] xl:max-w-[420px] mr-auto pointer-events-auto safe-viewport-card custom-scrollbar">
+        {/* Left-docked Floating Holographic HUD Card - Clear of left nav rail and right robot */}
+        <div className="w-full sm:max-w-[380px] lg:max-w-[420px] xl:max-w-[440px] md:ml-10 lg:ml-10 xl:ml-12 mr-auto pointer-events-auto safe-viewport-card custom-scrollbar">
           <div className="glass-panel p-4 sm:p-6 md:p-7 relative">
             {/* Sector Header Tag & Logo */}
             <div className="flex items-center justify-between mb-2.5 sm:mb-3">

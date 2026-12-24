@@ -282,81 +282,87 @@ export default function Home() {
 
       {/* ============================================================== */}
       {/* PROGRESSIVE DEPTH-BASED CONTENT REVEAL VIEWPORT (HUD OVERLAY)  */}
-      {/* Open, borderless holographic HUD directly floating in the 3D world */}
+      {/* Alternating side-docked cards opposite the 3D companion robot: */}
+      {/* 01 Entry: Card LEFT  | Robot RIGHT                             */}
+      {/* 02 Feat:  Card RIGHT | Robot LEFT                              */}
+      {/* 03 Comm:  Card LEFT  | Robot RIGHT                             */}
+      {/* 04 Res:   Card RIGHT | Robot LEFT                              */}
+      {/* 05 Proj:  Card LEFT  | Robot RIGHT                             */}
+      {/* 06 Disc:  Card RIGHT | Robot LEFT                              */}
       {/* ============================================================== */}
       <div className="fixed inset-0 pointer-events-none z-10 overflow-hidden">
-        {/* ZONE 01: ENTRY ZONE (Welcome, AI Club Intro, Primary Actions) */}
+        {/* ZONE 01: ENTRY ZONE (Card LEFT | Robot RIGHT) */}
         <div
           className={`w-full h-full absolute inset-0 transition-all duration-300 ease-out transform pointer-events-none ${
             activeZoneIndex === 0
-              ? 'opacity-100 translate-y-0 scale-100 visible'
-              : 'opacity-0 translate-y-8 scale-95 invisible pointer-events-none'
+              ? 'opacity-100 translate-y-0 translate-x-0 scale-100 visible'
+              : 'opacity-0 translate-y-6 lg:-translate-x-6 lg:translate-y-0 scale-95 invisible pointer-events-none'
           }`}
         >
           <Zone1Hero onExploreClick={() => handleNavigateToZone(1)} />
         </div>
 
-        {/* ZONE 02: FEATURED ZONE (Highlighted server cluster & upcoming activities) */}
+        {/* ZONE 02: FEATURED ZONE (Card RIGHT | Robot LEFT) */}
         <div
-          className={`w-full h-full absolute inset-0 flex items-center justify-center p-4 sm:p-6 md:p-8 transition-all duration-200 ease-out transform ${
+          className={`w-full h-full absolute inset-0 flex items-center justify-center lg:justify-end px-4 sm:px-6 lg:pr-10 xl:pr-16 pt-20 pb-20 lg:pb-24 transition-all duration-300 ease-out transform ${
             activeZoneIndex === 1
-              ? 'opacity-100 translate-y-0 scale-100 visible'
-              : 'opacity-0 translate-y-8 scale-95 invisible pointer-events-none'
+              ? 'opacity-100 translate-y-0 translate-x-0 scale-100 visible'
+              : 'opacity-0 translate-y-6 lg:translate-x-6 lg:translate-y-0 scale-95 invisible pointer-events-none'
           }`}
         >
-          <div className="w-full max-w-6xl">
+          <div className="w-full max-w-4xl lg:max-w-[540px] xl:max-w-[640px] 2xl:max-w-[680px]">
             <Zone2Featured onNextZone={() => handleNavigateToZone(2)} />
           </div>
         </div>
 
-        {/* ZONE 03: COMMUNITY ZONE (Discussions, reading circles & student culture) */}
+        {/* ZONE 03: COMMUNITY ZONE (Card LEFT | Robot RIGHT) */}
         <div
-          className={`w-full h-full absolute inset-0 flex items-center justify-center p-4 sm:p-6 md:p-8 transition-all duration-200 ease-out transform ${
+          className={`w-full h-full absolute inset-0 flex items-center justify-center lg:justify-start px-4 sm:px-6 lg:pl-20 xl:pl-24 pt-20 pb-20 transition-all duration-300 ease-out transform ${
             activeZoneIndex === 2
-              ? 'opacity-100 translate-y-0 scale-100 visible'
-              : 'opacity-0 translate-y-8 scale-95 invisible pointer-events-none'
+              ? 'opacity-100 translate-y-0 translate-x-0 scale-100 visible'
+              : 'opacity-0 translate-y-6 lg:-translate-x-6 lg:translate-y-0 scale-95 invisible pointer-events-none'
           }`}
         >
-          <div className="w-full max-w-6xl">
+          <div className="w-full max-w-4xl lg:max-w-[540px] xl:max-w-[640px] 2xl:max-w-[680px]">
             <Zone3Community onNextZone={() => handleNavigateToZone(3)} />
           </div>
         </div>
 
-        {/* ZONE 04: RESEARCH ZONE (Intelligence Core, research tracks & preprints) */}
+        {/* ZONE 04: RESEARCH ZONE (Card RIGHT | Robot LEFT) */}
         <div
-          className={`w-full h-full absolute inset-0 flex items-center justify-center p-4 sm:p-6 md:p-8 transition-all duration-200 ease-out transform ${
+          className={`w-full h-full absolute inset-0 flex items-center justify-center lg:justify-end px-4 sm:px-6 lg:pr-10 xl:pr-16 pt-20 pb-20 lg:pb-24 transition-all duration-300 ease-out transform ${
             activeZoneIndex === 3
-              ? 'opacity-100 translate-y-0 scale-100 visible'
-              : 'opacity-0 translate-y-8 scale-95 invisible pointer-events-none'
+              ? 'opacity-100 translate-y-0 translate-x-0 scale-100 visible'
+              : 'opacity-0 translate-y-6 lg:translate-x-6 lg:translate-y-0 scale-95 invisible pointer-events-none'
           }`}
         >
-          <div className="w-full max-w-6xl">
+          <div className="w-full max-w-4xl lg:max-w-[540px] xl:max-w-[640px] 2xl:max-w-[680px]">
             <Zone4Research onNextZone={() => handleNavigateToZone(4)} />
           </div>
         </div>
 
-        {/* ZONE 05: PROJECTS ZONE (Project showcase displays & hardware builds) */}
+        {/* ZONE 05: PROJECTS ZONE (Card LEFT | Robot RIGHT) */}
         <div
-          className={`w-full h-full absolute inset-0 flex items-center justify-center p-4 sm:p-6 md:p-8 transition-all duration-200 ease-out transform ${
+          className={`w-full h-full absolute inset-0 flex items-center justify-center lg:justify-start px-4 sm:px-6 lg:pl-20 xl:pl-24 pt-20 pb-20 transition-all duration-300 ease-out transform ${
             activeZoneIndex === 4
-              ? 'opacity-100 translate-y-0 scale-100 visible'
-              : 'opacity-0 translate-y-8 scale-95 invisible pointer-events-none'
+              ? 'opacity-100 translate-y-0 translate-x-0 scale-100 visible'
+              : 'opacity-0 translate-y-6 lg:-translate-x-6 lg:translate-y-0 scale-95 invisible pointer-events-none'
           }`}
         >
-          <div className="w-full max-w-6xl">
+          <div className="w-full max-w-4xl lg:max-w-[540px] xl:max-w-[640px] 2xl:max-w-[680px]">
             <Zone5Projects onNextZone={() => handleNavigateToZone(5)} />
           </div>
         </div>
 
-        {/* ZONE 06: DISCOVERY / EXIT ZONE (Final landmark & navigation hub) */}
+        {/* ZONE 06: DISCOVERY / EXIT ZONE (Card RIGHT | Robot LEFT) */}
         <div
-          className={`w-full h-full absolute inset-0 flex items-center justify-center p-4 sm:p-6 md:p-8 transition-all duration-200 ease-out transform ${
+          className={`w-full h-full absolute inset-0 flex items-center justify-center lg:justify-end px-4 sm:px-6 lg:pr-10 xl:pr-16 pt-20 pb-20 lg:pb-24 transition-all duration-300 ease-out transform ${
             activeZoneIndex === 5
-              ? 'opacity-100 translate-y-0 scale-100 visible'
-              : 'opacity-0 translate-y-8 scale-95 invisible pointer-events-none'
+              ? 'opacity-100 translate-y-0 translate-x-0 scale-100 visible'
+              : 'opacity-0 translate-y-6 lg:translate-x-6 lg:translate-y-0 scale-95 invisible pointer-events-none'
           }`}
         >
-          <div className="w-full max-w-6xl">
+          <div className="w-full max-w-4xl lg:max-w-[540px] xl:max-w-[640px] 2xl:max-w-[680px]">
             <Zone6Discovery onReturnTop={() => handleNavigateToZone(0)} />
           </div>
         </div>

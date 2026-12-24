@@ -38,47 +38,47 @@ export default function Zone6Discovery({ onReturnTop }) {
   ];
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 select-none font-sans safe-viewport-card custom-scrollbar">
-      <div className="glass-panel p-6 sm:p-8 rounded-2xl relative shadow-[0_16px_48px_rgba(0,0,0,0.65)]">
+    <div className="w-full select-none font-sans safe-viewport-card custom-scrollbar">
+      <div className="glass-panel p-5 sm:p-6 rounded-2xl relative shadow-[0_16px_48px_rgba(0,0,0,0.65)]">
         {/* Top Telemetry Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-2.5 mb-5 border-b border-white/[0.12] text-[10px] font-mono">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-4 border-b border-white/[0.12] text-[10px] font-mono">
           <div className="flex items-center gap-2 text-white">
             <span className="w-2 h-2 rounded-full bg-white animate-pulse shadow-[0_0_8px_#FFFFFF]" />
             <span className="font-bold tracking-widest uppercase">
-              ZONE 06 // FINAL LANDMARK • DISCOVERY & INTAKE HUB
+              ZONE 06 // DISCOVERY & INTAKE HUB
             </span>
           </div>
-          <div className="flex items-center gap-2 text-slate-300">
+          <div className="flex items-center gap-1.5 text-slate-300">
             <span className="tracking-tight uppercase">
-              FACILITY TERMINAL // ALL ARCHIVES ACCESSIBLE
+              ALL ARCHIVES OPEN
             </span>
           </div>
         </div>
 
         {/* Section Heading */}
-        <div className="mb-6">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-white tracking-tight mb-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+        <div className="mb-4">
+          <h2 className="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight mb-1.5 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
             The Future Is Built Together
           </h2>
-          <p className="text-xs sm:text-sm text-slate-200 font-sans max-w-2xl leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
+          <p className="text-xs sm:text-[13px] text-slate-200 font-sans leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
             Apply for research clearance, join working groups, or explore dedicated facility branches across the collective.
           </p>
         </div>
 
-        {/* Main Grid: Left Clearance Form & Right Hub Directory */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-6">
-          {/* Left Column: Quick Clearance Application */}
-          <div className="lg:col-span-6 flex flex-col justify-between">
+        {/* Main Stack: Intake Form above Directory Portals (Fits cleanly opposite the 3D robot) */}
+        <div className="flex flex-col gap-5 mb-4">
+          {/* Quick Clearance Application */}
+          <div className="flex flex-col justify-between">
             <div>
-              <div className="text-[10px] font-mono text-slate-300 uppercase tracking-widest flex items-center gap-2 mb-3">
+              <div className="text-[10px] font-mono text-slate-300 uppercase tracking-widest flex items-center gap-2 mb-2.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-white" />
                 <span>MEMBERSHIP INTAKE PROTOCOL</span>
               </div>
 
               {submitted ? (
-                <div className="py-6 border-l-2 border-white pl-4 my-4">
-                  <CheckCircle className="w-8 h-8 text-white mb-2" />
-                  <div className="text-base font-display font-bold text-white mb-1">
+                <div className="py-4 border-l-2 border-white pl-4 my-2">
+                  <CheckCircle className="w-7 h-7 text-white mb-1.5" />
+                  <div className="text-sm font-display font-bold text-white mb-1">
                     Clearance Dispatch Logged
                   </div>
                   <p className="text-xs text-slate-300 font-sans">
@@ -86,33 +86,35 @@ export default function Zone6Discovery({ onReturnTop }) {
                   </p>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-3 pointer-events-auto">
-                  <div>
-                    <label className="text-[10px] font-mono text-slate-300 uppercase tracking-wider block mb-1">
-                      Full Name
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      placeholder="e.g. Alex Mercer"
-                      className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/20 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-white transition-colors"
-                    />
-                  </div>
+                <form onSubmit={handleSubmit} className="space-y-2.5 pointer-events-auto">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="text-[10px] font-mono text-slate-300 uppercase tracking-wider block mb-1">
+                        Full Name
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={formData.name}
+                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        placeholder="e.g. Alex Mercer"
+                        className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/20 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-white transition-colors"
+                      />
+                    </div>
 
-                  <div>
-                    <label className="text-[10px] font-mono text-slate-300 uppercase tracking-wider block mb-1">
-                      Institutional Email
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      placeholder="student@mitsgwl.ac.in"
-                      className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/20 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-white transition-colors"
-                    />
+                    <div>
+                      <label className="text-[10px] font-mono text-slate-300 uppercase tracking-wider block mb-1">
+                        Institutional Email
+                      </label>
+                      <input
+                        type="email"
+                        required
+                        value={formData.email}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        placeholder="student@mitsgwl.ac.in"
+                        className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/20 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-white transition-colors"
+                      />
+                    </div>
                   </div>
 
                   <div>
@@ -134,7 +136,7 @@ export default function Zone6Discovery({ onReturnTop }) {
 
                   <button
                     type="submit"
-                    className="w-full mt-2 py-2.5 px-4 rounded-lg bg-white hover:bg-slate-200 text-[#0A0D10] font-display font-bold text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 shadow-[0_4px_16px_rgba(255,255,255,0.25)] btn-tactile pointer-events-auto"
+                    className="w-full mt-1 py-2 px-4 rounded-lg bg-white hover:bg-slate-200 text-[#0A0D10] font-display font-bold text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 shadow-[0_4px_16px_rgba(255,255,255,0.25)] btn-tactile pointer-events-auto"
                   >
                     <Send className="w-3.5 h-3.5 text-[#0A0D10]" />
                     <span>TRANSMIT CLEARANCE APPLICATION</span>
@@ -144,7 +146,7 @@ export default function Zone6Discovery({ onReturnTop }) {
             </div>
 
             {/* Social Channels */}
-            <div className="pt-4 border-t border-white/[0.10] mt-4 flex items-center justify-between text-xs text-slate-300 pointer-events-auto">
+            <div className="pt-3 border-t border-white/[0.10] mt-3 flex items-center justify-between text-xs text-slate-300 pointer-events-auto">
               <span className="font-mono text-[10px]">FACILITY CHANNELS:</span>
               <div className="flex items-center gap-4">
                 <a href={CLUB_META.socials.github} target="_blank" rel="noreferrer" className="hover:text-white transition-colors" aria-label="GitHub">
@@ -163,15 +165,15 @@ export default function Zone6Discovery({ onReturnTop }) {
             </div>
           </div>
 
-          {/* Right Column: Complete Navigation Hub Directory */}
-          <div className="lg:col-span-6 border-t border-white/[0.12] lg:border-t-0 lg:border-l lg:border-white/[0.12] pt-5 lg:pt-0 lg:pl-6 py-1 flex flex-col justify-between">
+          {/* Complete Navigation Hub Directory */}
+          <div className="border-t border-white/[0.12] pt-3.5 flex flex-col justify-between">
             <div>
-              <div className="text-[10px] font-mono text-slate-300 uppercase tracking-widest flex items-center gap-2 mb-3 font-semibold">
+              <div className="text-[10px] font-mono text-slate-300 uppercase tracking-widest flex items-center gap-2 mb-2.5 font-semibold">
                 <Compass className="w-3.5 h-3.5 text-white" />
                 <span>EXPLORE DEDICATED FACILITY HUBS</span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pointer-events-auto">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pointer-events-auto">
                 {directoryPortals.map((portal, idx) => {
                   const Icon = portal.icon;
                   return (
@@ -179,17 +181,17 @@ export default function Zone6Discovery({ onReturnTop }) {
                       key={idx}
                       href={portal.href}
                       onClick={() => audioManager.playClick()}
-                      className="group p-3 rounded-xl glass-card hover:border-white/50 transition-all flex flex-col justify-between"
+                      className="group p-2.5 rounded-xl glass-card hover:border-white/50 transition-all flex flex-col justify-between"
                     >
-                      <div className="flex items-center justify-between mb-2">
-                        <Icon className="w-4 h-4 text-white" />
-                        <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                      <div className="flex items-center justify-between mb-1.5">
+                        <Icon className="w-3.5 h-3.5 text-white" />
+                        <ArrowUpRight className="w-3 h-3 text-slate-400 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                       </div>
                       <div>
-                        <div className="text-xs font-display font-bold text-white group-hover:text-slate-100 transition-colors">
+                        <div className="text-[11px] font-display font-bold text-white group-hover:text-slate-100 transition-colors leading-tight">
                           {portal.label}
                         </div>
-                        <div className="text-[10px] font-sans text-slate-300">
+                        <div className="text-[9px] font-sans text-slate-300 mt-0.5 line-clamp-1">
                           {portal.desc}
                         </div>
                       </div>
@@ -200,7 +202,7 @@ export default function Zone6Discovery({ onReturnTop }) {
             </div>
 
             {/* Institution credit */}
-            <div className="pt-3 border-t border-white/[0.10] mt-4 text-[10px] font-mono text-slate-400">
+            <div className="pt-2.5 border-t border-white/[0.10] mt-3 text-[10px] font-mono text-slate-400">
               DEPARTMENT OF COMPUTER SCIENCE & ENGINEERING • MITS GWALIOR
             </div>
           </div>
