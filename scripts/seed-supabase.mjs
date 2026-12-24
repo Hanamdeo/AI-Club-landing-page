@@ -197,11 +197,9 @@ async function main() {
       id: s(a.id),
       title: s(a.title),
       content: s(a.content),
-      date: s(a.date),
       expires_at: s(a.expiresAt),
       action_text: s(a.actionText),
       action_link: s(a.actionLink),
-      featured: bool(a.featured),
     }))
   );
 

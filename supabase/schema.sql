@@ -192,15 +192,12 @@ create table if not exists public.announcements (
   id text primary key,
   title text not null default '',
   content text not null default '',
-  date text not null default '',
   expires_at text not null default '',
   action_text text not null default '',
   action_link text not null default '',
-  featured boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index if not exists idx_announcements_featured on public.announcements (featured);
 
 -- ----------------------------------------------------------------------------
 -- 9. Blog Posts

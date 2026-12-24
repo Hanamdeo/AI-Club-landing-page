@@ -157,15 +157,13 @@ export function getAllProjects() {
  */
 export function getActiveAnnouncements() {
   const now = getNow().getTime();
-  return getAnnouncementsSource()
-    .filter((ann) => {
-      if (ann.expiresAt) {
-        const exp = getStartOfDayIST(ann.expiresAt);
-        if (exp && exp.getTime() <= now) return false;
-      }
-      return true;
-    })
-    .sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime());
+  return getAnnouncementsSource().filter((ann) => {
+    if (ann.expiresAt) {
+      const exp = getStartOfDayIST(ann.expiresAt);
+      if (exp && exp.getTime() <= now) return false;
+    }
+    return true;
+  });
 }
 
 /**

@@ -48,9 +48,10 @@ export default function AdminMain({
   const sectionTitle = sectionNames[section] || 'Content';
   const listRef = useRef(null);
   const editorRef = useRef(null);
-  const featuredCount = isSingleton
-    ? 0
-    : entries.filter((item) => Boolean(item?.featured)).length;
+  const supportsFeatured = !isSingleton && section !== 'announcements';
+  const featuredCount = supportsFeatured
+    ? entries.filter((item) => Boolean(item?.featured)).length
+    : 0;
 
   function handlePickEntry(index) {
     onSelectEntry(index);
@@ -106,11 +107,11 @@ export default function AdminMain({
                 <span className="active">
                   {entries.length} {entries.length === 1 ? 'RECORD' : 'RECORDS'}
                 </span>
-                {!isSingleton ? (
+                {supportsFeatured ? (
                   <span>{featuredCount} FEATURED</span>
-                ) : (
+                ) : isSingleton ? (
                   <span>{isDirty ? 'MODIFIED' : 'SYNCED'}</span>
-                )}
+                ) : null}
               </div>
             </div>
           </div>
@@ -119,7 +120,13 @@ export default function AdminMain({
 
           <div className="admin-workspace-meta">
             <span>SUPABASE POSTGRES · REAL-TIME SYNC &amp; STORAGE</span>
-            <span>{isSingleton ? 'SINGLE PROFILE RECORD' : 'FEATURED ITEMS APPEAR ON FACILITY PAGE'}</span>
+            <span>
+              {isSingleton
+                ? 'SINGLE PROFILE RECORD'
+                : supportsFeatured
+                  ? 'FEATURED ITEMS APPEAR ON FACILITY PAGE'
+                  : 'ALL ACTIVE ITEMS APPEAR IN FACILITY POPUP'}
+            </span>
           </div>
 
           <div className="admin-workspace">
@@ -157,7 +164,7 @@ export default function AdminMain({
                 )}
               </label>
 
-              {!isSingleton && (
+              {supportsFeatured && (
                 <div className="admin-filter-chips" role="tablist" aria-label="Filter by featured">
                   {[
                     ['all', `All (${entries.length})`],
@@ -181,7 +188,7 @@ export default function AdminMain({
                   visibleEntries.map(({ item, index }) => {
                     const { badge, sub } = metaForItem(item);
                     const isSelected = selected === index;
-                    const isFeatured = Boolean(item?.featured);
+                    const isFeatured = supportsFeatured && Boolean(item?.featured);
                     return (
                       <div
                         key={item?.id || item?.slug || index}
@@ -209,7 +216,7 @@ export default function AdminMain({
                           </span>
                           <ChevronRight size={14} className="admin-item-chevron" />
                         </button>
-                        {!isSingleton && (
+                        {supportsFeatured && (
                           <button
                             type="button"
                             className={`admin-star-btn ${isFeatured ? 'active' : ''}`}
