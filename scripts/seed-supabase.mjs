@@ -199,11 +199,9 @@ async function main() {
       content: s(a.content),
       date: s(a.date),
       expires_at: s(a.expiresAt),
-      urgency: s(a.urgency, 'normal'),
       action_text: s(a.actionText),
       action_link: s(a.actionLink),
       featured: bool(a.featured),
-      status: s(a.status, 'active'),
     }))
   );
 

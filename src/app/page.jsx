@@ -13,9 +13,14 @@ const SceneContainer = dynamic(() => import('@/components/3d/SceneContainer'), {
 const ServerBladeModal = dynamic(() => import('@/components/ui/ServerBladeModal'), {
   ssr: false,
 });
+const AnnouncementsPopup = dynamic(() => import('@/components/ui/AnnouncementsPopup'), {
+  ssr: false,
+});
 
 import ServerSideNav from '@/components/ui/ServerSideNav';
 import BdxHolographicProjector from '@/components/ui/BdxHolographicProjector';
+import { useLiveContent } from '@/components/providers/ContentProvider';
+import { getActiveAnnouncements } from '@/lib/contentSelectors';
 
 // 6 PROGRESSIVE DEPTH ZONES (Zone 1 stays eager for immediate first paint; Zones 2-6 chunked)
 import Zone1Hero from '@/components/ui/zones/Zone1Hero';
@@ -117,6 +122,20 @@ export default function Home() {
 
   // Modal State
   const [isRackModalOpen, setIsRackModalOpen] = useState(false);
+  const [isAnnouncementsOpen, setIsAnnouncementsOpen] = useState(false);
+  const hasShownAnnouncementsRef = useRef(false);
+
+  // Subscribe to live content updates and resolve active (non-expired) announcements
+  useLiveContent();
+  const activeAnnouncements = getActiveAnnouncements();
+
+  useEffect(() => {
+    if (!mounted || isIntro || hasShownAnnouncementsRef.current) return;
+    if (activeAnnouncements.length > 0) {
+      hasShownAnnouncementsRef.current = true;
+      setIsAnnouncementsOpen(true);
+    }
+  }, [mounted, isIntro, activeAnnouncements.length]);
 
   const scrollTrackRef = useRef(null);
   const lenisRef = useRef(null);
@@ -400,6 +419,15 @@ export default function Home() {
         <ServerBladeModal
           isOpen={isRackModalOpen}
           onClose={() => setIsRackModalOpen(false)}
+        />
+      )}
+
+      {/* Facility Announcements Popup */}
+      {isAnnouncementsOpen && (
+        <AnnouncementsPopup
+          isOpen={isAnnouncementsOpen}
+          onClose={() => setIsAnnouncementsOpen(false)}
+          announcements={activeAnnouncements}
         />
       )}
 

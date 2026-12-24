@@ -194,11 +194,9 @@ create table if not exists public.announcements (
   content text not null default '',
   date text not null default '',
   expires_at text not null default '',
-  urgency text not null default 'normal',
   action_text text not null default '',
   action_link text not null default '',
   featured boolean not null default false,
-  status text not null default 'active',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

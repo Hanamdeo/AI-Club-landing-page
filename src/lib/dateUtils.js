@@ -12,6 +12,21 @@ export function getNow() {
 }
 
 /**
+ * Parse YYYY-MM-DD or ISO date string into an IST start-of-day Date object
+ * @param {string} dateStr
+ */
+export function getStartOfDayIST(dateStr) {
+  if (!dateStr) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    const [year, month, day] = dateStr.split('-').map(Number);
+    // 00:00:00.000 IST = 18:30:00.000 UTC of previous day
+    return new Date(Date.UTC(year, month - 1, day, -5, -30, 0, 0));
+  }
+  const d = new Date(dateStr);
+  return isNaN(d.getTime()) ? null : d;
+}
+
+/**
  * Parse YYYY-MM-DD or ISO date string into an IST end-of-day Date object
  * @param {string} dateStr 
  */
