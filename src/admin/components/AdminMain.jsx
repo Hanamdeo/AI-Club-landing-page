@@ -7,6 +7,7 @@ import {
   ChevronRight,
   LogOut,
   Plus,
+  QrCode,
   RotateCcw,
   Search,
   ShieldCheck,
@@ -43,11 +44,13 @@ export default function AdminMain({
   onConfirmDelete,
   onDiscardChanges,
   onSaveRecord,
+  onOpenRegistration,
   renderFields,
 }) {
   const sectionTitle = sectionNames[section] || 'Content';
   const listRef = useRef(null);
   const editorRef = useRef(null);
+  const selectedItem = isSingleton ? entries[0] : entries[selected];
   const featuredCount = isSingleton
     ? 0
     : entries.filter((item) => Boolean(item?.featured)).length;
@@ -276,6 +279,16 @@ export default function AdminMain({
                   <h2>{selectedLabel}</h2>
                 </div>
                 <div className="admin-editor-tools">
+                  {section === 'events' && !isSingleton && selectedItem && !selectedItem._isNew && onOpenRegistration && (
+                    <button
+                      type="button"
+                      className="admin-secondary-button"
+                      onClick={() => onOpenRegistration(selectedItem)}
+                      title="Open dynamic form builder, QR code, and participants"
+                    >
+                      <QrCode size={13} /> Registration &amp; QR
+                    </button>
+                  )}
                   {isDirty && (
                     <button
                       type="button"

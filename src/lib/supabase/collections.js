@@ -104,6 +104,11 @@ export function fromDb(collection, row) {
         status: row.status,
         prerequisites: row.prerequisites,
         coordinator: row.coordinator,
+        registrationEnabled: bool(row.registration_enabled),
+        registrationLimit:
+          typeof row.registration_limit === 'number' ? row.registration_limit : null,
+        registrationStart: row.registration_start || '',
+        registrationEnd: row.registration_end || '',
       };
     case 'projects':
       return {
@@ -264,6 +269,23 @@ export function toDb(collection, item, index = 0) {
         status: s(item.status, 'upcoming'),
         prerequisites: s(item.prerequisites),
         coordinator: s(item.coordinator),
+        ...(item.registrationEnabled !== undefined
+          ? { registration_enabled: bool(item.registrationEnabled) }
+          : {}),
+        ...(item.registrationLimit !== undefined
+          ? {
+              registration_limit:
+                item.registrationLimit === '' || item.registrationLimit == null
+                  ? null
+                  : Math.max(0, Number(item.registrationLimit) || 0),
+            }
+          : {}),
+        ...(item.registrationStart !== undefined
+          ? { registration_start: item.registrationStart || null }
+          : {}),
+        ...(item.registrationEnd !== undefined
+          ? { registration_end: item.registrationEnd || null }
+          : {}),
       };
     case 'projects':
       return {

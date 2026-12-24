@@ -6,6 +6,7 @@ import RobotFace from '@/components/ui/RobotFace';
 import AdminSidebar from './AdminSidebar';
 import AdminMain from './AdminMain';
 import AccessControlPanel from './AccessControlPanel';
+import RegistrationManager from './RegistrationManager';
 import AuthScreen from './AuthScreen';
 import ContentFields from './ContentFields';
 import { DeleteModal, UnsavedModal } from './AdminModals';
@@ -34,6 +35,7 @@ export default function AdminConsole() {
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [pendingAction, setPendingAction] = useState(null);
+  const [regEvent, setRegEvent] = useState(null);
 
   const loadWorkspace = useCallback(async () => {
     const response = await fetch('/api/admin', { cache: 'no-store' });
@@ -433,10 +435,11 @@ export default function AdminConsole() {
         canManageUsers={canManageUsers}
         allowedSections={allowedSections}
         onSelectSection={(key) => {
-          if (key === section) return;
+          if (key === section && !regEvent) return;
           guardNavigation(() => {
             setSection(key);
             setQuery('');
+            setRegEvent(null);
           });
         }}
         onHelp={() =>
@@ -453,6 +456,12 @@ export default function AdminConsole() {
           currentUserRole={userRole}
           sectionNames={sectionNames}
           onSignOut={() => guardNavigation(signOut)}
+          onFlash={flash}
+        />
+      ) : section === 'events' && regEvent ? (
+        <RegistrationManager
+          event={regEvent}
+          onBack={() => setRegEvent(null)}
           onFlash={flash}
         />
       ) : (
@@ -484,6 +493,7 @@ export default function AdminConsole() {
           onConfirmDelete={() => setConfirmDelete(true)}
           onDiscardChanges={discardChanges}
           onSaveRecord={saveRecord}
+          onOpenRegistration={(ev) => guardNavigation(() => setRegEvent(ev))}
           renderFields={() => (
             <ContentFields
               value={draft}

@@ -413,7 +413,15 @@ export default function EventsPage() {
                           <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover/btn:translate-x-1 group-hover/btn:text-[#FFFFFF] transition-all" />
                         </Link>
 
-                        {isRegOpen && ev.registrationUrl && (
+                        {ev.registrationEnabled && !isConcluded ? (
+                          <Link
+                            href={`/events/${slug}/register`}
+                            className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#FFFFFF] to-[#E2E8F0] hover:brightness-95 text-black events-mono-btn transition-all shadow-[0_0_14px_rgba(255,255,255,0.4)] shrink-0 font-bold text-center"
+                          >
+                            <span>REGISTER</span>
+                            <ArrowRight className="w-3.5 h-3.5 text-black" />
+                          </Link>
+                        ) : isRegOpen && ev.registrationUrl ? (
                           <a
                             href={ev.registrationUrl}
                             target="_blank"
@@ -423,7 +431,7 @@ export default function EventsPage() {
                             <span>REGISTER</span>
                             <ExternalLink className="w-3.5 h-3.5 text-black" />
                           </a>
-                        )}
+                        ) : null}
                       </div>
                     </HolographicCard>
                   </div>
@@ -547,7 +555,15 @@ export default function EventsPage() {
                       <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover/btn:translate-x-1 group-hover/btn:text-[#FFFFFF] transition-all" />
                     </Link>
 
-                    {isRegOpen && ev.registrationUrl && (
+                    {ev.registrationEnabled && !isConcluded ? (
+                      <Link
+                        href={`/events/${slug}/register`}
+                        className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#FFFFFF] to-[#E2E8F0] hover:brightness-95 text-black events-mono-btn transition-all shadow-[0_0_14px_rgba(255,255,255,0.4)] shrink-0 font-bold text-center"
+                      >
+                        <span>REGISTER</span>
+                        <ArrowRight className="w-3.5 h-3.5 text-black" />
+                      </Link>
+                    ) : isRegOpen && ev.registrationUrl ? (
                       <a
                         href={ev.registrationUrl}
                         target="_blank"
@@ -557,7 +573,7 @@ export default function EventsPage() {
                         <span>REGISTER</span>
                         <ExternalLink className="w-3.5 h-3.5 text-black" />
                       </a>
-                    )}
+                    ) : null}
                   </div>
                 </HolographicCard>
               );

@@ -29,8 +29,11 @@ export default async function EventDetailPage({ params }) {
   }
 
   const isEventConcluded = isPast(event.date, event.endDate);
+  const useInternalRegistration = Boolean(event.registrationEnabled) && !isEventConcluded;
   const isRegistrationOpen =
-    event.registrationStatus === 'open' && !isEventConcluded && Boolean(event.registrationUrl);
+    useInternalRegistration ||
+    (event.registrationStatus === 'open' && !isEventConcluded && Boolean(event.registrationUrl));
+  const eventSlug = event.slug || event.id;
   const dateDisplay = formatEventDateRange(event.date, event.endDate);
 
   return (
@@ -173,7 +176,15 @@ export default async function EventDetailPage({ params }) {
                 {event.seats || 'Open Capacity'}
               </span>
 
-              {isRegistrationOpen && event.registrationUrl ? (
+              {useInternalRegistration ? (
+                <Link
+                  href={`/events/${eventSlug}/register`}
+                  className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#FFFFFF] to-[#E2E8F0] hover:brightness-95 text-black events-mono-btn transition-all shadow-[0_0_14px_rgba(255,255,255,0.4)] font-bold"
+                >
+                  <span>REGISTER NOW</span>
+                  <ChevronRight className="w-4 h-4 text-black" />
+                </Link>
+              ) : isRegistrationOpen && event.registrationUrl ? (
                 <a
                   href={event.registrationUrl}
                   target="_blank"

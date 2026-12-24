@@ -54,7 +54,18 @@ export default function ContentFields({
       )}
 
       {Object.entries(value)
-        .filter(([key]) => !['id', 'imagePath', 'sortOrder', 'updatedAt', '_isNew'].includes(key))
+        .filter(([key]) => {
+          const hidden = ['id', 'imagePath', 'sortOrder', 'updatedAt', '_isNew'];
+          if (isRoot && section === 'events') {
+            hidden.push(
+              'registrationEnabled',
+              'registrationLimit',
+              'registrationStart',
+              'registrationEnd'
+            );
+          }
+          return !hidden.includes(key);
+        })
         .map(([key, child]) => {
           const nextPath = [...path, key];
           const label = humanize(key);
