@@ -197,11 +197,9 @@ export function fromDb(collection, row) {
         content: row.content,
         date: row.date,
         expiresAt: row.expires_at,
-        urgency: row.urgency,
         actionText: row.action_text,
         actionLink: row.action_link,
         featured: bool(row.featured),
-        status: row.status,
       };
     case 'blog':
       return {
@@ -351,11 +349,9 @@ export function toDb(collection, item, index = 0) {
         content: s(item.content),
         date: s(item.date),
         expires_at: s(item.expiresAt),
-        urgency: s(item.urgency, 'normal'),
         action_text: s(item.actionText),
         action_link: s(item.actionLink),
         featured: bool(item.featured),
-        status: s(item.status, 'active'),
       };
     case 'blog':
       return {

@@ -121,11 +121,9 @@ export const NEW_ITEM_SHAPES = {
     content: '',
     date: '',
     expiresAt: '',
-    urgency: 'normal',
     actionText: '',
     actionLink: '',
     featured: false,
-    status: 'active',
   },
   blog: {
     slug: '',
