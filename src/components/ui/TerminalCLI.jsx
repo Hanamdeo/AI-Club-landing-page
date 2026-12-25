@@ -6,15 +6,18 @@ import { getUpcomingEvents, getUpcomingDiscussions, getCuratedNews, getAllProjec
 import { useLiveContent } from '@/components/providers/ContentProvider';
 import { audioManager } from '@/utils/audioManager';
 
+const ASCII_BANNER = [
+  '    ___     ____     ______ __    __  __  ____  ',
+  '   /   |   /  _/    / ____// /   / / / / / __ ) ',
+  '  / /| |   / /     / /    / /   / / / / / __  | ',
+  ' / ___ | _/ /     / /___ / /___/ /_/ / / /_/ /  ',
+  '/_/  |_|/___/     \\____//_____/\\____/ /_____/   ',
+].join('\n');
+
 const WELCOME_BANNER = [
-  "    ___     ____     ______ __    __  __  ____  ",
-  "   /   |   /  _/    / ____// /   / / / / / __ ) ",
-  "  / /| |   / /     / /    / /   / / / / / __  | ",
-  " / ___ | _/ /     / /___ / /___/ /_/ / / /_/ /  ",
-  "/_/  |_|/___/     \\____//_____/\\____/ /_____/   ",
-  "AICLUB-OS [v2.8.0-signal-v2] (x86_64-cluster)",
+  'AICLUB-OS [v2.8.0-signal-v2] (x86_64-cluster)',
   "Type 'help' to inspect available system commands. Press [~] or [ESC] to exit.",
-  "----------------------------------------------------------------------",
+  '----------------------------------------------------------------------',
 ];
 
 const AVAILABLE_COMMANDS = [
@@ -158,6 +161,37 @@ export default function TerminalCLI({ isOpen, onClose, onNavigateToSection }) {
         break;
       }
 
+      case 'blog': {
+        const posts = getCollection('blog', []);
+        newHistory.push({
+          type: 'system',
+          text: posts.length
+            ? `BLOG POSTS (${posts.length}):\n` + posts.slice(0, 6).map((b) => `  • ${b.title} — ${b.author || 'AI Club'} (${b.publishDate || b.date || ''})`).join('\n')
+            : 'No blog posts published yet.',
+        });
+        break;
+      }
+
+      case 'gallery': {
+        const photos = getCollection('gallery', []);
+        newHistory.push({
+          type: 'system',
+          text: photos.length
+            ? `EVENT GALLERY (${photos.length} archives):\n` + photos.slice(0, 6).map((g) => `  • ${g.title} [${g.category}] (${g.date || ''})`).join('\n')
+            : 'No gallery archives yet.',
+        });
+        break;
+      }
+
+      case 'about':
+      case 'whoami': {
+        newHistory.push({
+          type: 'system',
+          text: `${CLUB_INFO.name || 'AI Club'} — ${CLUB_INFO.tagline || 'Where Curiosity Meets Intelligence.'}${CLUB_INFO.contactEmail ? `\nContact: ${CLUB_INFO.contactEmail}` : ''}`,
+        });
+        break;
+      }
+
       case 'research': {
         newHistory.push({
           type: 'research',
@@ -269,13 +303,16 @@ export default function TerminalCLI({ isOpen, onClose, onNavigateToSection }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md animate-fade-in pointer-events-auto font-mono text-xs text-slate-200">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md animate-fade-in pointer-events-auto font-mono text-xs text-slate-200"
+    >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-3xl h-[85svh] max-h-[640px] rounded-2xl bg-[#050C12]/98 border border-[rgba(255,255,255,0.3)] shadow-[0_24px_70px_rgba(0,0,0,0.9),0_0_35px_rgba(255,255,255,0.15)] flex flex-col overflow-hidden select-text"
+        className="w-full max-w-3xl h-[85svh] max-h-[640px] rounded-2xl bg-[#05070B]/98 border border-white/[0.16] shadow-[0_24px_70px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden select-text"
       >
         {/* Terminal Header Bar */}
-        <div className="flex items-center justify-between px-4 py-2.5 bg-[#08121A] border-b border-[rgba(255,255,255,0.2)] select-none shrink-0">
+        <div className="flex items-center justify-between px-4 py-2.5 bg-[#0A0E15] border-b border-white/[0.12] select-none shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-full bg-rose-500/80 cursor-pointer" onClick={onClose} />
@@ -307,14 +344,28 @@ export default function TerminalCLI({ isOpen, onClose, onNavigateToSection }) {
         {/* Terminal Screen Buffer */}
         <div
           onClick={() => inputRef.current?.focus()}
-          className="flex-1 p-4 overflow-y-auto space-y-2.5 bg-[#050C12] text-[11px] leading-relaxed cursor-text"
+          className="flex-1 p-4 sm:p-5 overflow-y-auto space-y-2.5 bg-[#05070B] text-[11px] leading-relaxed cursor-text custom-scrollbar"
         >
           {history.map((item, idx) => {
             if (item.type === 'banner') {
               return (
-                <div key={idx} className="font-mono font-bold leading-tight select-none whitespace-pre text-[#FFFFFF]">
+                <div key={idx} className="space-y-1.5 select-none text-white">
+                  <pre
+                    className="m-0 font-bold text-[8.5px] sm:text-[12px] leading-[1.15] overflow-x-auto no-scrollbar text-white"
+                    style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace' }}
+                  >
+                    {ASCII_BANNER}
+                  </pre>
                   {item.lines.map((l, i) => (
-                    <div key={i} className="whitespace-pre">{l}</div>
+                    <div
+                      key={i}
+                      className={`whitespace-pre-wrap text-[11px] ${
+                        i === 0 ? 'font-bold text-white' : 'text-[#A7B0C0]'
+                      }`}
+                      style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace' }}
+                    >
+                      {l}
+                    </div>
                   ))}
                 </div>
               );
@@ -457,7 +508,11 @@ export default function TerminalCLI({ isOpen, onClose, onNavigateToSection }) {
             }
 
             return (
-              <div key={idx} className="text-slate-300">
+              <div
+                key={idx}
+                className="text-slate-300 whitespace-pre-wrap"
+                style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace' }}
+              >
                 {item.text}
               </div>
             );
