@@ -10,7 +10,6 @@ import {
   QrCode,
   RotateCcw,
   Search,
-  ShieldCheck,
   Star,
   Trash2,
   X,
@@ -75,10 +74,6 @@ export default function AdminMain({
           {isDirty && <span className="admin-dirty-pill">UNSAVED</span>}
         </div>
         <div className="admin-top-actions">
-          <span className="admin-local-pill" title={userEmail || 'Connected to Supabase'}>
-            <span className="admin-live-dot" />
-            SUPABASE LIVE
-          </span>
           <button type="button" className="admin-logout" onClick={onSignOut}>
             <LogOut size={14} /> Sign out
           </button>
@@ -120,17 +115,6 @@ export default function AdminMain({
           </div>
 
           <div className="admin-divider" />
-
-          <div className="admin-workspace-meta">
-            <span>SUPABASE POSTGRES · REAL-TIME SYNC &amp; STORAGE</span>
-            <span>
-              {isSingleton
-                ? 'SINGLE PROFILE RECORD'
-                : supportsFeatured
-                  ? 'FEATURED ITEMS APPEAR ON FACILITY PAGE'
-                  : 'ALL ACTIVE ITEMS APPEAR IN FACILITY POPUP'}
-            </span>
-          </div>
 
           <div className="admin-workspace">
             <section className="admin-list-panel" ref={listRef}>
@@ -331,10 +315,11 @@ export default function AdminMain({
               </div>
 
               <div className="admin-editor-footer">
-                <span className={isDirty ? 'dirty' : ''}>
-                  <ShieldCheck size={14} />
-                  {isDirty ? 'You have unsaved changes' : 'Synced with Supabase Postgres'}
-                </span>
+                {isDirty ? (
+                  <span className="dirty">You have unsaved changes</span>
+                ) : (
+                  <span />
+                )}
                 <div className="admin-editor-footer-actions">
                   <kbd className="admin-kbd">Ctrl+S</kbd>
                   <button
@@ -349,17 +334,6 @@ export default function AdminMain({
                 </div>
               </div>
             </section>
-          </div>
-
-          <div className="admin-bottom-note">
-            <div className="admin-note-icon">
-              <ShieldCheck size={16} />
-            </div>
-            <div>
-              <strong>SUPABASE PROTECTED WORKSPACE</strong>
-              <span>Signed in as {userEmail || 'admin'} · Changes sync to Postgres &amp; Storage.</span>
-            </div>
-            <span className="admin-note-lock">RLS ENABLED</span>
           </div>
         </div>
       </div>

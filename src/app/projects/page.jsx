@@ -150,6 +150,7 @@ export default function ProjectsPage() {
                   onClick={() => {
                     try { audioManager.playClick(); } catch {}
                     setSelectedState(st.id);
+                    resetPaging();
                   }}
                   className={`px-3 py-1 text-[11px] font-mono rounded-lg transition-all cursor-pointer whitespace-nowrap ${
                     active

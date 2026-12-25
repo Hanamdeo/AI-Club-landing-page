@@ -434,6 +434,7 @@ export default function AdminConsole() {
         isDirty={section !== 'access' && isDirty}
         canManageUsers={canManageUsers}
         allowedSections={allowedSections}
+        onSignOut={() => guardNavigation(signOut)}
         onSelectSection={(key) => {
           if (key === section && !regEvent) return;
           guardNavigation(() => {

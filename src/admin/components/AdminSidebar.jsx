@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowUpRight, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, LogOut, ShieldCheck } from 'lucide-react';
 import RobotFace from '@/components/ui/RobotFace';
 
 // Icons8 animated IDs mapped to sidebar sections.
@@ -55,6 +55,7 @@ export default function AdminSidebar({
   canManageUsers,
   allowedSections = [],
   onSelectSection,
+  onSignOut,
 }) {
   const [hoveredKey, setHoveredKey] = useState(null);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -88,19 +89,32 @@ export default function AdminSidebar({
           />
           <strong>AI CLUB</strong>
         </div>
-        <button
-          type="button"
-          className="admin-mobile-menu-btn"
-          onClick={() => setMobileMenuOpen((prev) => !prev)}
-          aria-label="Toggle admin menu"
-          aria-expanded={mobileMenuOpen}
-        >
-          <span className={`admin-hamburger-icon ${mobileMenuOpen ? 'is-open' : ''}`}>
-            <span />
-            <span />
-            <span />
-          </span>
-        </button>
+        <div className="admin-mobile-actions">
+          {onSignOut && (
+            <button
+              type="button"
+              className="admin-mobile-menu-btn admin-mobile-logout-btn"
+              onClick={onSignOut}
+              aria-label="Sign out"
+              title="Sign out"
+            >
+              <LogOut size={16} strokeWidth={1.9} />
+            </button>
+          )}
+          <button
+            type="button"
+            className="admin-mobile-menu-btn"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-label="Toggle admin menu"
+            aria-expanded={mobileMenuOpen}
+          >
+            <span className={`admin-hamburger-icon ${mobileMenuOpen ? 'is-open' : ''}`}>
+              <span />
+              <span />
+              <span />
+            </span>
+          </button>
+        </div>
       </div>
 
       {/* Floating Rounded-Pill Stack Menu (<= 760px) */}

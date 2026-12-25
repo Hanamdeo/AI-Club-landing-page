@@ -139,8 +139,8 @@ export default function EventsPage() {
               <span className="block events-mono-meta text-[#A7B0C0] text-[9px] sm:text-[10px] sm:mb-1">
                 LIVE NOW
               </span>
-              <span className="inline-flex items-center gap-1.5 text-xs events-mono-meta font-bold text-white">
-                <span className="w-2 h-2 rounded-full bg-white animate-pulse shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
+              <span className="inline-flex items-center gap-1.5 text-xs events-mono-meta font-bold text-white whitespace-nowrap shrink-0">
+                <span className="w-2 h-2 rounded-full bg-white animate-pulse shadow-[0_0_8px_rgba(255,255,255,0.8)] shrink-0" />
                 {liveEvents.length} ACTIVE
               </span>
             </div>
