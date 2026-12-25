@@ -24,7 +24,13 @@ export const COLLECTION_NAMES = {
 };
 
 export const COLLECTION_CONFIG = {
-  events: { table: 'events', type: 'list', orderBy: 'created_at', ascending: false },
+  events: {
+    table: 'events',
+    type: 'list',
+    orderBy: 'created_at',
+    ascending: false,
+    imageBucket: process.env.SUPABASE_EVENT_BUCKET || process.env.SUPABASE_GALLERY_BUCKET || 'gallery-images',
+  },
   projects: { table: 'projects', type: 'list', orderBy: 'created_at', ascending: false },
   team: {
     table: 'team_members',

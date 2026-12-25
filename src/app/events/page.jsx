@@ -245,14 +245,25 @@ export default function EventsPage() {
                 const useInternalReg = Boolean(ev.registrationEnabled);
                 const dateDisplay = formatEventDateRange(ev.date, ev.endDate);
                 const slug = ev.slug || ev.id;
+                const eventImg = ev.featuredImage || ev.imageUrl || ev.image || '';
 
                 return (
                   <HolographicCard
                     key={ev.id}
                     isFeatured={true}
-                    className="p-6 sm:p-9 lg:p-11 bg-gradient-to-br from-[#0D121B] via-[#0A0E15] to-[#05070B] border border-white/20 hover:border-white/35 shadow-[0_20px_60px_rgba(0,0,0,0.6)] rounded-3xl transition-all"
+                    className="overflow-hidden bg-gradient-to-br from-[#0D121B] via-[#0A0E15] to-[#05070B] border border-white/20 hover:border-white/35 shadow-[0_20px_60px_rgba(0,0,0,0.6)] rounded-3xl transition-all"
                   >
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
+                    {eventImg && (
+                      <div className="relative h-56 sm:h-72 lg:h-80 w-full overflow-hidden bg-[#05070B] border-b border-white/10">
+                        <img
+                          src={eventImg}
+                          alt={ev.title}
+                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#0A0E15] via-[#0A0E15]/30 to-transparent pointer-events-none" />
+                      </div>
+                    )}
+                    <div className="p-6 sm:p-9 lg:p-11 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
                       {/* Left Content (Majority Width) */}
                       <div className="lg:col-span-8 space-y-5">
                         {/* Badges */}
@@ -331,7 +342,7 @@ export default function EventsPage() {
                           href={`/events/${slug}`}
                           className="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] border border-white/[0.16] text-white font-display font-bold text-xs uppercase tracking-[0.12em] transition-all"
                         >
-                          <span>Protocol Details</span>
+                          <span>Event Details</span>
                           <ArrowRight className="w-4 h-4" />
                         </Link>
                       </div>
@@ -372,8 +383,19 @@ export default function EventsPage() {
                   >
                   <HolographicCard
                     isFeatured={false}
-                    className="w-full p-6 bg-[#0A0E15]/90 border border-white/10 hover:border-white/25 rounded-2xl flex flex-col justify-between transition-all"
+                    className="w-full overflow-hidden bg-[#0A0E15]/90 border border-white/10 hover:border-white/25 rounded-2xl flex flex-col justify-between transition-all"
                   >
+                    {(ev.featuredImage || ev.imageUrl || ev.image) && (
+                      <div className="relative h-44 w-full overflow-hidden bg-[#05070B] border-b border-white/[0.08]">
+                        <img
+                          src={ev.featuredImage || ev.imageUrl || ev.image}
+                          alt={ev.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#0A0E15] via-transparent to-transparent pointer-events-none" />
+                      </div>
+                    )}
+                    <div className="p-6 flex flex-col justify-between flex-grow">
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-4">
                         <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-white/[0.08] border border-white/15 text-white font-semibold uppercase tracking-wider">
@@ -414,6 +436,7 @@ export default function EventsPage() {
                       <span>View Archive</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
+                    </div>
                   </HolographicCard>
                   </div>
                 );

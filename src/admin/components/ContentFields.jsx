@@ -7,6 +7,7 @@ import TagListInput from './TagListInput';
 import { blankShape, humanize, updateAtPath } from '../lib/helpers';
 
 const IMAGE_FIELD_FOR_SECTION = {
+  events: { key: 'featuredImage', label: 'Event Banner Image' },
   gallery: { key: 'image', label: 'Gallery Photo' },
   discussions: { key: 'imageUrl', label: 'GD Cover Image' },
   team: { key: 'imageUrl', label: 'Profile Photo' },
@@ -54,9 +55,8 @@ export default function ContentFields({
       )}
 
       {Object.entries(value)
-        .filter(([key]) => !['id', 'imagePath', 'sortOrder', 'updatedAt', '_isNew', 'statusCode'].includes(key))
         .filter(([key]) => {
-          const hidden = ['id', 'imagePath', 'sortOrder', 'updatedAt', '_isNew'];
+          const hidden = ['id', 'imagePath', 'sortOrder', 'updatedAt', '_isNew', 'statusCode'];
           if (isRoot && section === 'events') {
             hidden.push(
               'registrationEnabled',

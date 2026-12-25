@@ -74,7 +74,18 @@ export default async function EventDetailPage({ params }) {
         </Link>
 
         {/* Header Hero Card */}
-        <div className="p-5 sm:p-8 md:p-10 rounded-3xl bg-[#0C1014]/90 border border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.4)] mb-8">
+        <div className="rounded-3xl bg-[#0C1014]/90 border border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.4)] mb-8 overflow-hidden">
+          {(event.featuredImage || event.imageUrl || event.image) && (
+            <div className="relative h-56 sm:h-72 md:h-96 w-full overflow-hidden bg-[#05070B] border-b border-white/10">
+              <img
+                src={event.featuredImage || event.imageUrl || event.image}
+                alt={event.title}
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0C1014] via-[#0C1014]/25 to-transparent pointer-events-none" />
+            </div>
+          )}
+          <div className="p-5 sm:p-8 md:p-10">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             {/* Category Badge: IBM Plex Mono */}
             <span className="events-mono-meta px-3 py-1 rounded-full bg-[#FFFFFF]/15 border border-[#FFFFFF]/35 text-white font-semibold">
@@ -131,6 +142,7 @@ export default async function EventDetailPage({ params }) {
                 <span className="text-white font-semibold truncate tracking-wide">{event.venue}</span>
               </div>
             </div>
+          </div>
           </div>
         </div>
 
