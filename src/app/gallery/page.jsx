@@ -1,32 +1,36 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { useLiveContent } from '@/components/providers/ContentProvider';
 import {
-  Image as ImageIcon,
   ChevronRight,
   ChevronLeft,
   X,
   Calendar,
-  Tag,
   ExternalLink,
-  Sparkles,
   Maximize2,
 } from 'lucide-react';
 import { audioManager } from '@/utils/audioManager';
+
+const PAGE_SIZE = 6;
 
 export default function GalleryPage() {
   const { getCollection } = useLiveContent();
   const GALLERY_ITEMS = getCollection('gallery', []);
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [lastBatchStart, setLastBatchStart] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState(null);
+  const galleryGridRef = useRef(null);
 
   const categories = ['All', 'Hackathons', 'Workshops', 'Paper Circles', 'Hardware Labs', 'Demonstrations'];
 
   const filteredItems = GALLERY_ITEMS.filter(
     (item) => selectedCategory === 'All' || item.category === selectedCategory
   );
+  const visibleItems = filteredItems.slice(0, visibleCount);
+  const remainingCount = filteredItems.length - visibleItems.length;
 
   const activeItem = lightboxIndex !== null ? filteredItems[lightboxIndex] : null;
 
@@ -102,6 +106,8 @@ export default function GalleryPage() {
                 onClick={() => {
                   try { audioManager.playClick(); } catch {}
                   setSelectedCategory(cat);
+                  setLastBatchStart(0);
+                  setVisibleCount(PAGE_SIZE);
                 }}
                 className={`px-3.5 py-1.5 text-xs font-mono rounded-full transition-all cursor-pointer whitespace-nowrap ${
                   active
@@ -116,15 +122,22 @@ export default function GalleryPage() {
         </div>
 
         {/* Gallery Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-14">
-          {filteredItems.map((item, index) => (
+        <div ref={galleryGridRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10 scroll-mt-28">
+          {visibleItems.map((item, index) => (
             <div
               key={item.id}
+              style={
+                index >= lastBatchStart && lastBatchStart > 0
+                  ? { animationDelay: `${(index - lastBatchStart) * 55}ms` }
+                  : undefined
+              }
               onClick={() => {
                 try { audioManager.playClick(); } catch {}
                 setLightboxIndex(index);
               }}
-              className="group cursor-pointer rounded-2xl bg-[#0C1014]/90 border border-white/10 hover:border-white/25 hover:shadow-[0_8px_32px_rgba(0,0,0,0.6)] overflow-hidden transition-all duration-300 flex flex-col justify-between"
+              className={`group cursor-pointer rounded-2xl bg-[#0C1014]/90 border border-white/10 hover:border-white/25 hover:shadow-[0_8px_32px_rgba(0,0,0,0.6)] overflow-hidden transition-all duration-300 flex flex-col justify-between ${
+                index >= lastBatchStart && lastBatchStart > 0 ? 'animate-reveal-card' : ''
+              }`}
             >
               {/* Visual Photo Frame with Obsidian Monochrome Overlay */}
               <div className="relative h-52 w-full overflow-hidden bg-[#07090A]">
@@ -175,6 +188,45 @@ export default function GalleryPage() {
             </div>
           ))}
         </div>
+
+        {/* Pagination Controls */}
+        {(remainingCount > 0 || visibleCount > PAGE_SIZE) && (
+          <div className="flex flex-col items-center gap-3 mb-14">
+            <span className="text-[11px] font-sans text-[#A7B0C0]">
+              Showing {visibleItems.length} of {filteredItems.length} photos
+            </span>
+            <div className="flex items-center gap-3">
+              {remainingCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    try { audioManager.playClick(); } catch {}
+                    setLastBatchStart(visibleCount);
+                    setVisibleCount((prev) => prev + PAGE_SIZE);
+                  }}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-black hover:bg-neutral-200 active:scale-[0.97] font-display font-bold text-xs uppercase tracking-wider transition-all duration-200 cursor-pointer shadow-[0_6px_18px_rgba(255,255,255,0.12)]"
+                >
+                  <span>See More ({Math.min(PAGE_SIZE, remainingCount)})</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+              {visibleCount > PAGE_SIZE && remainingCount === 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    try { audioManager.playClick(); } catch {}
+                    setLastBatchStart(0);
+                    setVisibleCount(PAGE_SIZE);
+                    galleryGridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] active:scale-[0.97] border border-white/[0.14] text-white text-xs font-sans font-medium transition-all duration-200 cursor-pointer"
+                >
+                  Show Less
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* ACCESSIBLE LIGHTBOX MODAL (PRD 4.5 Compliance) */}
         {activeItem && (

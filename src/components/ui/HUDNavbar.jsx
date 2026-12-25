@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { Terminal, Menu, X } from 'lucide-react';
 import AudioToggle from './AudioToggle';
 import { audioManager } from '@/utils/audioManager';
@@ -29,7 +29,6 @@ export default function HUDNavbar({ onToggleTerminal, onPrefetchTerminal }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [navigatingId, setNavigatingId] = useState(null);
   const pathname = usePathname();
-  const router = useRouter();
 
   // Reset routing indicator on route completion
   React.useEffect(() => {

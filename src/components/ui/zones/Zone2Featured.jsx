@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import Link from 'next/link';
-import { Calendar, ArrowRight, ArrowDown, Sparkles, MapPin, CheckCircle2 } from 'lucide-react';
+import { Calendar, ArrowRight, ArrowDown, Sparkles, MapPin } from 'lucide-react';
 import { getUpcomingEvents } from '@/lib/contentSelectors';
 import { formatEventDateRange } from '@/lib/dateUtils';
 import { audioManager } from '@/utils/audioManager';
@@ -13,15 +13,7 @@ import { audioManager } from '@/utils/audioManager';
  * Content revealed: Featured events and upcoming activities.
  */
 export default function Zone2Featured({ onNextZone }) {
-  const [registeredEvents, setRegisteredEvents] = useState([]);
   const featuredEvents = useMemo(() => getUpcomingEvents().slice(0, 2), []);
-
-  const handleRegister = (id) => {
-    audioManager.playBeep(1100, 0.12);
-    setRegisteredEvents((prev) =>
-      prev.includes(id) ? prev : [...prev, id]
-    );
-  };
 
   return (
     <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 select-text font-sans safe-viewport-card custom-scrollbar pointer-events-auto">
@@ -55,7 +47,6 @@ export default function Zone2Featured({ onNextZone }) {
         {/* Featured Events Frosted Glass Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 mb-6">
           {featuredEvents.map((ev) => {
-            const isRegistered = registeredEvents.includes(ev.id);
             const dateDisplay = formatEventDateRange(ev.date, ev.endDate);
 
             return (

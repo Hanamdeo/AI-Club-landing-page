@@ -236,6 +236,28 @@ code, pre, kbd, samp {
   background: var(--accent-sage);
 }
 
+/* Smooth GPU-accelerated card reveal for See More pagination */
+@keyframes revealCard {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-reveal-card {
+  animation: revealCard 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-reveal-card {
+    animation: none !important;
+  }
+}
+
 /* ============================================================== */
 /* ARCHITECTURAL SURFACES & SUBTLE GLASSMORPHISM                  */
 /* ============================================================== */

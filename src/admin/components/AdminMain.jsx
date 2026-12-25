@@ -55,9 +55,6 @@ export default function AdminMain({
     ? entries.filter((item) => Boolean(item?.featured)).length
     : 0;
   const selectedItem = isSingleton ? entries[0] : entries[selected];
-  const featuredCount = isSingleton
-    ? 0
-    : entries.filter((item) => Boolean(item?.featured)).length;
 
   function handlePickEntry(index) {
     onSelectEntry(index);
