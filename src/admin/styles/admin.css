@@ -3588,6 +3588,18 @@
   }
 }
 
+/* Hide scrollbar on desktop admin sidebar (scrolling still works via wheel/touch) */
+.admin-nav {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.admin-nav::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
 /* Light-red logout button (desktop & tablet) */
 .admin-logout {
   color: #fca5a5 !important;
