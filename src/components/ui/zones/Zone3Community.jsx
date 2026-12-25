@@ -26,8 +26,8 @@ export default function Zone3Community({ onNextZone }) {
   }, [allTeam]);
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 select-text font-sans safe-viewport-card custom-scrollbar pointer-events-auto">
-      <div className="glass-panel p-6 sm:p-8 rounded-2xl relative shadow-[0_16px_48px_rgba(0,0,0,0.65)]">
+    <div className="w-full max-w-5xl mx-auto px-0 sm:px-6 select-text font-sans safe-viewport-card custom-scrollbar pointer-events-auto">
+      <div className="glass-panel p-4 sm:p-8 rounded-2xl relative shadow-[0_16px_48px_rgba(0,0,0,0.65)]">
         {/* Top Telemetry Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 pb-2.5 mb-5 border-b border-white/[0.12] text-[10px] font-mono">
           <div className="flex items-center gap-2 text-white">
@@ -46,10 +46,10 @@ export default function Zone3Community({ onNextZone }) {
 
         {/* Section Heading */}
         <div className="mb-6">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-white tracking-tight mb-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
-            Discussions, Workshops & Culture
+          <h2 className="text-[26px] leading-[1.08] sm:text-4xl md:text-5xl font-display font-bold text-white tracking-tight mb-2.5 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+            Discussions, Workshops &amp; Culture
           </h2>
-          <p className="text-xs sm:text-sm text-slate-200 font-sans max-w-2xl leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
+          <p className="text-[13px] sm:text-sm text-slate-200 font-sans max-w-2xl leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
             Where research preprints meet practical deployment. Peer-to-peer reading circles, architectural debates, and open-source contributions.
           </p>
         </div>
@@ -69,20 +69,24 @@ export default function Zone3Community({ onNextZone }) {
                   key={d.id}
                   className="rounded-xl p-4 glass-card transition-all duration-200"
                 >
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.10] text-slate-200 border border-white/20 font-semibold">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 mb-2.5">
+                    <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-white/[0.10] text-slate-200 border border-white/20 font-semibold whitespace-nowrap">
                       {d.category}
                     </span>
-                    <span className="text-[11px] font-mono text-slate-400 font-medium">
+                    <span className="text-[11px] font-mono text-slate-400 font-medium whitespace-nowrap">
                       {d.time}
                     </span>
                   </div>
-                  <h4 className="text-sm font-display font-bold text-white mb-1.5 drop-shadow-sm">
+                  <h4 className="text-[15px] sm:text-sm font-display font-bold text-white leading-snug mb-2.5 drop-shadow-sm">
                     {d.topic}
                   </h4>
-                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-300">
-                    <span className="truncate max-w-[240px]">{d.venue}</span>
-                    <span className="text-white font-semibold">{d.moderator}</span>
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-3 pt-2.5 border-t border-white/[0.08] text-[11px] font-mono text-slate-300">
+                    <span className="sm:truncate sm:max-w-[240px] text-slate-400 sm:text-slate-300">
+                      {d.venue}
+                    </span>
+                    <span className="text-white font-semibold sm:shrink-0">
+                      {d.moderator}
+                    </span>
                   </div>
                 </div>
               ))}

@@ -26,7 +26,7 @@ export default function Zone1Hero({ onExploreClick }) {
   return (
     <section
       id="section-arrival"
-      className="relative w-full h-full min-h-[100svh] flex flex-col justify-between px-4 sm:px-6 md:px-10 lg:px-12 pt-20 sm:pt-24 pb-4 sm:pb-6 select-text font-sans"
+      className="relative w-full h-full min-h-[100svh] flex flex-col justify-between px-0 sm:px-6 md:px-10 lg:px-12 pt-16 sm:pt-24 pb-4 sm:pb-6 select-text font-sans"
     >
       {/* ============================================================== */}
       {/* MASTER HERO COMPOSITION - STRICTLY LEFT FLANK DOCKED           */}
@@ -69,7 +69,7 @@ export default function Zone1Hero({ onExploreClick }) {
             </p>
 
             {/* Controlled-Width Description Prose */}
-            <p className="text-xs sm:text-sm text-slate-300 max-w-[360px] leading-[1.6] sm:leading-[1.65] mb-4 sm:mb-6 font-normal drop-shadow-[0_1px_6px_rgba(0,0,0,0.7)]">
+            <p className="text-[13px] sm:text-sm text-slate-300 max-w-[360px] leading-[1.6] sm:leading-[1.65] mb-4 sm:mb-6 font-normal drop-shadow-[0_1px_6px_rgba(0,0,0,0.7)]">
               An autonomous collegiate research collective advancing machine intelligence, foundation models, and high-performance computing infrastructure at Madhav Institute of Technology & Science.
             </p>
 
@@ -103,7 +103,7 @@ export default function Zone1Hero({ onExploreClick }) {
         </div>
 
         {/* 3 Verified Statistics in Floating Blade Telemetry Dock */}
-        <div className="glass-panel flex items-center gap-3 sm:gap-7 md:gap-9 px-3 sm:px-6 py-2 sm:py-2.5 rounded-xl md:ml-12 lg:ml-16 overflow-x-auto no-scrollbar">
+        <div className="glass-panel grid grid-cols-3 sm:flex items-center gap-3 sm:gap-7 md:gap-9 px-3.5 sm:px-6 py-2.5 sm:py-2.5 rounded-xl md:ml-12 lg:ml-16">
           {/* Blade Metric 1 */}
           <div className="flex flex-col shrink-0">
             <div className="flex items-center gap-1.5">
