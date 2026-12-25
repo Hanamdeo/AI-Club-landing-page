@@ -37,11 +37,7 @@ export default async function EventDetailPage({ params }) {
     safeRegistrationUrl,
     detailBadgeLabel,
   } = getEventRegistrationState(event);
-  const isEventConcluded = isPast(event.date, event.endDate);
   const useInternalRegistration = Boolean(event.registrationEnabled) && !isEventConcluded;
-  const isRegistrationOpen =
-    useInternalRegistration ||
-    (event.registrationStatus === 'open' && !isEventConcluded && Boolean(event.registrationUrl));
   const eventSlug = event.slug || event.id;
   const dateDisplay = formatEventDateRange(event.date, event.endDate);
 
@@ -181,7 +177,6 @@ export default async function EventDetailPage({ params }) {
                 {event.seats || 'Open Capacity'}
               </span>
 
-              {isRegistrationOpen && safeRegistrationUrl ? (
               {useInternalRegistration ? (
                 <Link
                   href={`/events/${eventSlug}/register`}
@@ -190,7 +185,7 @@ export default async function EventDetailPage({ params }) {
                   <span>REGISTER NOW</span>
                   <ChevronRight className="w-4 h-4 text-black" />
                 </Link>
-              ) : isRegistrationOpen && event.registrationUrl ? (
+              ) : isRegistrationOpen && safeRegistrationUrl ? (
                 <a
                   href={safeRegistrationUrl}
                   target="_blank"
