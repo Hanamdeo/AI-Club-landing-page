@@ -127,7 +127,7 @@ export default function NewsPage() {
                 {/* Meta Header */}
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-mono px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-white font-semibold uppercase">
+                    <span className="text-[10px] font-mono px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-white font-semibold uppercase whitespace-nowrap">
                       {item.category}
                     </span>
                     {item.impactLevel && (

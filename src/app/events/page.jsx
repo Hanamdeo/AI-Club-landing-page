@@ -268,10 +268,10 @@ export default function EventsPage() {
                       <div className="lg:col-span-8 space-y-5">
                         {/* Badges */}
                         <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="text-[10px] px-3 py-1 rounded-full bg-white text-black font-bold uppercase tracking-wider">
+                          <span className="text-[10px] px-3 py-1 rounded-full bg-white text-black font-bold uppercase tracking-wider whitespace-nowrap">
                             {ev.category}
                           </span>
-                          <span className="text-[10px] px-3 py-1 rounded-full bg-white/10 border border-white/25 text-white font-semibold uppercase tracking-wider inline-flex items-center gap-1.5">
+                          <span className="text-[10px] px-3 py-1 rounded-full bg-white/10 border border-white/25 text-white font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 whitespace-nowrap">
                             <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
                             {badgeLabel}
                           </span>
@@ -395,13 +395,13 @@ export default function EventsPage() {
                         <div className="absolute inset-0 bg-gradient-to-t from-[#0A0E15] via-transparent to-transparent pointer-events-none" />
                       </div>
                     )}
-                    <div className="p-6 flex flex-col justify-between flex-grow">
+                    <div className="p-4 sm:p-6 flex flex-col justify-between flex-grow">
                     <div>
-                      <div className="flex items-center justify-between gap-2 mb-4">
-                        <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-white/[0.08] border border-white/15 text-white font-semibold uppercase tracking-wider">
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+                        <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-white/[0.08] border border-white/15 text-white font-semibold uppercase tracking-wider whitespace-nowrap">
                           {ev.category}
                         </span>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/[0.04] text-[#A7B0C0] border border-white/[0.08] uppercase tracking-wider">
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/[0.04] text-[#A7B0C0] border border-white/[0.08] uppercase tracking-wider whitespace-nowrap">
                           {badgeLabel}
                         </span>
                       </div>
