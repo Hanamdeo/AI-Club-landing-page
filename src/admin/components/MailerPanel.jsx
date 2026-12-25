@@ -477,6 +477,31 @@ export default function MailerPanel({ onSignOut, onFlash }) {
               </div>
             )}
 
+            {failures.length > 0 && (
+              <div
+                style={{
+                  marginBottom: '14px',
+                  padding: '10px 12px',
+                  borderRadius: '10px',
+                  border: '1px solid rgba(248, 113, 113, 0.30)',
+                  background: 'rgba(248, 113, 113, 0.08)',
+                  color: '#fecaca',
+                  fontSize: '12px',
+                  display: 'grid',
+                  gap: '6px',
+                }}
+              >
+                {failures.slice(0, 5).map((f, i) => (
+                  <div key={i}>
+                    <strong>{f.email}:</strong> {f.error}
+                  </div>
+                ))}
+                {failures.length > 5 && (
+                  <div style={{ opacity: 0.8 }}>+ {failures.length - 5} more (download Failed CSV)</div>
+                )}
+              </div>
+            )}
+
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: 'var(--admin-muted)' }}>
                 <Mail size={14} />
