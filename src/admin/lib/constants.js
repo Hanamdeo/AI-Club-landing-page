@@ -146,5 +146,6 @@ export const NEW_ITEM_SHAPES = {
     eventTitle: '',
     alt: '',
     image: '',
+    images: [],
   },
 };
