@@ -9,6 +9,7 @@ export const GALLERY_ITEMS = [
     eventTitle: 'HACK_AI 36-Hour Hackathon',
     alt: 'Participants working on laptops in a collegiate hackathon code sprint',
     image: '/images/gallery/hackathon.jpg',
+    images: [{ url: '/images/gallery/hackathon.jpg', path: '' }],
   },
   {
     id: 'gal-002',
@@ -20,6 +21,7 @@ export const GALLERY_ITEMS = [
     eventTitle: 'CUDA Kernel Optimization Workshop',
     alt: 'High-performance GPU cluster server rack infrastructure',
     image: '/images/gallery/gpu-lab.jpg',
+    images: [{ url: '/images/gallery/gpu-lab.jpg', path: '' }],
   },
   {
     id: 'gal-003',
@@ -31,6 +33,7 @@ export const GALLERY_ITEMS = [
     eventTitle: 'Weekly Reading Group',
     alt: 'Researchers collaborating in student AI paper reading circle',
     image: '/images/gallery/reading-group.jpg',
+    images: [{ url: '/images/gallery/reading-group.jpg', path: '' }],
   },
   {
     id: 'gal-004',
@@ -42,6 +45,7 @@ export const GALLERY_ITEMS = [
     eventTitle: 'Robotics Lab Trials',
     alt: 'Advanced robotics testing and autonomous companion trials',
     image: '/images/gallery/robotics.jpg',
+    images: [{ url: '/images/gallery/robotics.jpg', path: '' }],
   },
   {
     id: 'gal-005',
@@ -53,6 +57,7 @@ export const GALLERY_ITEMS = [
     eventTitle: 'Agentic Protocol Symposium',
     alt: 'Technical symposium presentation on autonomous agentic systems',
     image: '/images/gallery/agentic.jpg',
+    images: [{ url: '/images/gallery/agentic.jpg', path: '' }],
   },
   {
     id: 'gal-006',
@@ -64,5 +69,6 @@ export const GALLERY_ITEMS = [
     eventTitle: 'Model Distillation Session',
     alt: 'Terminal displaying neural network benchmarks and code evaluation metrics',
     image: '/images/gallery/benchmarks.jpg',
+    images: [{ url: '/images/gallery/benchmarks.jpg', path: '' }],
   },
 ];

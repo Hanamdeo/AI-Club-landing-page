@@ -242,6 +242,7 @@ export function fromDb(collection, row) {
         featured: bool(row.featured),
         image: row.image_url,
         imagePath: row.image_path,
+        images: arr(row.images),
       };
     default:
       return row;
@@ -407,6 +408,7 @@ export function toDb(collection, item, index = 0) {
         featured: bool(item.featured),
         image_url: s(item.image || item.imageUrl),
         image_path: s(item.imagePath),
+        images: arr(item.images),
       };
     default:
       return item;

@@ -238,6 +238,7 @@ create table if not exists public.gallery_items (
   featured boolean not null default false,
   image_url text not null default '',
   image_path text not null default '',
+  images jsonb not null default '[]'::jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
