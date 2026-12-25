@@ -451,7 +451,7 @@ export default function Home() {
       {/* - Desktop: Progressive Depth-Based HUD Overlay (3D Camera Travel) */}
       {/* ============================================================== */}
       {isMobileDevice ? (
-        <div className="relative z-10 w-full flex flex-col gap-14 px-4 pt-20 pb-28">
+        <div className="relative z-10 w-full flex flex-col gap-8 sm:gap-14 px-4 pt-20 pb-28">
           <section id="section-arrival" className="w-full">
             <Zone1Hero onExploreClick={() => handleNavigateToZone(1)} />
           </section>

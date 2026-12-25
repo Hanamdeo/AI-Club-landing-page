@@ -26,16 +26,16 @@ export default function Zone1Hero({ onExploreClick }) {
   return (
     <section
       id="section-arrival"
-      className="relative w-full h-full min-h-[100svh] flex flex-col justify-between px-0 sm:px-6 md:px-10 lg:px-12 pt-16 sm:pt-24 pb-4 sm:pb-6 select-text font-sans"
+      className="relative w-full h-full sm:min-h-[100svh] flex flex-col justify-start sm:justify-between px-0 sm:px-6 md:px-10 lg:px-12 pt-2 sm:pt-24 pb-2 sm:pb-6 select-text font-sans"
     >
       {/* ============================================================== */}
       {/* MASTER HERO COMPOSITION - STRICTLY LEFT FLANK DOCKED           */}
       {/* Leaves entire screen center and right wide open for the robot  */}
       {/* ============================================================== */}
-      <div className="w-full mt-auto mb-3 sm:mb-24 sm:my-auto pointer-events-none flex flex-col sm:flex-row">
+      <div className="w-full mt-0 mb-4 sm:mb-24 sm:my-auto pointer-events-none flex flex-col sm:flex-row">
         {/* On Mobile Only: Crisp 2D Mascot Avatar (Zero WebGL Overhead) */}
-        <div className="flex sm:hidden justify-center items-center pb-2 pointer-events-auto">
-          <RobotFace variant="friendly" size={92} wave={true} />
+        <div className="flex sm:hidden justify-center items-center py-2 pointer-events-auto">
+          <RobotFace variant="friendly" size={84} wave={true} />
         </div>
 
         {/* Left-docked Floating Holographic HUD Card - Zero overlap with robot */}
@@ -95,7 +95,7 @@ export default function Zone1Hero({ onExploreClick }) {
       {/* ============================================================== */}
       {/* SEAMLESS BOTTOM TELEMETRY DOCK: SERVER BLADE DIAGNOSTICS       */}
       {/* ============================================================== */}
-      <div className="relative z-30 w-full pt-8 pb-2 flex flex-col md:flex-row md:items-center justify-between gap-4 pointer-events-auto">
+      <div className="relative z-30 w-full pt-0 sm:pt-8 pb-2 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 pointer-events-auto">
         {/* Mobile Telemetry Sector Badge */}
         <div className="flex items-center gap-2 md:hidden font-mono text-xs text-slate-300">
           <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse shadow-[0_0_6px_rgba(255,255,255,0.8)]" />

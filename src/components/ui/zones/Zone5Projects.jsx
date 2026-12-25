@@ -14,7 +14,7 @@ import { audioManager } from '@/utils/audioManager';
 export default function Zone5Projects({ onNextZone }) {
   const { getFeatured } = useLiveContent();
   const allFeatured = getFeatured('projects');
-  const featuredProjects = useMemo(() => allFeatured.slice(0, 4), [allFeatured]);
+  const featuredProjects = useMemo(() => allFeatured.slice(0, 2), [allFeatured]);
 
   return (
     <div className="w-full max-w-5xl mx-auto px-0 sm:px-6 select-text font-sans safe-viewport-card custom-scrollbar pointer-events-auto">
@@ -72,13 +72,13 @@ export default function Zone5Projects({ onNextZone }) {
                   </h3>
 
                   {/* Description */}
-                  <p className="text-[13px] text-slate-200 font-sans leading-relaxed mb-4">
+                  <p className="text-[13px] text-slate-200 font-sans leading-relaxed mb-4 line-clamp-2">
                     {proj.description}
                   </p>
 
                   {/* Tech Stack Chips */}
                   <div className="flex flex-wrap gap-1.5 mb-4">
-                    {proj.technologies.map((t, idx) => (
+                    {proj.technologies.slice(0, 3).map((t, idx) => (
                       <span
                         key={idx}
                         className="px-2 py-0.5 rounded text-[10px] font-mono bg-white/[0.08] text-slate-300 border border-white/10 font-medium"

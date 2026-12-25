@@ -72,7 +72,7 @@ export default function Zone2Featured({ onNextZone }) {
                   </h3>
 
                   {/* Description */}
-                  <p className="text-[13px] text-slate-200 font-sans leading-relaxed mb-4">
+                  <p className="text-[13px] text-slate-200 font-sans leading-relaxed mb-4 line-clamp-2">
                     {ev.description}
                   </p>
                 </div>

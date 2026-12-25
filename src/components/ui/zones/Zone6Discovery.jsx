@@ -94,7 +94,7 @@ export default function Zone6Discovery({ onReturnTop }) {
                     OPENING SOON
                   </span>
                 </div>
-                <p className="text-xs text-slate-300 font-sans leading-relaxed mb-3">
+                <p className="text-xs text-slate-300 font-sans leading-relaxed mb-3 line-clamp-2 sm:line-clamp-none">
                   Applications for the upcoming student cohort will open shortly. In the interim, students can register interest or contact the executive cadre directly.
                 </p>
                 <div className="flex items-center gap-2 text-xs font-mono text-white">
@@ -245,7 +245,7 @@ export default function Zone6Discovery({ onReturnTop }) {
 
         {/* Bottom Actions Bar: Return to Top */}
         <div className="pt-4 border-t border-white/[0.12] flex flex-wrap items-center justify-between gap-4">
-          <span className="text-[11px] font-mono text-slate-400">
+          <span className="hidden sm:inline text-[11px] font-mono text-slate-400">
             {CLUB_INFO.tagline}
           </span>
 

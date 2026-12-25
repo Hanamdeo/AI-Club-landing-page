@@ -128,7 +128,7 @@ export default function Zone4Research({ onNextZone }) {
                   <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block mb-1">
                     RESEARCH FOCUS & METHODOLOGY
                   </span>
-                  <p className="text-xs sm:text-sm text-slate-200 font-sans leading-relaxed">
+                  <p className="text-xs sm:text-sm text-slate-200 font-sans leading-relaxed line-clamp-3">
                     {currentTrack.focus}
                   </p>
                 </div>
@@ -138,7 +138,7 @@ export default function Zone4Research({ onNextZone }) {
                     PEER-REVIEWED PREPRINTS & PUBLICATIONS
                   </span>
                   <ul className="space-y-2">
-                    {(currentTrack.publications || []).map((pub, idx) => (
+                    {(currentTrack.publications || []).slice(0, 2).map((pub, idx) => (
                       <li
                         key={idx}
                         className="p-2.5 rounded-lg bg-black/40 border border-white/10 text-xs font-mono text-slate-200 flex items-start gap-2"
@@ -155,7 +155,7 @@ export default function Zone4Research({ onNextZone }) {
                     STACK & COMPUTE NODES
                   </span>
                   <div className="flex flex-wrap gap-1.5">
-                    {(currentTrack.technologies || []).map((t, idx) => (
+                    {(currentTrack.technologies || []).slice(0, 4).map((t, idx) => (
                       <span
                         key={idx}
                         className="px-2 py-0.5 rounded text-[10px] font-mono bg-white/[0.08] text-slate-300 border border-white/10 font-medium"

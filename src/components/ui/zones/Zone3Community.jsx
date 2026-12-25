@@ -18,11 +18,11 @@ export default function Zone3Community({ onNextZone }) {
   const { photos } = useTeamPhotos();
   const allDiscussions = getFeatured('discussions');
   const allTeam = getCollection('team', []);
-  const activeDiscussions = useMemo(() => allDiscussions.slice(0, 3), [allDiscussions]);
+  const activeDiscussions = useMemo(() => allDiscussions.slice(0, 2), [allDiscussions]);
   const leadershipCadre = useMemo(() => {
     const featuredTeam = allTeam.filter((m) => Boolean(m?.featured));
-    if (featuredTeam.length > 0) return featuredTeam.slice(0, 3);
-    return allTeam.filter((m) => m.category === 'lead' || m.level === 'L1').slice(0, 3);
+    if (featuredTeam.length > 0) return featuredTeam.slice(0, 2);
+    return allTeam.filter((m) => m.category === 'lead' || m.level === 'L1').slice(0, 2);
   }, [allTeam]);
 
   return (
@@ -129,7 +129,7 @@ export default function Zone3Community({ onNextZone }) {
                 ))}
               </div>
 
-              <div className="p-3.5 rounded-xl border border-white/[0.10] bg-black/40 text-[11px] font-mono text-slate-300">
+              <div className="hidden sm:block p-3.5 rounded-xl border border-white/[0.10] bg-black/40 text-[11px] font-mono text-slate-300">
                 Weekly paper syncs every Thursday. All students welcome to present or defend preprints.
               </div>
             </div>
