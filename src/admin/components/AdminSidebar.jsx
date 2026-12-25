@@ -4,46 +4,8 @@ import { useState } from 'react';
 import { ArrowUpRight, LogOut, Mail, ShieldCheck } from 'lucide-react';
 import RobotFace from '@/components/ui/RobotFace';
 
-// Icons8 animated IDs mapped to sidebar sections.
-// Shows static PNG at rest and switches to animated GIF on hover.
-const ICONS8_IDS = {
-  events: 'bxb0wUTtzvtu',
-  blog: 'qUY5wJugZol5',
-  projects: 'iO3Id3lnmr0e',
-  discussions: 'L8SfwwK2wETj',
-  research: 'zTNGI71zfd5e',
-  compute: 'KUk9ibzWzGz3',
-  team: '99FWxwH8K2ra',
-  news: 'MC4R2U7GwVmm',
-  announcements: '21DAyRc11VTK',
-  gallery: 'FScZSO9kcTHn',
-};
-
-function SidebarNavIcon({ iconKey, FallbackIcon, isHovered }) {
-  const [broken, setBroken] = useState(false);
-  const id = ICONS8_IDS[iconKey];
-
-  if (!id || broken) {
-    return <FallbackIcon size={17} strokeWidth={1.85} />;
-  }
-
-  const format = isHovered ? 'gif' : 'png';
-  const colorParam = isHovered ? '000000' : 'f7f7f7';
-  const src = `https://img.icons8.com/?size=96&id=${id}&format=${format}&color=${colorParam}`;
-
-  return (
-    <img
-      src={src}
-      alt=""
-      width={18}
-      height={18}
-      aria-hidden="true"
-      className={`admin-icons8-img ${isHovered ? 'is-gif' : 'is-png'}`}
-      loading="lazy"
-      decoding="async"
-      onError={() => setBroken(true)}
-    />
-  );
+function SidebarNavIcon({ FallbackIcon }) {
+  return <FallbackIcon size={17} strokeWidth={1.85} aria-hidden="true" />;
 }
 
 export default function AdminSidebar({

@@ -3384,6 +3384,48 @@
   }
 }
 
+/* Mobile List / Editor Tab Switcher */
+.admin-mobile-pane-tabs {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .admin-mobile-pane-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 12px;
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--admin-line-strong);
+    background: var(--admin-surface);
+  }
+
+  .admin-mobile-pane-tabs button {
+    min-height: 40px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--admin-muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .admin-mobile-pane-tabs button.active {
+    background: var(--admin-accent);
+    color: var(--admin-accent-ink);
+  }
+
+  .admin-workspace.mobile-pane-list > .admin-editor-panel {
+    display: none !important;
+  }
+
+  .admin-workspace.mobile-pane-editor > .admin-list-panel {
+    display: none !important;
+  }
+}
+
 /* =====================================================================
  * Mobile Floating Rounded-Pill Stack Menu (<= 760px)
  * ===================================================================== */
