@@ -6,4 +6,5 @@ export { default as ContentFields } from './components/ContentFields';
 export { default as ArticleBodyEditor } from './components/ArticleBodyEditor';
 export { default as ImageUploader } from './components/ImageUploader';
 export { default as RegistrationManager } from './components/RegistrationManager';
+export { default as MailerPanel } from './components/MailerPanel';
 export { DeleteModal, UnsavedModal } from './components/AdminModals';
