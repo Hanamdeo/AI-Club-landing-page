@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import {
   ArrowLeft,
   Check,
@@ -49,6 +49,7 @@ export default function AdminMain({
   const sectionTitle = sectionNames[section] || 'Content';
   const listRef = useRef(null);
   const editorRef = useRef(null);
+  const [mobilePane, setMobilePane] = useState('list');
   const supportsFeatured = !isSingleton && section !== 'announcements';
   const featuredCount = supportsFeatured
     ? entries.filter((item) => Boolean(item?.featured)).length
@@ -57,6 +58,7 @@ export default function AdminMain({
 
   function handlePickEntry(index) {
     onSelectEntry(index);
+    setMobilePane('editor');
     if (typeof window !== 'undefined' && window.innerWidth <= 920 && editorRef.current) {
       window.setTimeout(() => {
         editorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -116,7 +118,30 @@ export default function AdminMain({
 
           <div className="admin-divider" />
 
-          <div className="admin-workspace">
+          {!isSingleton && (
+            <div className="admin-mobile-pane-tabs" role="tablist" aria-label="Workspace view">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mobilePane === 'list'}
+                className={mobilePane === 'list' ? 'active' : ''}
+                onClick={() => setMobilePane('list')}
+              >
+                Items ({entries.length})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mobilePane === 'editor'}
+                className={mobilePane === 'editor' ? 'active' : ''}
+                onClick={() => setMobilePane('editor')}
+              >
+                Edit{isDirty ? ' *' : ''}
+              </button>
+            </div>
+          )}
+
+          <div className={`admin-workspace ${!isSingleton ? `mobile-pane-${mobilePane}` : 'mobile-pane-editor'}`}>
             <section className="admin-list-panel" ref={listRef}>
               <div className="admin-panel-heading">
                 <div>
@@ -260,7 +285,10 @@ export default function AdminMain({
                     <button
                       type="button"
                       className="admin-back-to-list"
-                      onClick={() => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                      onClick={() => {
+                        setMobilePane('list');
+                        listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }}
                     >
                       <ArrowLeft size={12} /> List
                     </button>

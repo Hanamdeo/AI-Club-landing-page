@@ -26,8 +26,8 @@ export default function Zone4Research({ onNextZone }) {
   const activeTrackId = currentTrack?.id || '';
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 select-text font-sans safe-viewport-card custom-scrollbar pointer-events-auto">
-      <div className="glass-panel p-6 sm:p-8 rounded-2xl relative shadow-[0_16px_48px_rgba(0,0,0,0.65)]">
+    <div className="w-full max-w-5xl mx-auto px-0 sm:px-6 select-text font-sans safe-viewport-card custom-scrollbar pointer-events-auto">
+      <div className="glass-panel p-4 sm:p-8 rounded-2xl relative shadow-[0_16px_48px_rgba(0,0,0,0.65)]">
         {/* Top Telemetry Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 pb-2.5 mb-5 border-b border-white/[0.12] text-[10px] font-mono">
           <div className="flex items-center gap-2 text-white">
@@ -46,10 +46,10 @@ export default function Zone4Research({ onNextZone }) {
 
         {/* Section Heading */}
         <div className="mb-6">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-white tracking-tight mb-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
-            AI Research, Learning & Resources
+          <h2 className="text-[26px] leading-[1.08] sm:text-4xl md:text-5xl font-display font-bold text-white tracking-tight mb-2.5 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+            AI Research, Learning &amp; Resources
           </h2>
-          <p className="text-xs sm:text-sm text-slate-200 font-sans max-w-2xl leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
+          <p className="text-[13px] sm:text-sm text-slate-200 font-sans max-w-2xl leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
             Investigating novel cognitive and algorithmic paradigms through reproducible benchmarks, open preprints, and low-latency system runtimes.
           </p>
         </div>
@@ -128,7 +128,7 @@ export default function Zone4Research({ onNextZone }) {
                   <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block mb-1">
                     RESEARCH FOCUS & METHODOLOGY
                   </span>
-                  <p className="text-xs sm:text-sm text-slate-200 font-sans leading-relaxed">
+                  <p className="text-xs sm:text-sm text-slate-200 font-sans leading-relaxed line-clamp-3">
                     {currentTrack.focus}
                   </p>
                 </div>
@@ -138,7 +138,7 @@ export default function Zone4Research({ onNextZone }) {
                     PEER-REVIEWED PREPRINTS & PUBLICATIONS
                   </span>
                   <ul className="space-y-2">
-                    {(currentTrack.publications || []).map((pub, idx) => (
+                    {(currentTrack.publications || []).slice(0, 2).map((pub, idx) => (
                       <li
                         key={idx}
                         className="p-2.5 rounded-lg bg-black/40 border border-white/10 text-xs font-mono text-slate-200 flex items-start gap-2"
@@ -155,7 +155,7 @@ export default function Zone4Research({ onNextZone }) {
                     STACK & COMPUTE NODES
                   </span>
                   <div className="flex flex-wrap gap-1.5">
-                    {(currentTrack.technologies || []).map((t, idx) => (
+                    {(currentTrack.technologies || []).slice(0, 4).map((t, idx) => (
                       <span
                         key={idx}
                         className="px-2 py-0.5 rounded text-[10px] font-mono bg-white/[0.08] text-slate-300 border border-white/10 font-medium"

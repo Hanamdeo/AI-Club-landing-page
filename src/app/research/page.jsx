@@ -371,15 +371,15 @@ export default function ResearchPage() {
                     }`}
                   >
                     <div>
-                      <div className="flex items-center justify-between gap-2 mb-4">
-                        <div className="flex items-center gap-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div className="flex flex-wrap items-center gap-2.5 min-w-0">
                           {/* 2D Signature Robot Face on the LEFT side */}
                           <RobotFace
                             variant={robotVariant}
-                            size={54}
-                            className="drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)] shrink-0"
+                            size={48}
+                            className="md:drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)] shrink-0"
                           />
-                          <span className="text-[10px] font-mono px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-white">
+                          <span className="text-[10px] font-mono px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-white whitespace-nowrap">
                             LEAD: {track.lead}
                           </span>
                         </div>

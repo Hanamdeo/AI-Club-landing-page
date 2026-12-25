@@ -47,8 +47,8 @@ export default function Zone6Discovery({ onReturnTop }) {
   ];
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 select-text font-sans safe-viewport-card custom-scrollbar pointer-events-auto">
-      <div className="glass-panel p-6 sm:p-8 rounded-2xl relative shadow-[0_16px_48px_rgba(0,0,0,0.65)]">
+    <div className="w-full max-w-5xl mx-auto px-0 sm:px-6 select-text font-sans safe-viewport-card custom-scrollbar pointer-events-auto">
+      <div className="glass-panel p-4 sm:p-8 rounded-2xl relative shadow-[0_16px_48px_rgba(0,0,0,0.65)]">
         {/* Top Telemetry Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 pb-2.5 mb-5 border-b border-white/[0.12] text-[10px] font-mono">
           <div className="flex items-center gap-2 text-white">
@@ -66,10 +66,10 @@ export default function Zone6Discovery({ onReturnTop }) {
 
         {/* Section Heading */}
         <div className="mb-6">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-white tracking-tight mb-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
-            Explore AI Club & Join the Cohort
+          <h2 className="text-[26px] leading-[1.08] sm:text-4xl md:text-5xl font-display font-bold text-white tracking-tight mb-2.5 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+            Explore AI Club &amp; Join the Cohort
           </h2>
-          <p className="text-xs sm:text-sm text-slate-200 font-sans max-w-2xl leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
+          <p className="text-[13px] sm:text-sm text-slate-200 font-sans max-w-2xl leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
             Connect with active student researchers, contribute to open distributed systems, and access advanced GPU compute infrastructure.
           </p>
         </div>
@@ -86,15 +86,15 @@ export default function Zone6Discovery({ onReturnTop }) {
 
               {/* Status Banner */}
               <div className="p-4 rounded-xl bg-white/[0.04] border border-white/10 mb-4">
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <span className="text-xs font-display font-bold text-white">
                     2026 Intake Application
                   </span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.10] text-slate-300 border border-white/20">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.10] text-slate-300 border border-white/20 whitespace-nowrap">
                     OPENING SOON
                   </span>
                 </div>
-                <p className="text-xs text-slate-300 font-sans leading-relaxed mb-3">
+                <p className="text-xs text-slate-300 font-sans leading-relaxed mb-3 line-clamp-2 sm:line-clamp-none">
                   Applications for the upcoming student cohort will open shortly. In the interim, students can register interest or contact the executive cadre directly.
                 </p>
                 <div className="flex items-center gap-2 text-xs font-mono text-white">
@@ -245,7 +245,7 @@ export default function Zone6Discovery({ onReturnTop }) {
 
         {/* Bottom Actions Bar: Return to Top */}
         <div className="pt-4 border-t border-white/[0.12] flex flex-wrap items-center justify-between gap-4">
-          <span className="text-[11px] font-mono text-slate-400">
+          <span className="hidden sm:inline text-[11px] font-mono text-slate-400">
             {CLUB_INFO.tagline}
           </span>
 

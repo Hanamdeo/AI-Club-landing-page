@@ -18,7 +18,10 @@ const AnnouncementsPopup = dynamic(() => import('@/components/ui/AnnouncementsPo
 });
 
 import ServerSideNav from '@/components/ui/ServerSideNav';
-import BdxHolographicProjector from '@/components/ui/BdxHolographicProjector';
+const BdxHolographicProjector = dynamic(
+  () => import('@/components/ui/BdxHolographicProjector'),
+  { ssr: false }
+);
 import { useLiveContent } from '@/components/providers/ContentProvider';
 import { getActiveAnnouncements } from '@/lib/contentSelectors';
 
@@ -44,16 +47,24 @@ let hasGlobalIntroPlayed = false;
 function checkWebGLSupport() {
   if (typeof window === 'undefined') return false;
 
-  // Never run heavy WebGL on automated bots, headless crawlers, or Lighthouse
-  if (
-    typeof navigator !== 'undefined' &&
-    (navigator.webdriver ||
+  // Never run heavy WebGL on automated bots, headless crawlers, Lighthouse, Data Saver, or ultra-low-end hardware
+  if (typeof navigator !== 'undefined') {
+    if (
+      navigator.webdriver ||
       /Lighthouse|PageSpeed|HeadlessChrome|Chrome-Lighthouse|Googlebot/i.test(navigator.userAgent) ||
       (typeof window !== 'undefined' &&
         window.matchMedia &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches))
-  ) {
-    return false;
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    ) {
+      return false;
+    }
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (conn?.saveData || conn?.effectiveType === '2g' || conn?.effectiveType === 'slow-2g') {
+      return false;
+    }
+    if ((navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2)) {
+      return false;
+    }
   }
 
   try {
@@ -167,7 +178,8 @@ export default function Home() {
     if (!isMobile && !hasGlobalIntroPlayed && !isBot) {
       setIsIntro(true);
     }
-    const canRunWebGL = checkWebGLSupport();
+    // Skip creating a throwaway WebGL context on mobile devices (saves 50-300ms + GPU VRAM)
+    const canRunWebGL = isMobile ? false : checkWebGLSupport();
     setHasWebGL(canRunWebGL);
     setMounted(true);
 
@@ -384,23 +396,25 @@ export default function Home() {
         </div>
       )}
 
-      {/* 2. Interactive Data Server Facility Navigation Rail */}
-      <div
-        className={`transition-opacity duration-700 ${
-          isIntro ? 'opacity-0 pointer-events-none' : 'opacity-100'
-        }`}
-      >
-        <ServerSideNav
-          activeNavId={activeSection}
-          scrollProgressRef={scrollProgressRef}
-          onNavigateToSection={handleNavigateToSection}
-          onToggleTerminal={() => {
-            if (typeof window !== 'undefined') {
-              window.dispatchEvent(new CustomEvent('toggle-terminal'));
-            }
-          }}
-        />
-      </div>
+      {/* 2. Interactive Data Server Facility Navigation Rail (Desktop only) */}
+      {!isMobileDevice && (
+        <div
+          className={`transition-opacity duration-700 ${
+            isIntro ? 'opacity-0 pointer-events-none' : 'opacity-100'
+          }`}
+        >
+          <ServerSideNav
+            activeNavId={activeSection}
+            scrollProgressRef={scrollProgressRef}
+            onNavigateToSection={handleNavigateToSection}
+            onToggleTerminal={() => {
+              if (typeof window !== 'undefined') {
+                window.dispatchEvent(new CustomEvent('toggle-terminal'));
+              }
+            }}
+          />
+        </div>
+      )}
 
       {/* 3. Interactive BDX-01 Autonomous Holographic Projector (Persistent) */}
       <div
@@ -437,7 +451,7 @@ export default function Home() {
       {/* - Desktop: Progressive Depth-Based HUD Overlay (3D Camera Travel) */}
       {/* ============================================================== */}
       {isMobileDevice ? (
-        <div className="relative z-10 w-full flex flex-col gap-14 px-4 pt-20 pb-28">
+        <div className="relative z-10 w-full flex flex-col gap-8 sm:gap-14 px-4 pt-20 pb-28">
           <section id="section-arrival" className="w-full">
             <Zone1Hero onExploreClick={() => handleNavigateToZone(1)} />
           </section>

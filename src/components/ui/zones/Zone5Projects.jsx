@@ -14,11 +14,11 @@ import { audioManager } from '@/utils/audioManager';
 export default function Zone5Projects({ onNextZone }) {
   const { getFeatured } = useLiveContent();
   const allFeatured = getFeatured('projects');
-  const featuredProjects = useMemo(() => allFeatured.slice(0, 4), [allFeatured]);
+  const featuredProjects = useMemo(() => allFeatured.slice(0, 2), [allFeatured]);
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 select-text font-sans safe-viewport-card custom-scrollbar pointer-events-auto">
-      <div className="glass-panel p-6 sm:p-8 rounded-2xl relative shadow-[0_16px_48px_rgba(0,0,0,0.65)]">
+    <div className="w-full max-w-5xl mx-auto px-0 sm:px-6 select-text font-sans safe-viewport-card custom-scrollbar pointer-events-auto">
+      <div className="glass-panel p-4 sm:p-8 rounded-2xl relative shadow-[0_16px_48px_rgba(0,0,0,0.65)]">
         {/* Top Telemetry Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 pb-2.5 mb-5 border-b border-white/[0.12] text-[10px] font-mono">
           <div className="flex items-center gap-2 text-white">
@@ -37,10 +37,10 @@ export default function Zone5Projects({ onNextZone }) {
 
         {/* Section Heading */}
         <div className="mb-6">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-white tracking-tight mb-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
-            Student Projects & Builds
+          <h2 className="text-[26px] leading-[1.08] sm:text-4xl md:text-5xl font-display font-bold text-white tracking-tight mb-2.5 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+            Student Projects &amp; Builds
           </h2>
-          <p className="text-xs sm:text-sm text-slate-200 font-sans max-w-2xl leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
+          <p className="text-[13px] sm:text-sm text-slate-200 font-sans max-w-2xl leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
             Engineered systems designed, profiled, and benchmarked by undergraduate and graduate students across autonomous computing labs.
           </p>
         </div>
@@ -57,28 +57,28 @@ export default function Zone5Projects({ onNextZone }) {
               >
                 <div>
                   {/* Category & Status */}
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="text-[11px] font-mono font-bold text-white tracking-wider uppercase">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 mb-3">
+                    <span className="text-[11px] font-mono font-bold text-white tracking-wider uppercase whitespace-nowrap">
                       {proj.category}
                     </span>
-                    <span className="px-2.5 py-0.5 text-[10px] font-mono font-semibold rounded-full bg-white/[0.10] text-slate-200 border border-white/20">
+                    <span className="px-2.5 py-0.5 text-[10px] font-mono font-semibold rounded-full bg-white/[0.10] text-slate-200 border border-white/20 whitespace-nowrap">
                       {proj.status}
                     </span>
                   </div>
 
                   {/* Title */}
-                  <h3 className="text-lg sm:text-xl font-display font-bold text-white group-hover:text-slate-100 transition-colors mb-2 leading-snug drop-shadow-sm">
+                  <h3 className="text-[17px] sm:text-xl font-display font-bold text-white group-hover:text-slate-100 transition-colors mb-2 leading-snug drop-shadow-sm">
                     {proj.title}
                   </h3>
 
                   {/* Description */}
-                  <p className="text-xs sm:text-[13px] text-slate-200 font-sans leading-relaxed mb-4">
+                  <p className="text-[13px] text-slate-200 font-sans leading-relaxed mb-4 line-clamp-2">
                     {proj.description}
                   </p>
 
                   {/* Tech Stack Chips */}
                   <div className="flex flex-wrap gap-1.5 mb-4">
-                    {proj.technologies.map((t, idx) => (
+                    {proj.technologies.slice(0, 3).map((t, idx) => (
                       <span
                         key={idx}
                         className="px-2 py-0.5 rounded text-[10px] font-mono bg-white/[0.08] text-slate-300 border border-white/10 font-medium"

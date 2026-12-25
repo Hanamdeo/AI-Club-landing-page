@@ -112,7 +112,13 @@ export default function BdxHolographicProjector({
   }, []);
 
   return (
-    <div className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 select-none font-sans pointer-events-none">
+    <div
+      className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 select-none font-sans pointer-events-none"
+      style={{
+        paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+        paddingRight: 'env(safe-area-inset-right, 0px)',
+      }}
+    >
       <div className="relative flex flex-col items-end pointer-events-auto">
         {/* ============================================================== */}
         {/* 1. HOLOGRAPHIC PROJECTION INTERFACE SURFACE                     */}
@@ -300,7 +306,7 @@ export default function BdxHolographicProjector({
             <RobotFace
               size={44}
               variant={isOpen && !isMinimized ? 'friendly' : 'neutral'}
-              className="drop-shadow-[0_2px_8px_rgba(255,255,255,0.2)]"
+              className="md:drop-shadow-[0_2px_8px_rgba(255,255,255,0.2)]"
             />
           </div>
         </div>
