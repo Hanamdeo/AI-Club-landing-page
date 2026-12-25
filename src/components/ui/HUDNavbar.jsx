@@ -176,7 +176,7 @@ export default function HUDNavbar({ onToggleTerminal, onPrefetchTerminal }) {
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-[440px] mx-auto my-auto flex flex-col gap-3"
           >
-            {NAV_LINKS.filter((link) => link.id !== 'join').map((link, idx) => {
+            {NAV_LINKS.map((link, idx) => {
               const isActive = getIsActive(link);
               const isNavigating = navigatingId === link.id;
 

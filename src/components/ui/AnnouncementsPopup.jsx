@@ -79,11 +79,12 @@ export default function AnnouncementsPopup({ isOpen, onClose, announcements = []
       role="dialog"
       aria-modal="true"
       aria-labelledby="announcements-popup-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#05070B]/80 backdrop-blur-md animate-fade-in pointer-events-auto"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2 sm:p-6 bg-[#05070B]/70 sm:bg-[#05070B]/80 backdrop-blur-md animate-fade-in pointer-events-auto"
+      style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom, 0px))' }}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-xl max-h-[calc(100svh-2rem)] flex flex-col rounded-2xl bg-gradient-to-b from-[#0A0E15]/95 to-[#05070B]/95 backdrop-blur-xl border border-white/[0.12] shadow-[0_28px_70px_rgba(0,0,0,0.75),0_0_32px_rgba(22,139,255,0.12)] text-white font-sans overflow-hidden"
+        className="relative w-full max-w-xl max-h-[75svh] sm:max-h-[calc(100svh-2rem)] flex flex-col rounded-2xl bg-gradient-to-b from-[#0A0E15]/95 to-[#05070B]/95 backdrop-blur-xl border border-white/[0.12] shadow-[0_28px_70px_rgba(0,0,0,0.75),0_0_32px_rgba(22,139,255,0.12)] text-white font-sans overflow-hidden"
       >
         {/* Subtle top cyan edge highlight */}
         <div className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#00E5FF]/70 to-transparent pointer-events-none" />

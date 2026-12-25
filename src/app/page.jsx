@@ -18,7 +18,10 @@ const AnnouncementsPopup = dynamic(() => import('@/components/ui/AnnouncementsPo
 });
 
 import ServerSideNav from '@/components/ui/ServerSideNav';
-import BdxHolographicProjector from '@/components/ui/BdxHolographicProjector';
+const BdxHolographicProjector = dynamic(
+  () => import('@/components/ui/BdxHolographicProjector'),
+  { ssr: false }
+);
 import { useLiveContent } from '@/components/providers/ContentProvider';
 import { getActiveAnnouncements } from '@/lib/contentSelectors';
 
@@ -393,23 +396,25 @@ export default function Home() {
         </div>
       )}
 
-      {/* 2. Interactive Data Server Facility Navigation Rail */}
-      <div
-        className={`transition-opacity duration-700 ${
-          isIntro ? 'opacity-0 pointer-events-none' : 'opacity-100'
-        }`}
-      >
-        <ServerSideNav
-          activeNavId={activeSection}
-          scrollProgressRef={scrollProgressRef}
-          onNavigateToSection={handleNavigateToSection}
-          onToggleTerminal={() => {
-            if (typeof window !== 'undefined') {
-              window.dispatchEvent(new CustomEvent('toggle-terminal'));
-            }
-          }}
-        />
-      </div>
+      {/* 2. Interactive Data Server Facility Navigation Rail (Desktop only) */}
+      {!isMobileDevice && (
+        <div
+          className={`transition-opacity duration-700 ${
+            isIntro ? 'opacity-0 pointer-events-none' : 'opacity-100'
+          }`}
+        >
+          <ServerSideNav
+            activeNavId={activeSection}
+            scrollProgressRef={scrollProgressRef}
+            onNavigateToSection={handleNavigateToSection}
+            onToggleTerminal={() => {
+              if (typeof window !== 'undefined') {
+                window.dispatchEvent(new CustomEvent('toggle-terminal'));
+              }
+            }}
+          />
+        </div>
+      )}
 
       {/* 3. Interactive BDX-01 Autonomous Holographic Projector (Persistent) */}
       <div
