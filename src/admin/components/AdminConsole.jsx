@@ -6,6 +6,7 @@ import RobotFace from '@/components/ui/RobotFace';
 import AdminSidebar from './AdminSidebar';
 import AdminMain from './AdminMain';
 import AccessControlPanel from './AccessControlPanel';
+import MailerPanel from './MailerPanel';
 import RegistrationManager from './RegistrationManager';
 import AuthScreen from './AuthScreen';
 import ContentFields from './ContentFields';
@@ -456,6 +457,11 @@ export default function AdminConsole() {
           currentUserEmail={userEmail}
           currentUserRole={userRole}
           sectionNames={sectionNames}
+          onSignOut={() => guardNavigation(signOut)}
+          onFlash={flash}
+        />
+      ) : section === 'mailer' && canManageUsers ? (
+        <MailerPanel
           onSignOut={() => guardNavigation(signOut)}
           onFlash={flash}
         />

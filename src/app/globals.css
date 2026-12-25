@@ -327,55 +327,6 @@ code, pre, kbd, samp {
   }
 }
 
-/* Holographic Projection Beam from 3D Robot to Active Zone Card */
-.holo-beam {
-  position: absolute;
-  top: 12%;
-  bottom: 12%;
-  width: 44vw;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0;
-  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity;
-}
-
-.holo-beam.is-active {
-  opacity: 1;
-}
-
-/* Robot on RIGHT projecting leftward into card */
-.holo-beam-from-right {
-  right: 18%;
-  background: linear-gradient(
-    270deg,
-    rgba(255, 255, 255, 0.14) 0%,
-    rgba(220, 238, 255, 0.05) 38%,
-    transparent 100%
-  );
-  clip-path: polygon(100% 44%, 100% 56%, 0% 100%, 0% 0%);
-  filter: blur(1px);
-}
-
-/* Robot on LEFT projecting rightward into card */
-.holo-beam-from-left {
-  left: 18%;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.14) 0%,
-    rgba(220, 238, 255, 0.05) 38%,
-    transparent 100%
-  );
-  clip-path: polygon(0% 44%, 0% 56%, 100% 100%, 100% 0%);
-  filter: blur(1px);
-}
-
-@media (max-width: 1023px), (prefers-reduced-motion: reduce) {
-  .holo-beam {
-    display: none !important;
-  }
-}
-
 /* ============================================================== */
 /* ARCHITECTURAL SURFACES & SUBTLE GLASSMORPHISM                  */
 /* ============================================================== */

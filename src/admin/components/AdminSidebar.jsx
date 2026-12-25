@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowUpRight, LogOut, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, LogOut, Mail, ShieldCheck } from 'lucide-react';
 import RobotFace from '@/components/ui/RobotFace';
 
 // Icons8 animated IDs mapped to sidebar sections.
@@ -72,7 +72,12 @@ export default function AdminSidebar({
       key,
       label: sectionNames[key] || title,
     })),
-    ...(canManageUsers ? [{ key: 'access', label: 'Access Control' }] : []),
+    ...(canManageUsers
+      ? [
+          { key: 'mailer', label: 'Mail Dispatch' },
+          { key: 'access', label: 'Access Control' },
+        ]
+      : []),
   ];
 
   return (
@@ -222,6 +227,25 @@ export default function AdminSidebar({
                 SECURITY
               </div>
             )}
+            <button
+              type="button"
+              className={`admin-nav-item ${section === 'mailer' ? 'active' : ''}`}
+              onClick={() => onSelectSection('mailer')}
+              onMouseEnter={() => setHoveredKey('mailer')}
+              onMouseLeave={() => setHoveredKey((prev) => (prev === 'mailer' ? null : prev))}
+              onFocus={() => {
+                setIsExpanded(true);
+                setHoveredKey('mailer');
+              }}
+              onBlur={() => setHoveredKey((prev) => (prev === 'mailer' ? null : prev))}
+              aria-current={section === 'mailer' ? 'page' : undefined}
+              title={collapsed ? 'Mail Dispatch' : undefined}
+            >
+              <span className="admin-nav-icon-wrap" data-anim="mailer">
+                <Mail size={17} strokeWidth={1.85} />
+              </span>
+              {!collapsed && <span>Mail Dispatch</span>}
+            </button>
             <button
               type="button"
               className={`admin-nav-item ${section === 'access' ? 'active' : ''}`}
