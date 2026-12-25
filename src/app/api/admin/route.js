@@ -73,6 +73,10 @@ export async function GET() {
       names: COLLECTION_NAMES,
       collections,
       buckets: {
+        events:
+          process.env.SUPABASE_EVENT_BUCKET ||
+          process.env.SUPABASE_GALLERY_BUCKET ||
+          'gallery-images',
         team: process.env.SUPABASE_TEAM_BUCKET || 'team-photos',
         gallery: process.env.SUPABASE_GALLERY_BUCKET || 'gallery-images',
         discussions: process.env.SUPABASE_GD_BUCKET || 'gd-images',

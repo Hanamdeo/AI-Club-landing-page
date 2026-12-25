@@ -54,12 +54,12 @@ export default function Zone6Discovery({ onReturnTop }) {
           <div className="flex items-center gap-2 text-white">
             <span className="w-2 h-2 rounded-full bg-white animate-pulse shadow-[0_0_8px_#FFFFFF]" />
             <span className="font-bold tracking-widest uppercase">
-              ZONE 06 // FINAL LANDMARK • DISCOVERY & INTAKE HUB
+              CONNECT &amp; JOIN
             </span>
           </div>
           <div className="flex items-center gap-2 text-slate-300">
             <span className="tracking-tight uppercase">
-              FACILITY TERMINAL // ALL ARCHIVES ACCESSIBLE
+              ALL ARCHIVES OPEN
             </span>
           </div>
         </div>

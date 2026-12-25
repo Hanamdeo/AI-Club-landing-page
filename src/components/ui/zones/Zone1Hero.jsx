@@ -45,7 +45,7 @@ export default function Zone1Hero({ onExploreClick }) {
             <div className="flex items-center justify-between mb-2.5 sm:mb-3">
               <div className="flex items-center gap-2 text-[10px] font-mono tracking-widest text-slate-400 uppercase">
                 <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse shadow-[0_0_6px_rgba(255,255,255,0.8)]" />
-                <span>SECTOR 01 // HOLOGRAPHIC HUD</span>
+                <span>MITS GWALIOR</span>
               </div>
               <div className="relative w-7 h-7 sm:w-8 sm:h-8 rounded-full overflow-hidden border border-white/20 shadow-[0_0_12px_rgba(255,255,255,0.15)] bg-black shrink-0">
                 <Image
@@ -99,7 +99,7 @@ export default function Zone1Hero({ onExploreClick }) {
         {/* Mobile Telemetry Sector Badge */}
         <div className="flex items-center gap-2 md:hidden font-mono text-xs text-slate-300">
           <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse shadow-[0_0_6px_rgba(255,255,255,0.8)]" />
-          <span>SECTOR 01: THE ARRIVAL</span>
+          <span>AI CLUB · MITS GWALIOR</span>
         </div>
 
         {/* 3 Verified Statistics in Floating Blade Telemetry Dock */}
@@ -109,7 +109,7 @@ export default function Zone1Hero({ onExploreClick }) {
             <div className="flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-white/70 animate-pulse shadow-[0_0_6px_rgba(255,255,255,0.5)]" />
               <span className="text-[8px] sm:text-[9px] text-slate-400 tracking-[0.14em] uppercase font-mono font-medium">
-                BLADE 01 // MEMBERS
+                MEMBERS
               </span>
             </div>
             <span className="text-sm sm:text-base md:text-lg text-white font-bold font-mono tracking-tight tnum mt-0.5">
@@ -124,7 +124,7 @@ export default function Zone1Hero({ onExploreClick }) {
             <div className="flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-white/70 animate-pulse shadow-[0_0_6px_rgba(255,255,255,0.5)]" />
               <span className="text-[8px] sm:text-[9px] text-slate-400 tracking-[0.14em] uppercase font-mono font-medium">
-                BLADE 02 // PROJECTS
+                PROJECTS
               </span>
             </div>
             <span className="text-sm sm:text-base md:text-lg text-white font-bold font-mono tracking-tight tnum mt-0.5">
@@ -139,7 +139,7 @@ export default function Zone1Hero({ onExploreClick }) {
             <div className="flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-white/70 animate-pulse shadow-[0_0_6px_rgba(255,255,255,0.5)]" />
               <span className="text-[8px] sm:text-[9px] text-slate-400 tracking-[0.14em] uppercase font-mono font-medium">
-                BLADE 03 // PAPERS
+                PAPERS
               </span>
             </div>
             <span className="text-sm sm:text-base md:text-lg text-white font-bold font-mono tracking-tight tnum mt-0.5">

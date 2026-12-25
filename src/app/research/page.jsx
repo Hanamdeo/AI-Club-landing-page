@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import Link from 'next/link';
 import {
   BookOpen,
@@ -25,11 +25,19 @@ import { getAllDiscussions } from '@/lib/contentSelectors';
 import { audioManager } from '@/utils/audioManager';
 import RobotFace from '@/components/ui/RobotFace';
 
+const PAGE_SIZE = 6;
+
 export default function ResearchPage() {
   const { getCollection } = useLiveContent();
   const RESEARCH_TRACKS = getCollection('research', []);
   const [activeTab, setActiveTab] = useState('gd-archive'); // 'gd-archive' | 'tracks'
   const [expandedGdId, setExpandedGdId] = useState(null);
+  const [gdVisibleCount, setGdVisibleCount] = useState(PAGE_SIZE);
+  const [gdLastBatch, setGdLastBatch] = useState(0);
+  const [tracksVisibleCount, setTracksVisibleCount] = useState(PAGE_SIZE);
+  const [tracksLastBatch, setTracksLastBatch] = useState(0);
+  const gdRef = useRef(null);
+  const tracksRef = useRef(null);
   const discussions = getAllDiscussions();
 
   // Enriched GD Archive Entries fulfilling PRD 4.4 (arguments, takeaways, documented outcomes)
@@ -143,9 +151,10 @@ export default function ResearchPage() {
               <span className="text-[10px] font-mono text-[#E2E8F0]">CLICK TO EXPAND ARGUMENTS</span>
             </div>
 
-            <div className="space-y-4">
-              {enrichedDiscussions.map((gd, idx) => {
+            <div ref={gdRef} className="space-y-4 scroll-mt-28">
+              {enrichedDiscussions.slice(0, gdVisibleCount).map((gd, idx) => {
                 const isExpanded = expandedGdId === gd.id;
+                const isNewCard = idx >= gdLastBatch && gdLastBatch > 0;
                 // Assign a distinct robotic expression variant per card
                 const gdVariants = ['focused', 'analytical', 'curious', 'neutral', 'friendly', 'surprised'];
                 const robotVariant = gdVariants[idx % gdVariants.length];
@@ -153,7 +162,10 @@ export default function ResearchPage() {
                 return (
                   <div
                     key={gd.id}
-                    className="p-5 sm:p-7 rounded-2xl bg-[#0C1014]/90 border border-white/10 hover:border-white/25 transition-colors shadow-[0_4px_24px_rgba(0,0,0,0.4)]"
+                    style={isNewCard ? { animationDelay: `${(idx - gdLastBatch) * 55}ms` } : undefined}
+                    className={`p-5 sm:p-7 rounded-2xl bg-[#0C1014]/90 border border-white/10 hover:border-white/25 transition-colors shadow-[0_4px_24px_rgba(0,0,0,0.4)] ${
+                      isNewCard ? 'animate-reveal-card' : ''
+                    }`}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-3">
                       <div className="flex items-start gap-3.5 sm:gap-4 flex-1 min-w-0">
@@ -300,21 +312,63 @@ export default function ResearchPage() {
                 );
               })}
             </div>
+
+            {(enrichedDiscussions.length > gdVisibleCount || gdVisibleCount > PAGE_SIZE) && (
+              <div className="flex flex-col items-center gap-3 pt-4">
+                <span className="text-[11px] font-sans text-[#A7B0C0]">
+                  Showing {Math.min(gdVisibleCount, enrichedDiscussions.length)} of {enrichedDiscussions.length} discussions
+                </span>
+                <div className="flex items-center gap-3">
+                  {enrichedDiscussions.length > gdVisibleCount && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        try { audioManager.playClick(); } catch {}
+                        setGdLastBatch(gdVisibleCount);
+                        setGdVisibleCount((prev) => prev + PAGE_SIZE);
+                      }}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-black hover:bg-neutral-200 active:scale-[0.97] font-display font-bold text-xs uppercase tracking-wider transition-all duration-200 cursor-pointer shadow-[0_6px_18px_rgba(255,255,255,0.12)]"
+                    >
+                      <span>See More ({Math.min(PAGE_SIZE, enrichedDiscussions.length - gdVisibleCount)})</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                  {gdVisibleCount > PAGE_SIZE && gdVisibleCount >= enrichedDiscussions.length && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        try { audioManager.playClick(); } catch {}
+                        setGdLastBatch(0);
+                        setGdVisibleCount(PAGE_SIZE);
+                        gdRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] active:scale-[0.97] border border-white/[0.14] text-white text-xs font-sans font-medium transition-all duration-200 cursor-pointer"
+                    >
+                      Show Less
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
         {/* TAB 2: RESEARCH TRACKS & COMPUTE ALLOCATIONS */}
         {activeTab === 'tracks' && (
           <div className="space-y-8 animate-fadeIn">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {RESEARCH_TRACKS.map((track, idx) => {
+            <div ref={tracksRef} className="grid grid-cols-1 md:grid-cols-2 gap-6 scroll-mt-28">
+              {RESEARCH_TRACKS.slice(0, tracksVisibleCount).map((track, idx) => {
+                const isNewCard = idx >= tracksLastBatch && tracksLastBatch > 0;
                 const trackVariants = ['focused', 'surprised', 'friendly', 'analytical'];
                 const robotVariant = trackVariants[idx % trackVariants.length];
 
                 return (
                   <div
                     key={track.id}
-                    className="p-7 rounded-2xl bg-[#0C1014]/90 border border-white/10 hover:border-white/25 transition-colors shadow-[0_4px_24px_rgba(0,0,0,0.4)] flex flex-col justify-between relative"
+                    style={isNewCard ? { animationDelay: `${(idx - tracksLastBatch) * 55}ms` } : undefined}
+                    className={`p-7 rounded-2xl bg-[#0C1014]/90 border border-white/10 hover:border-white/25 transition-colors shadow-[0_4px_24px_rgba(0,0,0,0.4)] flex flex-col justify-between relative ${
+                      isNewCard ? 'animate-reveal-card' : ''
+                    }`}
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-4">
@@ -369,6 +423,44 @@ export default function ResearchPage() {
                 );
               })}
             </div>
+
+            {(RESEARCH_TRACKS.length > tracksVisibleCount || tracksVisibleCount > PAGE_SIZE) && (
+              <div className="flex flex-col items-center gap-3 pt-2">
+                <span className="text-[11px] font-sans text-[#A7B0C0]">
+                  Showing {Math.min(tracksVisibleCount, RESEARCH_TRACKS.length)} of {RESEARCH_TRACKS.length} research tracks
+                </span>
+                <div className="flex items-center gap-3">
+                  {RESEARCH_TRACKS.length > tracksVisibleCount && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        try { audioManager.playClick(); } catch {}
+                        setTracksLastBatch(tracksVisibleCount);
+                        setTracksVisibleCount((prev) => prev + PAGE_SIZE);
+                      }}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-black hover:bg-neutral-200 active:scale-[0.97] font-display font-bold text-xs uppercase tracking-wider transition-all duration-200 cursor-pointer shadow-[0_6px_18px_rgba(255,255,255,0.12)]"
+                    >
+                      <span>See More ({Math.min(PAGE_SIZE, RESEARCH_TRACKS.length - tracksVisibleCount)})</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                  {tracksVisibleCount > PAGE_SIZE && tracksVisibleCount >= RESEARCH_TRACKS.length && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        try { audioManager.playClick(); } catch {}
+                        setTracksLastBatch(0);
+                        setTracksVisibleCount(PAGE_SIZE);
+                        tracksRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] active:scale-[0.97] border border-white/[0.14] text-white text-xs font-sans font-medium transition-all duration-200 cursor-pointer"
+                    >
+                      Show Less
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>

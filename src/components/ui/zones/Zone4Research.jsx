@@ -33,7 +33,7 @@ export default function Zone4Research({ onNextZone }) {
           <div className="flex items-center gap-2 text-white">
             <span className="w-2 h-2 rounded-full bg-white animate-pulse shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
             <span className="font-bold tracking-widest uppercase">
-              ZONE 04 // RESEARCH LABS & INTELLIGENCE CORE
+              RESEARCH &amp; LABS
             </span>
           </div>
           <div className="flex items-center gap-2 text-slate-300">
@@ -72,17 +72,15 @@ export default function Zone4Research({ onNextZone }) {
                     audioManager.playClick();
                     setActiveTab(track.id);
                   }}
-                  className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between group pointer-events-auto ${
-                    isSelected
-                      ? 'bg-white/[0.16] border-white text-white shadow-[0_0_16px_rgba(255,255,255,0.20)]'
-                      : 'bg-white/[0.04] border-white/10 text-slate-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08]'
-                  }`}
+                  className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between group pointer-events-auto ${isSelected
+                    ? 'bg-white/[0.16] border-white text-white shadow-[0_0_16px_rgba(255,255,255,0.20)]'
+                    : 'bg-white/[0.04] border-white/10 text-slate-300 hover:text-white hover:border-white/30 hover:bg-white/[0.08]'
+                    }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span
-                      className={`w-2 h-2 rounded-full shrink-0 ${
-                        isSelected ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]' : 'bg-white/30'
-                      }`}
+                      className={`w-2 h-2 rounded-full shrink-0 ${isSelected ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]' : 'bg-white/30'
+                        }`}
                     />
                     <div className="min-w-0">
                       <div className="text-xs font-display font-bold text-white truncate">
@@ -94,9 +92,8 @@ export default function Zone4Research({ onNextZone }) {
                     </div>
                   </div>
                   <ChevronRight
-                    className={`w-4 h-4 shrink-0 transition-transform ${
-                      isSelected ? 'text-white translate-x-0.5' : 'text-slate-500 group-hover:text-slate-300'
-                    }`}
+                    className={`w-4 h-4 shrink-0 transition-transform ${isSelected ? 'text-white translate-x-0.5' : 'text-slate-500 group-hover:text-slate-300'
+                      }`}
                   />
                 </button>
               );

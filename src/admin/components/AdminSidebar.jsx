@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, ShieldCheck } from 'lucide-react';
 import RobotFace from '@/components/ui/RobotFace';
 
 // Icons8 animated IDs mapped to sidebar sections.
@@ -58,6 +58,7 @@ export default function AdminSidebar({
 }) {
   const [hoveredKey, setHoveredKey] = useState(null);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const collapsed = !isExpanded;
 
   const visibleNavItems = navItems.filter(([key]) => {
@@ -65,8 +66,79 @@ export default function AdminSidebar({
     return allowedSections.includes(key);
   });
 
+  const mobileEntries = [
+    ...visibleNavItems.map(([key, title]) => ({
+      key,
+      label: sectionNames[key] || title,
+    })),
+    ...(canManageUsers ? [{ key: 'access', label: 'Access Control' }] : []),
+  ];
+
   return (
-    <aside
+    <>
+      {/* Mobile Floating Menu Toggle Bar (<= 760px) */}
+      <div className="admin-mobile-header">
+        <div className="admin-mobile-brand">
+          <img
+            src="/logo.png"
+            alt="AI Club Logo"
+            width={28}
+            height={28}
+            style={{ width: 28, height: 28, borderRadius: '999px', objectFit: 'cover', border: '1px solid rgba(255,255,255,0.22)' }}
+          />
+          <strong>AI CLUB</strong>
+        </div>
+        <button
+          type="button"
+          className="admin-mobile-menu-btn"
+          onClick={() => setMobileMenuOpen((prev) => !prev)}
+          aria-label="Toggle admin menu"
+          aria-expanded={mobileMenuOpen}
+        >
+          <span className={`admin-hamburger-icon ${mobileMenuOpen ? 'is-open' : ''}`}>
+            <span />
+            <span />
+            <span />
+          </span>
+        </button>
+      </div>
+
+      {/* Floating Rounded-Pill Stack Menu (<= 760px) */}
+      {mobileMenuOpen && (
+        <div
+          className="admin-mobile-pill-overlay"
+          onClick={() => setMobileMenuOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Admin sections menu"
+        >
+          <div
+            className="admin-mobile-pill-stack"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {mobileEntries.map((item, idx) => {
+              const active = section === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  style={{ animationDelay: `${idx * 35}ms` }}
+                  className={`admin-mobile-pill-btn ${active ? 'active' : ''}`}
+                  onClick={() => {
+                    onSelectSection(item.key);
+                    setMobileMenuOpen(false);
+                  }}
+                >
+                  <span>{item.label}</span>
+                  <ArrowUpRight size={19} strokeWidth={2.2} />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <aside
       className={`admin-sidebar ${collapsed ? 'is-collapsed' : 'is-expanded'}`}
       onMouseEnter={() => setIsExpanded(true)}
       onMouseLeave={() => {
@@ -159,5 +231,6 @@ export default function AdminSidebar({
         )}
       </nav>
     </aside>
+    </>
   );
 }

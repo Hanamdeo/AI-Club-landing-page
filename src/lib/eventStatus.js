@@ -60,7 +60,7 @@ export function getEventRegistrationState(event) {
     !isConcluded && !isClosed && isOpenStatus && Boolean(safeRegistrationUrl);
 
   let badgeLabel = 'INTAKE PENDING';
-  let detailBadgeLabel = 'SCHEDULED // INTAKE PENDING';
+  let detailBadgeLabel = 'COMING SOON';
 
   if (isCancelled) {
     badgeLabel = 'CANCELLED';
@@ -70,10 +70,10 @@ export function getEventRegistrationState(event) {
     detailBadgeLabel = 'OPERATION CONCLUDED';
   } else if (isRegistrationOpen) {
     badgeLabel = 'REGISTRATION OPEN';
-    detailBadgeLabel = 'CLEARANCE OPEN // ACTIVE';
+    detailBadgeLabel = 'REGISTRATION OPEN';
   } else if (isWaitlist) {
     badgeLabel = 'WAITLIST';
-    detailBadgeLabel = 'WAITLIST // CAPACITY FULL';
+    detailBadgeLabel = 'WAITLIST OPEN';
   } else if (isClosed) {
     badgeLabel = 'INTAKE CLOSED';
     detailBadgeLabel = 'REGISTRATION CLOSED';

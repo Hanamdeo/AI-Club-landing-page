@@ -24,7 +24,7 @@ export default function Zone5Projects({ onNextZone }) {
           <div className="flex items-center gap-2 text-white">
             <span className="w-2 h-2 rounded-full bg-white animate-pulse shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
             <span className="font-bold tracking-widest uppercase">
-              ZONE 05 // PROJECT ARCHIVE & HARDWARE BUILDS
+              PROJECTS &amp; BUILDS
             </span>
           </div>
           <div className="flex items-center gap-2 text-slate-300">
