@@ -59,11 +59,17 @@ class PerformanceCoordinator {
 
     const cores = navigator.hardwareConcurrency || 4;
     const memory = navigator.deviceMemory || 4; // in GB
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const isSaveData = Boolean(conn?.saveData) || conn?.effectiveType === '2g' || conn?.effectiveType === 'slow-2g';
     const isMobile =
       (typeof window !== 'undefined' && window.innerWidth < 768) ||
       (typeof navigator !== 'undefined' &&
-        /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(navigator.userAgent));
+        /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(navigator.userAgent));
     this.isMobile = !!isMobile;
+
+    if (this.isReducedMotion || isSaveData) {
+      return 'low';
+    }
 
     // Detect WebGL renderer string
     let isIntegratedOrLowEndGpu = false;

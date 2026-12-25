@@ -387,7 +387,6 @@ code, pre, kbd, samp {
               background-color 150ms ease,
               border-color 150ms ease,
               box-shadow 150ms ease;
-  will-change: transform;
 }
 .btn-tactile:hover {
   transform: translateY(-1px);
@@ -560,22 +559,41 @@ button, a {
     -webkit-backdrop-filter: none !important;
   }
 
-  /* 3. Simplify deep box-shadows to reduce fragment pipeline pressure */
+  /* 3. Simplify deep box-shadows & drop-shadow filters to reduce GPU fillrate pressure */
   .solo-leveling-card,
   .solo-leveling-card-featured {
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65) !important;
   }
 
-  /* 4. Smooth native touch momentum */
+  /* 4. Native momentum scroll without sluggish smooth-scroll overrides on low-end CPUs */
   html {
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
     -webkit-overflow-scrolling: touch;
+  }
+
+  /* 5. Defer rendering of off-screen home sections on mobile */
+  main#main-content > div > section:not(#section-arrival) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 520px;
   }
 
   /* 6. Expand cards naturally on mobile so users can scroll and read all content */
   .safe-viewport-card {
     max-height: none !important;
     overflow-y: visible !important;
+  }
+
+  /* 7. Prevent iOS Safari auto-zoom on input focus */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="url"],
+  input[type="tel"],
+  input[type="number"],
+  select,
+  textarea {
+    font-size: max(16px, 1em);
   }
 }
 

@@ -44,16 +44,24 @@ let hasGlobalIntroPlayed = false;
 function checkWebGLSupport() {
   if (typeof window === 'undefined') return false;
 
-  // Never run heavy WebGL on automated bots, headless crawlers, or Lighthouse
-  if (
-    typeof navigator !== 'undefined' &&
-    (navigator.webdriver ||
+  // Never run heavy WebGL on automated bots, headless crawlers, Lighthouse, Data Saver, or ultra-low-end hardware
+  if (typeof navigator !== 'undefined') {
+    if (
+      navigator.webdriver ||
       /Lighthouse|PageSpeed|HeadlessChrome|Chrome-Lighthouse|Googlebot/i.test(navigator.userAgent) ||
       (typeof window !== 'undefined' &&
         window.matchMedia &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches))
-  ) {
-    return false;
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    ) {
+      return false;
+    }
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (conn?.saveData || conn?.effectiveType === '2g' || conn?.effectiveType === 'slow-2g') {
+      return false;
+    }
+    if ((navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2)) {
+      return false;
+    }
   }
 
   try {
@@ -167,7 +175,8 @@ export default function Home() {
     if (!isMobile && !hasGlobalIntroPlayed && !isBot) {
       setIsIntro(true);
     }
-    const canRunWebGL = checkWebGLSupport();
+    // Skip creating a throwaway WebGL context on mobile devices (saves 50-300ms + GPU VRAM)
+    const canRunWebGL = isMobile ? false : checkWebGLSupport();
     setHasWebGL(canRunWebGL);
     setMounted(true);
 

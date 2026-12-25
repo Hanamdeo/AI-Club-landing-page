@@ -112,7 +112,6 @@ export default function HUDNavbar({ onToggleTerminal, onPrefetchTerminal }) {
               <Link
                 key={link.id}
                 href={link.href}
-                prefetch={true}
                 onClick={(e) => handleLinkClick(e, link)}
                 className={`relative px-3 py-1 text-xs rounded-md transition-all cursor-pointer font-medium whitespace-nowrap btn-tactile ${
                   isNavigating || isActive
@@ -185,7 +184,6 @@ export default function HUDNavbar({ onToggleTerminal, onPrefetchTerminal }) {
                 <Link
                   key={link.id}
                   href={link.href}
-                  prefetch={true}
                   style={{ animationDelay: `${idx * 35}ms` }}
                   onClick={(e) => handleLinkClick(e, link)}
                   className={`menu-drawer-item flex items-center justify-between px-7 py-4 rounded-[28px] font-display font-bold text-[22px] leading-tight tracking-tight transition-all duration-200 active:scale-[0.97] ${

@@ -2215,16 +2215,32 @@
   }
 
   .admin-star-btn {
-    width: 30px;
-    height: 30px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .admin-nav-item {
+    min-height: 40px;
+  }
+
+  .admin-robo-mark,
+  .admin-heading-robo,
+  .admin-item-robo {
+    filter: none !important;
+  }
+
+  .admin-topbar {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(6, 8, 10, 0.98) !important;
   }
 
   .admin-field input,
   .admin-field select,
   .admin-simple-textarea {
-    min-height: 42px;
-    font-size: 14px;
-    /* prevents iOS zoom on focus */
+    min-height: 44px;
+    font-size: 16px;
+    /* prevents iOS Safari auto-zoom on focus */
   }
 
   .admin-uploader-preview {
@@ -2247,8 +2263,9 @@
     bottom: 0;
     z-index: 10;
     padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
-    background: rgba(10, 14, 18, 0.96);
-    backdrop-filter: blur(10px);
+    background: rgba(10, 14, 18, 0.98);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .admin-bottom-note {

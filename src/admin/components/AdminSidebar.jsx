@@ -39,7 +39,7 @@ function SidebarNavIcon({ iconKey, FallbackIcon, isHovered }) {
       height={18}
       aria-hidden="true"
       className={`admin-icons8-img ${isHovered ? 'is-gif' : 'is-png'}`}
-      loading="eager"
+      loading="lazy"
       decoding="async"
       onError={() => setBroken(true)}
     />
