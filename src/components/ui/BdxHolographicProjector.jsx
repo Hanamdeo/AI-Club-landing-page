@@ -23,7 +23,6 @@ const PROJECTION_MODES = [
   { key: 'FEATURED_PROJECTS', label: 'Projects' },
   { key: 'RESEARCH_UPDATES', label: 'Research' },
   { key: 'RECRUITMENT', label: 'Intake' },
-  { key: 'ANNOUNCEMENTS', label: 'Bulletins' },
 ];
 
 /**
@@ -76,7 +75,7 @@ export default function BdxHolographicProjector({
       case 'chamber':
       case 'entry':
       case 'hero':
-        setCurrentMode('ANNOUNCEMENTS');
+        setCurrentMode('EVENTS');
         setCurrentIndex(0);
         break;
       default:

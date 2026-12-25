@@ -15,6 +15,7 @@ export const RESEARCH_TRACKS = [
     ],
     technologies: ["vLLM", "FlashAttention", "Triton", "DeepSeekMoE", "PyTorch"],
     clusterAllocation: "8x NVIDIA H100 80GB SXM5",
+    featured: true,
   },
   {
     id: "comp-vision",
@@ -27,6 +28,7 @@ export const RESEARCH_TRACKS = [
     ],
     technologies: ["WebGPU", "Three.js", "Nerfstudio", "Gaussian Splatting", "CUDA"],
     clusterAllocation: "12x NVIDIA RTX 4090 24GB",
+    featured: true,
   },
   {
     id: "nlp",
@@ -39,6 +41,7 @@ export const RESEARCH_TRACKS = [
     ],
     technologies: ["Hugging Face", "Tokenizers", "vLLM", "Unsloth"],
     clusterAllocation: "Shared Multi-Node Workstation",
+    featured: true,
   },
   {
     id: "embodied-robotics",
@@ -51,6 +54,7 @@ export const RESEARCH_TRACKS = [
     ],
     technologies: ["Isaac Gym", "MuJoCo", "TensorFlow Lite Micro", "ROS 2"],
     clusterAllocation: "Robotics Sandbox & Edge Rig",
+    featured: true,
   },
 ];
 

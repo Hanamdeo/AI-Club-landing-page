@@ -15,7 +15,7 @@ import { RESEARCH_TRACKS } from '@/data/research';
 import { ANNOUNCEMENTS } from '@/data/announcements';
 import { TEAM_MEMBERS } from '@/data/team';
 import { CLUB_INFO } from '@/data/clubInfo';
-import { isPast, getNow } from './dateUtils';
+import { isPast, getNow, getStartOfDayIST } from './dateUtils';
 import { resolveEventStatus, getEventRegistrationState } from './eventStatus';
 
 let liveSnapshot = null;
@@ -153,21 +153,17 @@ export function getAllProjects() {
 }
 
 /**
- * Get active announcements (not expired)
+ * Get active announcements (not expired; disappears as soon as expiresAt date begins)
  */
 export function getActiveAnnouncements() {
   const now = getNow().getTime();
-  return getAnnouncementsSource()
-    .filter((ann) => {
-      if (ann.status === 'expired') return false;
-      if (ann.expiresAt && new Date(ann.expiresAt).getTime() < now) return false;
-      return true;
-    })
-    .sort((a, b) => {
-      if (a.urgency === 'high' && b.urgency !== 'high') return -1;
-      if (a.urgency !== 'high' && b.urgency === 'high') return 1;
-      return new Date(b.date).getTime() - new Date(a.date).getTime();
-    });
+  return getAnnouncementsSource().filter((ann) => {
+    if (ann.expiresAt) {
+      const exp = getStartOfDayIST(ann.expiresAt);
+      if (exp && exp.getTime() <= now) return false;
+    }
+    return true;
+  });
 }
 
 /**
@@ -311,26 +307,7 @@ export function getBdxProjectionPayload(mode, maxItems = 4) {
       };
     }
 
-    case 'ANNOUNCEMENTS':
-    default: {
-      const featured = getActiveAnnouncements().filter((a) => Boolean(a.featured));
-      return {
-        mode: 'ANNOUNCEMENTS',
-        title: 'FACILITY ANNOUNCEMENTS',
-        badge: 'Featured Bulletins',
-        items: featured.slice(0, maxItems).map((a) => ({
-          id: a.id,
-          title: a.title,
-          subtitle: a.date,
-          description: a.content,
-          detail: `Priority: ${String(a.urgency || 'normal').toUpperCase()}`,
-          tag: a.urgency === 'high' ? 'High Priority' : 'Bulletin',
-          featured: true,
-          actionLabel: a.actionText,
-          actionUrl: a.actionLink,
-        })),
-        totalCount: featured.length,
-      };
-    }
+    default:
+      return getBdxProjectionPayload('EVENTS', maxItems);
   }
 }

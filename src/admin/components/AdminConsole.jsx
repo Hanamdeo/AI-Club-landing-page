@@ -91,7 +91,7 @@ export default function AdminConsole() {
       entries
         .map((item, index) => ({ item, index }))
         .filter(({ item, index }) => {
-          if (!isSingleton) {
+          if (!isSingleton && section !== 'announcements') {
             if (featuredFilter === 'featured' && !item?.featured) return false;
             if (featuredFilter === 'regular' && item?.featured) return false;
           }

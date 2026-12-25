@@ -13,7 +13,9 @@ import { audioManager } from '@/utils/audioManager';
  */
 export default function Zone4Research({ onNextZone }) {
   const { getCollection, getFeatured } = useLiveContent();
-  const RESEARCH_TRACKS = getFeatured('research');
+  const featuredTracks = getFeatured('research');
+  const allTracks = getCollection('research', []);
+  const RESEARCH_TRACKS = featuredTracks.length > 0 ? featuredTracks : allTracks;
   const COMPUTE_SPECS = getCollection('compute', {});
   const [activeTab, setActiveTab] = useState(RESEARCH_TRACKS[0]?.id || '');
 
@@ -21,6 +23,7 @@ export default function Zone4Research({ onNextZone }) {
     RESEARCH_TRACKS.find((d) => d.id === activeTab) ||
     RESEARCH_TRACKS[0] ||
     null;
+  const activeTrackId = currentTrack?.id || '';
 
   return (
     <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 select-text font-sans safe-viewport-card custom-scrollbar pointer-events-auto">
@@ -61,7 +64,7 @@ export default function Zone4Research({ onNextZone }) {
             </span>
 
             {RESEARCH_TRACKS.map((track) => {
-              const isSelected = track.id === activeTab;
+              const isSelected = track.id === activeTrackId;
               return (
                 <button
                   key={track.id}
@@ -113,58 +116,64 @@ export default function Zone4Research({ onNextZone }) {
 
           {/* Right Pillar: Selected Domain Deep-Dive Briefing */}
           <div className="lg:col-span-7 flex flex-col justify-between border-t border-white/[0.12] lg:border-t-0 lg:border-l lg:border-white/[0.12] pt-5 lg:pt-0 lg:pl-6 py-1">
-            <div className="space-y-4">
-              <div>
-                <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block mb-1">
-                  DOMAIN SPECIFICATION
-                </span>
-                <h3 className="text-xl font-display font-bold text-white drop-shadow-sm">
-                  {currentTrack.title}
-                </h3>
-              </div>
+            {currentTrack ? (
+              <div className="space-y-4">
+                <div>
+                  <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block mb-1">
+                    DOMAIN SPECIFICATION
+                  </span>
+                  <h3 className="text-xl font-display font-bold text-white drop-shadow-sm">
+                    {currentTrack.title}
+                  </h3>
+                </div>
 
-              <div>
-                <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block mb-1">
-                  RESEARCH FOCUS & METHODOLOGY
-                </span>
-                <p className="text-xs sm:text-sm text-slate-200 font-sans leading-relaxed">
-                  {currentTrack.focus}
-                </p>
-              </div>
+                <div>
+                  <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block mb-1">
+                    RESEARCH FOCUS & METHODOLOGY
+                  </span>
+                  <p className="text-xs sm:text-sm text-slate-200 font-sans leading-relaxed">
+                    {currentTrack.focus}
+                  </p>
+                </div>
 
-              <div>
-                <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block mb-2">
-                  PEER-REVIEWED PREPRINTS & PUBLICATIONS
-                </span>
-                <ul className="space-y-2">
-                  {currentTrack.publications.map((pub, idx) => (
-                    <li
-                      key={idx}
-                      className="p-2.5 rounded-lg bg-black/40 border border-white/10 text-xs font-mono text-slate-200 flex items-start gap-2"
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0 shadow-[0_0_6px_rgba(255,255,255,0.7)] mt-1.5" />
-                      <span>{pub}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+                <div>
+                  <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block mb-2">
+                    PEER-REVIEWED PREPRINTS & PUBLICATIONS
+                  </span>
+                  <ul className="space-y-2">
+                    {(currentTrack.publications || []).map((pub, idx) => (
+                      <li
+                        key={idx}
+                        className="p-2.5 rounded-lg bg-black/40 border border-white/10 text-xs font-mono text-slate-200 flex items-start gap-2"
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0 shadow-[0_0_6px_rgba(255,255,255,0.7)] mt-1.5" />
+                        <span>{pub}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
 
-              <div>
-                <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block mb-1.5">
-                  STACK & COMPUTE NODES
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {currentTrack.technologies.map((t, idx) => (
-                    <span
-                      key={idx}
-                      className="px-2 py-0.5 rounded text-[10px] font-mono bg-white/[0.08] text-slate-300 border border-white/10 font-medium"
-                    >
-                      {t}
-                    </span>
-                  ))}
+                <div>
+                  <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block mb-1.5">
+                    STACK & COMPUTE NODES
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(currentTrack.technologies || []).map((t, idx) => (
+                      <span
+                        key={idx}
+                        className="px-2 py-0.5 rounded text-[10px] font-mono bg-white/[0.08] text-slate-300 border border-white/10 font-medium"
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
+            ) : (
+              <div className="p-5 rounded-xl bg-black/40 border border-white/10 text-xs font-mono text-slate-300">
+                No active research tracks are published yet. Check back soon or explore the research archive.
+              </div>
+            )}
 
             <Link
               href="/research"
