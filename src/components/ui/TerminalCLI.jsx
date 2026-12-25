@@ -6,14 +6,6 @@ import { getUpcomingEvents, getUpcomingDiscussions, getCuratedNews, getAllProjec
 import { useLiveContent } from '@/components/providers/ContentProvider';
 import { audioManager } from '@/utils/audioManager';
 
-const ASCII_BANNER = [
-  '    ___     ____     ______ __    __  __  ____  ',
-  '   /   |   /  _/    / ____// /   / / / / / __ ) ',
-  '  / /| |   / /     / /    / /   / / / / / __  | ',
-  ' / ___ | _/ /     / /___ / /___/ /_/ / / /_/ /  ',
-  '/_/  |_|/___/     \\____//_____/\\____/ /_____/   ',
-].join('\n');
-
 const WELCOME_BANNER = [
   'AICLUB-OS [v2.8.0-signal-v2] (x86_64-cluster)',
   "Type 'help' to inspect available system commands. Press [~] or [ESC] to exit.",
@@ -350,12 +342,9 @@ export default function TerminalCLI({ isOpen, onClose, onNavigateToSection }) {
             if (item.type === 'banner') {
               return (
                 <div key={idx} className="space-y-1.5 select-none text-white">
-                  <pre
-                    className="m-0 font-bold text-[8.5px] sm:text-[12px] leading-[1.15] overflow-x-auto no-scrollbar text-white"
-                    style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace' }}
-                  >
-                    {ASCII_BANNER}
-                  </pre>
+                  <div className="font-display font-bold text-lg sm:text-xl tracking-tight text-white">
+                    AI CLUB
+                  </div>
                   {item.lines.map((l, i) => (
                     <div
                       key={i}

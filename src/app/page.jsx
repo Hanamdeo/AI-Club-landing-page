@@ -464,21 +464,7 @@ export default function Home() {
         </div>
       ) : (
         <div className="fixed inset-0 pointer-events-none z-10 overflow-hidden">
-          {/* Holographic Projection Beam connecting the 3D Robot to the active card */}
-          <div
-            aria-hidden="true"
-            className={`holo-beam holo-beam-from-right ${
-              !isIntro && [0, 2, 4].includes(activeZoneIndex) ? 'is-active' : ''
-            }`}
-          />
-          <div
-            aria-hidden="true"
-            className={`holo-beam holo-beam-from-left ${
-              !isIntro && [1, 3, 5].includes(activeZoneIndex) ? 'is-active' : ''
-            }`}
-          />
-
-          {/* ZONE 01: ENTRY ZONE (Robot RIGHT -> Card projects out from RIGHT beam) */}
+          {/* ZONE 01: ENTRY ZONE (Robot RIGHT -> Card projects out from RIGHT) */}
           <div
             className={`w-full h-full absolute inset-0 origin-right transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] transform pointer-events-none ${
               activeZoneIndex === 0
