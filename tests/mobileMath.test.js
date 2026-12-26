@@ -7,7 +7,9 @@ import {
   projectRectQuad,
   sampleQuadPerimeter,
   computeTargetTiltDeg,
+  stepSpring,
 } from '../src/components/mobile/mobileMath.js';
+import { scrambleText } from '../src/components/mobile/asciiScramble.js';
 
 test('projectPoint returns exact untransformed coordinates when tilt is 0', () => {
   const p = projectPoint(120, 480, 200, 0, 390, 844);
@@ -61,9 +63,37 @@ test('sampleQuadPerimeter wraps cleanly and interpolates corners', () => {
 
 test('computeTargetTiltDeg starts flat at top, leans back on scroll, and flattens for flat mode or input focus', () => {
   assert.equal(computeTargetTiltDeg(0, 0, false, false), 0);
-  assert.ok(computeTargetTiltDeg(0.5, 0, false, false) > 12);
+  assert.ok(computeTargetTiltDeg(0.5, 0, false, false) > 18);
   assert.ok(computeTargetTiltDeg(1.0, 0, false, false) > computeTargetTiltDeg(0.3, 0, false, false));
   assert.ok(computeTargetTiltDeg(0.5, 1600, false, false) > computeTargetTiltDeg(0.5, 0, false, false));
   assert.equal(computeTargetTiltDeg(0.8, 1200, true, false), 0);
   assert.equal(computeTargetTiltDeg(0.8, 0, false, true), 2);
+});
+
+test('stepSpring converges smoothly toward target without overshoot', () => {
+  let value = 0;
+  let velocity = 0;
+  for (let i = 0; i < 90; i++) {
+    const next = stepSpring(value, velocity, 26, 6.0, 1 / 60);
+    value = next.value;
+    velocity = next.velocity;
+    assert.ok(value <= 26.01, `spring overshot target: ${value}`);
+  }
+  assert.ok(Math.abs(value - 26) < 0.15, `expected spring near 26, got ${value}`);
+});
+
+test('scrambleText preserves exact length and whitespace and restores verbatim at >= 0.9', () => {
+  const original = 'AI Club Research Collective';
+  const early = scrambleText(original, 0.12, 3, 7);
+  assert.equal(early.length, original.length);
+  assert.equal(early[2], ' ');
+  assert.equal(early[7], ' ');
+  assert.notEqual(early, original);
+
+  const mid = scrambleText(original, 0.55, 4, 7);
+  assert.equal(mid.length, original.length);
+  assert.ok(mid.startsWith('AI Club'), `expected locked prefix to decode, got "${mid}"`);
+
+  assert.equal(scrambleText(original, 0.90, 8, 7), original);
+  assert.equal(scrambleText(original, 1.0, 12, 7), original);
 });

@@ -79,7 +79,8 @@ export default function Zone1Hero({ onExploreClick }) {
                 onClick={handleEnter}
                 className="group flex items-center gap-3 px-5 py-3 font-display font-bold text-xs rounded-xl tracking-wider uppercase btn-tactile cursor-pointer bg-white/10 hover:bg-white/20 border border-white/20 text-white shadow-[0_0_20px_rgba(255,255,255,0.08)] transition-all"
               >
-                <span className="text-white">EXPLORE FACILITY</span>
+                <span className="text-white sm:hidden">EXPLORE LIBRARY</span>
+                <span className="text-white hidden sm:inline">EXPLORE FACILITY</span>
                 <ArrowDown className="w-4 h-4 transition-transform group-hover:translate-y-0.5 text-white" />
               </button>
 

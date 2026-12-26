@@ -5,18 +5,25 @@ import {
   projectPoint,
   projectRectQuad,
   sampleQuadPerimeter,
+  stepSpring,
 } from './mobileMath';
 
-// Crisp monochrome/industrial cursor palette matching AICLUBWEB's design tokens
+// Rich multi-color builder cursor palette: crimson red, aqua blue, jet black,
+// dark green, royal cobalt, deep burgundy, deep teal, and burnt amber.
+// Light strokes frame dark cursors (black/dark green/burgundy) so every cursor
+// stays razor-sharp over both dark obsidian glass and white typography.
 const CURSOR_PALETTE = [
-  { fill: '#FFFFFF', accent: '#FFFFFF', rgb: '255,255,255' },
-  { fill: '#E6E2D8', accent: '#E6E2D8', rgb: '230,226,216' },
-  { fill: '#BAE6FD', accent: '#7DD3FC', rgb: '186,230,253' },
-  { fill: '#A2B29F', accent: '#B6C4B4', rgb: '162,178,159' },
-  { fill: '#CBD5E1', accent: '#E2E8F0', rgb: '203,213,225' },
+  { fill: '#DC143C', stroke: 'rgba(255, 255, 255, 0.90)', accent: '#FF4D6D', rgb: '220,20,60' },   // Crimson Red
+  { fill: '#00E5FF', stroke: 'rgba(7, 9, 10, 0.94)',      accent: '#22D3EE', rgb: '0,229,255' },   // Aqua Blue
+  { fill: '#0B0E11', stroke: 'rgba(255, 255, 255, 0.95)', accent: '#E2E8F0', rgb: '226,232,240' }, // Jet Black
+  { fill: '#0F5132', stroke: 'rgba(134, 239, 172, 0.92)', accent: '#34D399', rgb: '22,163,74' },   // Dark Green
+  { fill: '#1D4ED8', stroke: 'rgba(191, 219, 254, 0.92)', accent: '#60A5FA', rgb: '59,130,246' },  // Royal Cobalt
+  { fill: '#881337', stroke: 'rgba(253, 164, 175, 0.90)', accent: '#FB7185', rgb: '190,18,60' },   // Deep Burgundy
+  { fill: '#0E7490', stroke: 'rgba(165, 243, 252, 0.92)', accent: '#22D3EE', rgb: '14,165,233' },  // Deep Teal
+  { fill: '#B45309', stroke: 'rgba(254, 243, 199, 0.90)', accent: '#FBBF24', rgb: '217,119,6' },   // Burnt Amber
 ];
 
-const LEAD_LABELS = ['BLD-01', 'CAD-02', 'SYS-03', 'UI-04'];
+const LEAD_LABELS = ['BLD-01', 'CAD-02', 'LIB-03'];
 
 const TYPE_TAGS = {
   panel: 'SHELL',
@@ -32,7 +39,7 @@ const TYPE_TAGS = {
  * Draw the sharp UI arrow pointer cursor with its tip at (0, 0).
  * Mirrors the exact silhouette from desktop ServerCursorSwarm.jsx.
  */
-function drawArrowCursor(ctx, x, y, scale, rotation, fillColor, pressScale) {
+function drawArrowCursor(ctx, x, y, scale, rotation, fillColor, strokeColor, pressScale) {
   const s = scale * pressScale;
   ctx.save();
   ctx.translate(x, y);
@@ -49,14 +56,22 @@ function drawArrowCursor(ctx, x, y, scale, rotation, fillColor, pressScale) {
   ctx.lineTo(11.8, 11.1);
   ctx.closePath();
 
-  // Dark crisp outer stroke so cursor reads over white cards and dark obsidian alike
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = 1.6 / Math.max(0.5, s);
-  ctx.strokeStyle = 'rgba(7, 9, 10, 0.92)';
-  ctx.stroke();
+  // Subtle drop shadow lifts black, crimson, and dark green cursors cleanly off the glass
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+  ctx.shadowBlur = 6;
+  ctx.shadowOffsetY = 2;
 
   ctx.fillStyle = fillColor;
   ctx.fill();
+
+  ctx.shadowColor = 'transparent';
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 1.45 / Math.max(0.55, s);
+  ctx.strokeStyle = strokeColor;
+  ctx.stroke();
 
   ctx.restore();
 }
@@ -114,7 +129,7 @@ function drawFullQuadPath(ctx, quad) {
   ctx.closePath();
 }
 
-export function createSwarmEngine(cursorCount = 26) {
+export function createSwarmEngine(cursorCount = 16) {
   const rng = mulberry32(84721);
 
   const cursors = Array.from({ length: cursorCount }, (_, i) => {
@@ -128,19 +143,21 @@ export function createSwarmEngine(cursorCount = 26) {
       vy: 0,
       tx: 180,
       ty: 280,
-      scale: isLead ? 1.05 : 0.72 + rng() * 0.28,
+      scale: isLead ? 1.1 : 0.80 + rng() * 0.24,
+      scaleTarget: 1,
       color: palette,
       label: isLead ? LEAD_LABELS[i] : null,
       targetIdx: -1,
       cornerSeed: rng(),
       orbitPhase: rng() * Math.PI * 2,
-      orbitSpeed: 0.9 + rng() * 1.4,
+      orbitSpeed: 0.72 + rng() * 0.95,
       clickTimer: 0,
-      clickCooldown: 0.4 + rng() * 1.4,
+      clickCooldown: 0.45 + rng() * 1.4,
       trail: [],
       mode: 'idle', // 'draft' | 'assemble' | 'patrol'
-      rot: -0.08 + (rng() - 0.5) * 0.16,
-      targetRot: -0.08,
+      rot: -0.06 + (rng() - 0.5) * 0.12,
+      rotVel: 0,
+      targetRot: -0.06,
     };
   });
 
@@ -502,23 +519,31 @@ export function createSwarmEngine(cursorCount = 26) {
             ctx.strokeRect(pt.x - sz * 0.5, pt.y - sz * 0.5, sz, sz);
           }
 
-          // 2g. Micro CAD dimension callout pill during active drafting
-          if (p > 0.08 && p < 0.78 && part.rect.w > 70 && quad.tl.y > 26 && quad.tl.y < vpH - 24) {
-            const labelAlpha = clamp(Math.min((p - 0.08) / 0.12, (0.78 - p) / 0.18), 0, 1) * 0.86;
+          // 2g. Micro CAD dimension callout pill ONLY on major panels/cards for a refined look
+          if (
+            (part.type === 'panel' || part.type === 'card') &&
+            p > 0.10 &&
+            p < 0.78 &&
+            part.rect.w > 100 &&
+            quad.tl.y > 28 &&
+            quad.tl.y < vpH - 28
+          ) {
+            const labelAlpha = clamp(Math.min((p - 0.10) / 0.12, (0.78 - p) / 0.18), 0, 1) * 0.84;
             const tag = TYPE_TAGS[part.type] || 'EL';
-            const text = `${tag} ${Math.round(part.rect.w)}×${Math.round(part.rect.h)} · ${Math.round(p * 100)}%`;
+            const text = `${tag} · ${Math.round(part.rect.w)}×${Math.round(part.rect.h)} · ASCII ${Math.round(p * 100)}%`;
             ctx.save();
-            ctx.font = '600 9px ui-monospace, SFMono-Regular, Menlo, monospace';
+            ctx.font = '600 8.5px ui-monospace, SFMono-Regular, Menlo, monospace';
             const tw = ctx.measureText(text).width;
             const bx = clamp(quad.tl.x, 8, Math.max(8, vpW - tw - 18));
             const by = Math.max(16, quad.tl.y - 16);
             ctx.fillStyle = `rgba(10, 14, 16, ${(labelAlpha * 0.88).toFixed(3)})`;
-            ctx.fillRect(bx, by, tw + 8, 13);
-            ctx.strokeStyle = `rgba(186, 230, 253, ${(labelAlpha * 0.48).toFixed(3)})`;
-            ctx.lineWidth = 0.8;
-            ctx.strokeRect(bx, by, tw + 8, 13);
+            drawRoundedRectPath(ctx, bx, by, tw + 10, 13, 3);
+            ctx.fill();
+            ctx.strokeStyle = `rgba(186, 230, 253, ${(labelAlpha * 0.42).toFixed(3)})`;
+            ctx.lineWidth = 0.75;
+            ctx.stroke();
             ctx.fillStyle = `rgba(230, 244, 255, ${labelAlpha.toFixed(3)})`;
-            ctx.fillText(text, bx + 4, by + 9.5);
+            ctx.fillText(text, bx + 5, by + 9.2);
             ctx.restore();
           }
         }
@@ -596,33 +621,32 @@ export function createSwarmEngine(cursorCount = 26) {
       c.tx = tgtX;
       c.ty = tgtY;
 
-      // Snappy critically-damped spring chasing target
-      const responsiveness = (mode === 'draft' ? 14 : mode === 'assemble' ? 11 : 4.2) + velBoost * 5.0;
-      const dx = c.tx - c.x;
-      const dy = c.ty - c.y;
-      const k = 1 - Math.exp(-responsiveness * dt);
-      const nextX = c.x + dx * k;
-      const nextY = c.y + dy * k;
-      c.vx = (nextX - c.x) / Math.max(0.008, dt);
-      c.vy = (nextY - c.y) / Math.max(0.008, dt);
-      c.x = nextX;
-      c.y = nextY;
+      // Smooth critically-damped spring physics (silky, zero overshoot)
+      const omega = (mode === 'draft' ? 8.8 : mode === 'assemble' ? 7.2 : 3.4) + velBoost * 2.8;
+      const sx = stepSpring(c.x, c.vx, c.tx, omega, dt);
+      const sy = stepSpring(c.y, c.vy, c.ty, omega, dt);
+      c.x = sx.value;
+      c.y = sy.value;
+      c.vx = sx.velocity;
+      c.vy = sy.velocity;
 
-      // Subtle aerodynamic banking rotation from horizontal velocity
-      c.targetRot = clamp(c.vx * 0.00055, -0.32, 0.28) - 0.06;
-      c.rot = lerp(c.rot, c.targetRot, 1 - Math.exp(-10 * dt));
+      // Smooth aerodynamic banking rotation from horizontal velocity
+      c.targetRot = clamp(c.vx * 0.00042, -0.24, 0.22) - 0.05;
+      const sr = stepSpring(c.rot, c.rotVel, c.targetRot, 7.0, dt);
+      c.rot = sr.value;
+      c.rotVel = sr.velocity;
 
       // Record tapered motion trail during active drafting / fast scroll
-      if (Math.hypot(c.vx, c.vy) > 95 || mode === 'draft') {
+      if (Math.hypot(c.vx, c.vy) > 85 || mode === 'draft') {
         c.trail.push({ x: c.x, y: c.y });
-        const maxLen = Math.min(8, 4 + Math.floor(velBoost * 2));
+        const maxLen = Math.min(9, 5 + Math.floor(velBoost * 2));
         if (c.trail.length > maxLen) c.trail.shift();
       } else if (c.trail.length > 0) {
         c.trail.shift();
       }
 
       // Autonomous click taps & ripples while building or inspecting
-      const distToTgt = Math.hypot(dx, dy);
+      const distToTgt = Math.hypot(c.tx - c.x, c.ty - c.y);
       if (c.clickCooldown <= 0 && distToTgt < 26) {
         if (mode === 'draft' || mode === 'assemble') {
           c.clickTimer = 0.24;
@@ -710,34 +734,35 @@ export function createSwarmEngine(cursorCount = 26) {
       const c = cursors[i];
       if (c.x < -60 || c.x > vpW + 60 || c.y < -60 || c.y > vpH + 60) continue;
 
-      // Motion trail vector
+      // Smooth tapered segmented motion trail fading into tail
       if (c.trail.length > 1) {
         ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(c.trail[0].x, c.trail[0].y);
-        for (let t = 1; t < c.trail.length; t++) {
-          ctx.lineTo(c.trail[t].x, c.trail[t].y);
-        }
-        ctx.lineTo(c.x, c.y);
-        ctx.strokeStyle = `rgba(${c.color.rgb}, ${c.mode === 'draft' ? 0.36 : 0.22})`;
-        ctx.lineWidth = c.label ? 1.4 : 1.0;
         ctx.lineCap = 'round';
-        ctx.stroke();
+        const baseAlpha = c.mode === 'draft' ? 0.42 : 0.24;
+        for (let t = 1; t < c.trail.length; t++) {
+          const frac = t / c.trail.length;
+          ctx.beginPath();
+          ctx.moveTo(c.trail[t - 1].x, c.trail[t - 1].y);
+          ctx.lineTo(c.trail[t].x, c.trail[t].y);
+          ctx.strokeStyle = `rgba(${c.color.rgb}, ${(baseAlpha * frac * frac).toFixed(3)})`;
+          ctx.lineWidth = (c.label ? 2.0 : 1.4) * frac;
+          ctx.stroke();
+        }
         ctx.restore();
       }
 
       // Tip highlight dot during drafting/clicking
       if (c.mode === 'draft' || c.clickTimer > 0) {
-        ctx.fillStyle = `rgba(${c.color.rgb}, 0.9)`;
+        ctx.fillStyle = `rgba(${c.color.rgb}, 0.92)`;
         ctx.beginPath();
-        ctx.arc(c.x, c.y, c.clickTimer > 0 ? 2.6 : 1.8, 0, Math.PI * 2);
+        ctx.arc(c.x, c.y, c.clickTimer > 0 ? 2.8 : 2.0, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Crisp arrow silhouette
-      const pressScale = c.clickTimer > 0 ? 0.80 + (1 - c.clickTimer / 0.24) * 0.20 : 1.0;
-      const effectiveScale = (c.scaleTarget || c.scale) * (c.mode === 'patrol' ? 0.86 : 1.0);
-      drawArrowCursor(ctx, c.x, c.y, effectiveScale, c.rot, c.color.fill, pressScale);
+      // Crisp arrow silhouette with color-matched rim contrast
+      const pressScale = c.clickTimer > 0 ? 0.82 + (1 - c.clickTimer / 0.24) * 0.18 : 1.0;
+      const effectiveScale = (c.scaleTarget || c.scale) * (c.mode === 'patrol' ? 0.88 : 1.0);
+      drawArrowCursor(ctx, c.x, c.y, effectiveScale, c.rot, c.color.fill, c.color.stroke, pressScale);
 
       // Lead architect micro-badge (e.g., BLD-01, CAD-02)
       if (c.label && (c.mode === 'draft' || c.mode === 'assemble' || !isFlatMode)) {

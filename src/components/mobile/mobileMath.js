@@ -13,10 +13,10 @@
  *   and brings the BOTTOM of the plane slightly forward (+Z, closer).
  */
 
-export const PERSPECTIVE_PX = 940;
+export const PERSPECTIVE_PX = 820;
 export const ORIGIN_Y_RATIO = 0.42;
-export const MAX_SCROLL_TILT_DEG = 19;
-export const MAX_VELOCITY_KICK_DEG = 7;
+export const MAX_SCROLL_TILT_DEG = 26;
+export const MAX_VELOCITY_KICK_DEG = 8;
 
 export function clamp(v, min, max) {
   return v < min ? min : v > max ? max : v;
@@ -39,6 +39,24 @@ export function easeOutCubic(t) {
 export function easeInOutCubic(t) {
   const c = clamp(t, 0, 1);
   return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+}
+
+/**
+ * Critically-damped spring integrator (analytic approximation) for ultra-smooth,
+ * zero-overshoot motion of the 3D tilt plane, scroll mirror, and cursor swarm.
+ */
+export function stepSpring(value, velocity, target, omega, dt) {
+  const f = 1 + 2 * dt * omega;
+  const oo = omega * omega;
+  const hoo = dt * oo;
+  const hhoo = dt * hoo;
+  const detInv = 1 / (f + hhoo);
+  const detX = f * value + dt * velocity + hhoo * target;
+  const detV = velocity + hoo * (target - value);
+  return {
+    value: detX * detInv,
+    velocity: detV * detInv,
+  };
 }
 
 /**
@@ -211,15 +229,15 @@ export function computeTargetTiltDeg(scrollProgress, scrollVelocityPxPerSec, isF
   if (isFlatMode) return 0;
   if (isInputFocused) return 2;
 
-  // Starts completely flat at the top hero (0°), leans cleanly backwards into a
-  // dramatic architectural drafting plane as you scroll deeper down the page.
-  const baseCurve = smoothstep(0.0, 0.28, scrollProgress);
-  const deepLean = smoothstep(0.28, 1.0, scrollProgress) * 5.5;
-  const baseTilt = baseCurve * (MAX_SCROLL_TILT_DEG - 5.5) + deepLean;
+  // Starts completely flat at the top hero (0°), then leans gracefully backwards
+  // into a deeper 3D drafting monolith as you scroll down the library page.
+  const baseCurve = smoothstep(0.0, 0.24, scrollProgress);
+  const deepLean = smoothstep(0.24, 1.0, scrollProgress) * 7.5;
+  const baseTilt = baseCurve * (MAX_SCROLL_TILT_DEG - 7.5) + deepLean;
 
-  // Velocity-reactive lean kick when scrolling down quickly (subtle lift when scrolling up)
-  const velNorm = clamp(scrollVelocityPxPerSec / 1800, -0.55, 1.0);
+  // Gentle velocity-reactive lean kick when scrolling quickly
+  const velNorm = clamp(scrollVelocityPxPerSec / 1900, -0.5, 1.0);
   const velKick = velNorm * MAX_VELOCITY_KICK_DEG;
 
-  return clamp(baseTilt + velKick, 0, 26);
+  return clamp(baseTilt + velKick, 0, 34);
 }

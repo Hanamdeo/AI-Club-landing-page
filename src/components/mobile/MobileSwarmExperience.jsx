@@ -10,8 +10,10 @@ import {
   easeOutCubic,
   measureOffsetRelativeTo,
   computeTargetTiltDeg,
+  stepSpring,
 } from './mobileMath';
 import { createSwarmEngine } from './swarmEngine';
+import { collectScrambleNodes, scrambleText } from './asciiScramble';
 
 const ZONE_IDS = ['entry', 'featured', 'community', 'research', 'projects', 'discovery'];
 const ZONE_DOM_IDS = [
@@ -143,7 +145,7 @@ export default function MobileSwarmExperience({
     const fgCtx = fgCanvas.getContext('2d', { alpha: true });
     if (!bgCtx || !fgCtx) return;
 
-    const engine = createSwarmEngine(26);
+    const engine = createSwarmEngine(16);
     const mqReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let reducedMotion = mqReduced.matches;
     const onReducedChange = (e) => {
@@ -214,8 +216,28 @@ export default function MobileSwarmExperience({
       el.style.willChange = '';
     };
 
+    const restorePartText = (part) => {
+      if (!part?.textNodes || part.textRestored) return;
+      for (let t = 0; t < part.textNodes.length; t++) {
+        const entry = part.textNodes[t];
+        if (entry.node.nodeValue !== entry.original) {
+          entry.node.nodeValue = entry.original;
+        }
+      }
+      part.textRestored = true;
+    };
+
+    const restoreAllText = () => {
+      for (let i = 0; i < parts.length; i++) {
+        restorePartText(parts[i]);
+      }
+    };
+
     // Measure untransformed document coordinates for all zones & constructible components
     const measureLayout = () => {
+      // Restore originals before re-collecting so scrambled strings never become "original"
+      restoreAllText();
+
       docHeight = Math.max(strip.scrollHeight + 80, vpH * 1.5);
       spacer.style.height = `${docHeight}px`;
 
@@ -274,8 +296,29 @@ export default function MobileSwarmExperience({
               wasLocked: typeof prevP === 'number' ? prevP >= 0.85 : false,
               lockFlash: 0,
               justLocked: false,
+              textNodes: [],
+              textRestored: true,
             });
           }
+        }
+
+        // Assign every leaf text node to its INNERMOST enclosing card/panel so
+        // ASCII processing codes decode in exact sync with each card's own progress.
+        const claimedTextNodes = new Set();
+        const textOwners = foundForZone
+          .filter((p) => p.type === 'card' || p.type === 'panel')
+          .sort((a, b) => a.rect.w * a.rect.h - b.rect.w * b.rect.h);
+
+        for (let o = 0; o < textOwners.length; o++) {
+          const owner = textOwners[o];
+          const candidates = collectScrambleNodes(owner.el, 48);
+          const unique = [];
+          for (let c = 0; c < candidates.length; c++) {
+            if (claimedTextNodes.has(candidates[c].node)) continue;
+            claimedTextNodes.add(candidates[c].node);
+            unique.push(candidates[c]);
+          }
+          owner.textNodes = unique;
         }
 
         // Order top-to-bottom so the cursor swarm constructs naturally downward
@@ -290,21 +333,35 @@ export default function MobileSwarmExperience({
     measureLayout();
 
     // Debounced re-measure for dynamic content (e.g. Research tab switches, form state)
+    // Hysteresis prevents ResizeObserver feedback loops from proportional ASCII glyphs.
     let measureRaf = 0;
-    const scheduleMeasure = () => {
+    let lastMeasuredHeight = strip.scrollHeight;
+    let lastMeasuredWidth = vpW;
+    const scheduleMeasure = (force = false) => {
       if (measureRaf) return;
       measureRaf = requestAnimationFrame(() => {
         measureRaf = 0;
+        const curW = window.visualViewport?.width || window.innerWidth;
+        const curH = strip.scrollHeight;
+        if (
+          !force &&
+          Math.abs(curW - lastMeasuredWidth) < 2 &&
+          Math.abs(curH - lastMeasuredHeight) < 16
+        ) {
+          return;
+        }
+        lastMeasuredWidth = curW;
+        lastMeasuredHeight = curH;
         resizeCanvases();
         measureLayout();
       });
     };
 
-    const resizeObserver = new ResizeObserver(scheduleMeasure);
+    const resizeObserver = new ResizeObserver(() => scheduleMeasure(false));
     resizeObserver.observe(strip);
 
     const mutationObserver = new MutationObserver(() => {
-      scheduleMeasure();
+      scheduleMeasure(true);
     });
     mutationObserver.observe(strip, { childList: true, subtree: true });
 
@@ -323,19 +380,24 @@ export default function MobileSwarmExperience({
 
     // visualViewport listeners for Chrome mobile address bar collapse/expand
     const vv = window.visualViewport;
+    const handleViewportResize = () => scheduleMeasure(true);
     if (vv) {
-      vv.addEventListener('resize', scheduleMeasure);
+      vv.addEventListener('resize', handleViewportResize);
     }
-    window.addEventListener('resize', scheduleMeasure, { passive: true });
-    window.addEventListener('orientationchange', scheduleMeasure, { passive: true });
+    window.addEventListener('resize', handleViewportResize, { passive: true });
+    window.addEventListener('orientationchange', handleViewportResize, { passive: true });
 
-    // Track scroll velocity & smooth values
+    // Track scroll velocity & critically-damped smooth springs
     let lastScrollY = window.scrollY || 0;
     let smoothedScrollY = lastScrollY;
+    let smoothedScrollVel = 0;
     let scrollVelocity = 0;
     let currentTiltDeg = 0;
+    let currentTiltVel = 0;
     let introTime = 0;
     let lastHudUpdate = 0;
+    let lastAsciiTime = 0;
+    let asciiTick = 0;
     let lastTime = performance.now();
     let rafId = 0;
 
@@ -399,16 +461,20 @@ export default function MobileSwarmExperience({
         scrollProgressRef.current = scrollProgress;
       }
 
-      // Compute smooth velocity & ultra-responsive scroll tracking
+      // Compute refined velocity & critically-damped scroll/tilt springs
       const instVel = (rawScrollY - lastScrollY) / Math.max(0.008, dt);
       lastScrollY = rawScrollY;
-      scrollVelocity = lerp(scrollVelocity, instVel, 1 - Math.exp(-8 * dt));
-      smoothedScrollY = lerp(smoothedScrollY, rawScrollY, 1 - Math.exp(-26 * dt));
-      if (Math.abs(smoothedScrollY - rawScrollY) < 0.35) {
+      scrollVelocity = lerp(scrollVelocity, instVel, 1 - Math.exp(-5.5 * dt));
+
+      const scrollSpring = stepSpring(smoothedScrollY, smoothedScrollVel, rawScrollY, 18, dt);
+      smoothedScrollY = scrollSpring.value;
+      smoothedScrollVel = scrollSpring.velocity;
+      if (Math.abs(smoothedScrollY - rawScrollY) < 0.2 && Math.abs(smoothedScrollVel) < 4) {
         smoothedScrollY = rawScrollY;
+        smoothedScrollVel = 0;
       }
 
-      // Compute 3D backward tilt angle
+      // Compute deeper 3D backward tilt angle with silky settling
       const flat = isFlatModeRef.current || reducedMotion;
       const targetTiltDeg = computeTargetTiltDeg(
         scrollProgress,
@@ -416,8 +482,13 @@ export default function MobileSwarmExperience({
         flat,
         isInputFocused
       );
-      currentTiltDeg = lerp(currentTiltDeg, targetTiltDeg, 1 - Math.exp(-7.5 * dt));
-      if (flat && Math.abs(currentTiltDeg) < 0.05) currentTiltDeg = 0;
+      const tiltSpring = stepSpring(currentTiltDeg, currentTiltVel, targetTiltDeg, 5.2, dt);
+      currentTiltDeg = Math.max(0, tiltSpring.value);
+      currentTiltVel = tiltSpring.velocity;
+      if (flat && currentTiltDeg < 0.04) {
+        currentTiltDeg = 0;
+        currentTiltVel = 0;
+      }
 
       const tiltRad = (currentTiltDeg * Math.PI) / 180;
 
@@ -431,9 +502,16 @@ export default function MobileSwarmExperience({
         topRailFill.style.transform = `scaleX(${scrollProgress.toFixed(4)})`;
       }
 
-      // Zone 1 crisp live arrival assembly so first paint builds immediately (~1.15s)
-      const introProgress = reducedMotion ? 1 : clamp(0.10 + (introTime / 1.15) * 0.90, 0, 1);
+      // Zone 1 crisp live arrival assembly & ASCII decode (~1.35s)
+      const introProgress = reducedMotion ? 1 : clamp(0.06 + (introTime / 1.35) * 0.94, 0, 1);
       const nearBottomBoost = rawScrollY >= maxScroll - 48;
+
+      // Advance ASCII processing tick at ~24fps for smooth, legible terminal decoding
+      const shouldStepAscii = now - lastAsciiTime >= 42;
+      if (shouldStepAscii) {
+        lastAsciiTime = now;
+        asciiTick += 1;
+      }
 
       // Compute per-part scroll-driven construction progress
       let activeZone = 0;
@@ -507,6 +585,27 @@ export default function MobileSwarmExperience({
         }
 
         applyPartDomStyle(part, p, isFlatModeRef.current);
+
+        // Live processing ASCII codes decoding smoothly across card text nodes
+        if (part.textNodes && part.textNodes.length > 0) {
+          const isNearViewport =
+            part.rect.y + part.rect.h >= smoothedScrollY - 220 &&
+            part.rect.y <= smoothedScrollY + vpH + 340;
+          if (flat || reducedMotion || p >= 0.90 || !isNearViewport) {
+            restorePartText(part);
+          } else if (shouldStepAscii) {
+            // Delay slight fraction so ASCII streams while card is visible & sweeping open
+            const textP = clamp((p - 0.04) / 0.86, 0, 0.899);
+            for (let t = 0; t < part.textNodes.length; t++) {
+              const entry = part.textNodes[t];
+              const scrambled = scrambleText(entry.original, textP, asciiTick, entry.seed);
+              if (entry.node.nodeValue !== scrambled) {
+                entry.node.nodeValue = scrambled;
+              }
+            }
+            part.textRestored = false;
+          }
+        }
       }
 
       // Notify parent when active zone changes (syncs HUDNavbar & BDX-01 companion)
@@ -579,15 +678,18 @@ export default function MobileSwarmExperience({
       mutationObserver.disconnect();
       strip.removeEventListener('focusin', onFocusIn);
       strip.removeEventListener('focusout', onFocusOut);
-      if (vv) vv.removeEventListener('resize', scheduleMeasure);
-      window.removeEventListener('resize', scheduleMeasure);
-      window.removeEventListener('orientationchange', scheduleMeasure);
+      if (vv) vv.removeEventListener('resize', handleViewportResize);
+      window.removeEventListener('resize', handleViewportResize);
+      window.removeEventListener('orientationchange', handleViewportResize);
       if (scrollTimelineAnim) {
         try {
           scrollTimelineAnim.cancel();
         } catch {}
       }
-      parts.forEach((p) => resetPartInlineStyles(p.el));
+      parts.forEach((p) => {
+        resetPartInlineStyles(p.el);
+        restorePartText(p);
+      });
     };
   }, [scrollProgressRef]);
 
@@ -662,7 +764,7 @@ export default function MobileSwarmExperience({
           type="button"
           onClick={toggleFlatMode}
           aria-label={isFlatMode ? 'Enable 3D tilt plane' : 'Switch to flat 2D view'}
-          title={isFlatMode ? 'Switch to 3D tilted drafting view' : 'Flatten page to 2D'}
+          title={isFlatMode ? 'Switch to 3D tilted library view' : 'Flatten library to 2D'}
           className="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#0D1011]/95 border border-white/[0.14] text-ivory shadow-[0_6px_20px_rgba(0,0,0,0.55)] active:scale-95 transition-transform font-mono text-[10px]"
         >
           {isFlatMode ? (

@@ -9,7 +9,7 @@ import AudioToggle from './AudioToggle';
 import { audioManager } from '@/utils/audioManager';
 
 export const NAV_LINKS = [
-  { id: 'home', label: 'Facility 3D', href: '/' },
+  { id: 'home', label: 'Facility 3D', mobileLabel: 'Library', href: '/' },
   { id: 'events', label: 'Events', href: '/events' },
   { id: 'projects', label: 'Projects', href: '/projects' },
   { id: 'research', label: 'Research & GD', href: '/research' },
@@ -192,7 +192,7 @@ export default function HUDNavbar({ onToggleTerminal, onPrefetchTerminal }) {
                       : 'bg-black/40 hover:bg-white/[0.08] text-white border border-white/[0.14]'
                   }`}
                 >
-                  <span>{link.label}</span>
+                  <span>{link.mobileLabel || link.label}</span>
                   <ArrowUpRight
                     className={`w-5 h-5 shrink-0 transition-transform ${
                       isNavigating || isActive ? 'text-black' : 'text-white/55'

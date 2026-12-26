@@ -174,7 +174,8 @@ export default function Zone6Discovery({ onReturnTop }) {
 
             {/* Social Channels */}
             <div className="pt-4 border-t border-white/[0.10] mt-4 flex items-center justify-between text-xs text-slate-300 pointer-events-auto">
-              <span className="font-mono text-[10px]">FACILITY CHANNELS:</span>
+              <span className="font-mono text-[10px] sm:hidden">LIBRARY CHANNELS:</span>
+              <span className="font-mono text-[10px] hidden sm:inline">FACILITY CHANNELS:</span>
               <div className="flex items-center gap-4">
                 {socials.github && (
                   <a href={socials.github} target="_blank" rel="noreferrer" className="hover:text-white transition-colors" aria-label="GitHub">
@@ -205,7 +206,8 @@ export default function Zone6Discovery({ onReturnTop }) {
             <div>
               <div className="text-[10px] font-mono text-slate-300 uppercase tracking-widest flex items-center gap-2 mb-3 font-semibold">
                 <Compass className="w-3.5 h-3.5 text-white" />
-                <span>EXPLORE DEDICATED FACILITY HUBS</span>
+                <span className="sm:hidden">EXPLORE DEDICATED LIBRARY HUBS</span>
+                <span className="hidden sm:inline">EXPLORE DEDICATED FACILITY HUBS</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pointer-events-auto">
