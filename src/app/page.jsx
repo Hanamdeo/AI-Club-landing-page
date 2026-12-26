@@ -13,6 +13,9 @@ const SceneContainer = dynamic(() => import('@/components/3d/SceneContainer'), {
 const ServerBladeModal = dynamic(() => import('@/components/ui/ServerBladeModal'), {
   ssr: false,
 });
+const MobileSwarmExperience = dynamic(() => import('@/components/mobile/MobileSwarmExperience'), {
+  ssr: false,
+});
 
 import ServerSideNav from '@/components/ui/ServerSideNav';
 import BdxHolographicProjector from '@/components/ui/BdxHolographicProjector';
@@ -121,6 +124,17 @@ export default function Home() {
   const scrollTrackRef = useRef(null);
   const lenisRef = useRef(null);
   const scrollTriggerRef = useRef(null);
+  const mobileNavigateRef = useRef(null);
+
+  const handleRegisterMobileNavigator = useCallback((fn) => {
+    mobileNavigateRef.current = fn;
+  }, []);
+
+  const handleMobileZoneChange = useCallback((zoneIdx, id) => {
+    currentZoneIndexRef.current = zoneIdx;
+    setActiveZoneIndex(zoneIdx);
+    setActiveSection(id);
+  }, []);
 
   // Initialize GSAP & Lenis smooth scroll (loaded dynamically on desktop only)
   useEffect(() => {
@@ -265,6 +279,8 @@ export default function Home() {
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
       const targetScroll = targetDef.center * maxScroll;
       lenisRef.current.scrollTo(targetScroll, { duration: 0.75 });
+    } else if (mobileNavigateRef.current) {
+      mobileNavigateRef.current(zoneIndex);
     } else {
       const sectionIds = ['section-arrival', 'section-featured', 'section-community', 'section-research', 'section-projects', 'section-discovery'];
       const targetId = sectionIds[zoneIndex] || 'section-arrival';
@@ -294,6 +310,8 @@ export default function Home() {
       const targetP = typeof zProgress === 'number' ? zProgress : 0;
       const targetScroll = targetP * maxScroll;
       lenisRef.current.scrollTo(targetScroll, { duration: 0.75 });
+    } else if (mobileNavigateRef.current && zoneIdx !== -1) {
+      mobileNavigateRef.current(zoneIdx);
     } else {
       const targetId = id === 'entry' ? 'section-arrival' : `section-${id}`;
       const el = document.getElementById(targetId);
@@ -357,9 +375,9 @@ export default function Home() {
           />
         </SceneErrorBoundary>
       ) : (
-        /* 1b. Mobile / Non-WebGL Fallback Backdrop: Zero WebGL Context / Zero GPU Shaders */
+        /* 1b. Mobile / Non-WebGL Fallback Backdrop: Clean obsidian base (3D grid rendered by MobileSwarmExperience on mobile) */
         <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-[#0A0E10]" aria-hidden="true">
-          <div className="absolute inset-0 bg-facility-grid opacity-35" />
+          {!isMobileDevice && <div className="absolute inset-0 bg-facility-grid opacity-35" />}
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_15%,rgba(162,178,159,0.10),transparent_70%)]" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_85%,rgba(142,213,232,0.07),transparent_70%)]" />
         </div>
@@ -405,35 +423,42 @@ export default function Home() {
 
       {/* ============================================================== */}
       {/* CONTENT REVEAL VIEWPORT                                        */}
-      {/* - Mobile: Natural continuous document flow with full readability */}
+      {/* - Mobile: Canvas 2D + 3D backward-tilt cursor-swarm builder    */}
       {/* - Desktop: Progressive Depth-Based HUD Overlay (3D Camera Travel) */}
       {/* ============================================================== */}
       {isMobileDevice ? (
-        <div className="relative z-10 w-full flex flex-col gap-14 px-4 pt-20 pb-28">
-          <section id="section-arrival" className="w-full">
-            <Zone1Hero onExploreClick={() => handleNavigateToZone(1)} />
-          </section>
+        <MobileSwarmExperience
+          scrollProgressRef={scrollProgressRef}
+          onZoneChange={handleMobileZoneChange}
+          onRegisterNavigator={handleRegisterMobileNavigator}
+          renderZones={({ zoneIds }) => (
+            <>
+              <div id={zoneIds[0]} data-swarm-zone data-zone-index="0" className="w-full">
+                <Zone1Hero onExploreClick={() => handleNavigateToZone(1)} />
+              </div>
 
-          <section id="section-featured" className="w-full">
-            <Zone2Featured onNextZone={() => handleNavigateToZone(2)} />
-          </section>
+              <div id={zoneIds[1]} data-swarm-zone data-zone-index="1" className="w-full">
+                <Zone2Featured onNextZone={() => handleNavigateToZone(2)} />
+              </div>
 
-          <section id="section-community" className="w-full">
-            <Zone3Community onNextZone={() => handleNavigateToZone(3)} />
-          </section>
+              <div id={zoneIds[2]} data-swarm-zone data-zone-index="2" className="w-full">
+                <Zone3Community onNextZone={() => handleNavigateToZone(3)} />
+              </div>
 
-          <section id="section-research" className="w-full">
-            <Zone4Research onNextZone={() => handleNavigateToZone(4)} />
-          </section>
+              <div id={zoneIds[3]} data-swarm-zone data-zone-index="3" className="w-full">
+                <Zone4Research onNextZone={() => handleNavigateToZone(4)} />
+              </div>
 
-          <section id="section-projects" className="w-full">
-            <Zone5Projects onNextZone={() => handleNavigateToZone(5)} />
-          </section>
+              <div id={zoneIds[4]} data-swarm-zone data-zone-index="4" className="w-full">
+                <Zone5Projects onNextZone={() => handleNavigateToZone(5)} />
+              </div>
 
-          <section id="section-discovery" className="w-full">
-            <Zone6Discovery onReturnTop={() => handleNavigateToZone(0)} />
-          </section>
-        </div>
+              <div id={zoneIds[5]} data-swarm-zone data-zone-index="5" className="w-full">
+                <Zone6Discovery onReturnTop={() => handleNavigateToZone(0)} />
+              </div>
+            </>
+          )}
+        />
       ) : (
         <div className="fixed inset-0 pointer-events-none z-10 overflow-hidden">
           {/* ZONE 01: ENTRY ZONE (Robot RIGHT -> Card docked & slides in from LEFT) */}
