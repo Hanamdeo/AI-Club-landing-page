@@ -12,7 +12,6 @@ import {
   computeTargetTiltDeg,
   stepSpring,
 } from './mobileMath';
-import { createSwarmEngine } from './swarmEngine';
 import { collectScrambleNodes, scrambleText } from './asciiScramble';
 
 const ZONE_IDS = ['entry', 'featured', 'community', 'research', 'projects', 'discovery'];
@@ -25,24 +24,14 @@ const ZONE_DOM_IDS = [
   'zone-mobile-discovery',
 ];
 
-const PART_SELECTORS = [
-  { selector: '.glass-panel', type: 'panel', priority: 1 },
-  { selector: '.glass-card', type: 'card', priority: 2 },
-  { selector: 'h1, h2', type: 'heading', priority: 3 },
-  { selector: 'form', type: 'form', priority: 4 },
-  { selector: 'button', type: 'button', priority: 5 },
-  { selector: 'a[href]', type: 'link', priority: 6 },
-];
+const CARD_SELECTOR = '.glass-panel, .glass-card';
 
-const MAX_PARTS_PER_ZONE = 18;
-
-function isNearlyDuplicateRect(a, b) {
-  return (
-    Math.abs(a.x - b.x) < 12 &&
-    Math.abs(a.y - b.y) < 12 &&
-    Math.abs(a.w - b.w) < 14 &&
-    Math.abs(a.h - b.h) < 14
-  );
+// Smooth cubic overshoot for crisp diagonal snap-in without bouncy wobble
+function easeOutSnap(t) {
+  const c = clamp(t, 0, 1);
+  const c1 = 1.18;
+  const c3 = c1 + 1;
+  return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2);
 }
 
 /**
@@ -61,21 +50,16 @@ function triggerMicroHaptic(lastHapticRef) {
 }
 
 /**
- * MobileSwarmExperience
+ * MobileSwarmExperience (Zero-Canvas GPU-Composited Edition)
  *
- * Replaces the missing desktop WebGL 3D facility on mobile with a high-craft
- * HTML5 Canvas 2D + modern Chrome Web APIs experience:
- *   - The entire page tilts backwards smoothly in true 3D perspective as you scroll down
- *   - A receding 3D drafting blueprint grid tilts behind the page in lockstep
- *   - An autonomous swarm of crisp UI cursors drafts wireframes, places corner anchor
- *     handles, sweeps laser scanlines, and constructs every website component on scroll
- *
- * Uses modern Chrome/Chromium Web APIs with graceful fallbacks:
- *   - Scroll-Driven Animations API (ScrollTimeline + Element.animate) for compositor rail
- *   - visualViewport API for dynamic mobile address-bar / keyboard height accuracy
- *   - ResizeObserver & MutationObserver for zero-lag layout quad resynchronization
- *   - Vibration API for subtle haptic lock ticks on Android Chrome
- *   - matchMedia(prefers-reduced-motion) for accessibility
+ * High-performance mobile replacement for the desktop WebGL 3D facility:
+ *   - The entire page and receding 3D drafting grid tilt backwards on the GPU compositor
+ *   - Every card starts as a glowing corner dot and explodes diagonally across into full view
+ *     with asymmetric whip-stretch scaling (top-left <-> top-right alternating origins)
+ *   - Card text streams processing ASCII codes before locking cleanly into readable copy
+ *   - Uses modern Chrome Web APIs with graceful fallbacks:
+ *       Scroll-Driven Animations API (ScrollTimeline), visualViewport, ResizeObserver,
+ *       MutationObserver, Vibration API, and prefers-reduced-motion
  */
 export default function MobileSwarmExperience({
   scrollProgressRef,
@@ -84,8 +68,6 @@ export default function MobileSwarmExperience({
   renderZones,
 }) {
   const spacerRef = useRef(null);
-  const bgCanvasRef = useRef(null);
-  const fgCanvasRef = useRef(null);
   const stageRef = useRef(null);
   const planeRef = useRef(null);
   const stripRef = useRef(null);
@@ -135,17 +117,10 @@ export default function MobileSwarmExperience({
   useEffect(() => {
     const strip = stripRef.current;
     const spacer = spacerRef.current;
-    const bgCanvas = bgCanvasRef.current;
-    const fgCanvas = fgCanvasRef.current;
     const plane = planeRef.current;
     const topRailFill = topRailFillRef.current;
-    if (!strip || !spacer || !bgCanvas || !fgCanvas || !plane) return;
+    if (!strip || !spacer || !plane) return;
 
-    const bgCtx = bgCanvas.getContext('2d', { alpha: true });
-    const fgCtx = fgCanvas.getContext('2d', { alpha: true });
-    if (!bgCtx || !fgCtx) return;
-
-    const engine = createSwarmEngine(16);
     const mqReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let reducedMotion = mqReduced.matches;
     const onReducedChange = (e) => {
@@ -178,76 +153,53 @@ export default function MobileSwarmExperience({
       }
     }
 
-    // Viewport dimensions (synced via visualViewport API for Chrome mobile chrome)
-    let vpW = window.innerWidth;
     let vpH = window.visualViewport?.height || window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    const resizeCanvases = () => {
-      vpW = window.visualViewport?.width || window.innerWidth;
-      vpH = window.visualViewport?.height || window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      [bgCanvas, fgCanvas].forEach((cv) => {
-        cv.width = Math.round(vpW * dpr);
-        cv.height = Math.round(vpH * dpr);
-        cv.style.width = `${vpW}px`;
-        cv.style.height = `${vpH}px`;
-      });
-
-      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    resizeCanvases();
-
-    // Runtime state (zero React re-renders!)
     let docHeight = Math.max(strip.scrollHeight, vpH * 2);
     let zones = [];
-    let parts = [];
+    let cards = [];
     const lockedZones = new Set([0]);
     let isInputFocused = false;
 
-    const resetPartInlineStyles = (el) => {
+    const resetCardStyles = (el) => {
       if (!el) return;
       el.style.opacity = '';
-      el.style.clipPath = '';
       el.style.transform = '';
+      el.style.transformOrigin = '';
       el.style.willChange = '';
+      el.style.borderRadius = '';
     };
 
-    const restorePartText = (part) => {
-      if (!part?.textNodes || part.textRestored) return;
-      for (let t = 0; t < part.textNodes.length; t++) {
-        const entry = part.textNodes[t];
+    const restoreCardText = (card) => {
+      if (!card?.textNodes || card.textRestored) return;
+      for (let t = 0; t < card.textNodes.length; t++) {
+        const entry = card.textNodes[t];
         if (entry.node.nodeValue !== entry.original) {
           entry.node.nodeValue = entry.original;
         }
       }
-      part.textRestored = true;
+      card.textRestored = true;
     };
 
     const restoreAllText = () => {
-      for (let i = 0; i < parts.length; i++) {
-        restorePartText(parts[i]);
+      for (let i = 0; i < cards.length; i++) {
+        restoreCardText(cards[i]);
       }
     };
 
-    // Measure untransformed document coordinates for all zones & constructible components
+    // Measure untransformed document coordinates for all zones & card shells
     const measureLayout = () => {
-      // Restore originals before re-collecting so scrambled strings never become "original"
       restoreAllText();
-
+      vpH = window.visualViewport?.height || window.innerHeight;
       docHeight = Math.max(strip.scrollHeight + 80, vpH * 1.5);
       spacer.style.height = `${docHeight}px`;
 
       const prevProgressByEl = new WeakMap();
-      for (let i = 0; i < parts.length; i++) {
-        prevProgressByEl.set(parts[i].el, parts[i].progress);
+      for (let i = 0; i < cards.length; i++) {
+        prevProgressByEl.set(cards[i].el, cards[i].progress);
       }
 
       const nextZones = [];
-      const nextParts = [];
+      const nextCards = [];
       const zoneNodes = strip.querySelectorAll('[data-swarm-zone]');
 
       zoneNodes.forEach((zoneEl, idx) => {
@@ -262,81 +214,59 @@ export default function MobileSwarmExperience({
           progress: idx === 0 ? 0.1 : 0,
         });
 
-        const foundForZone = [];
-        const seenEls = new Set();
+        const matches = zoneEl.querySelectorAll(CARD_SELECTOR);
+        const zoneCards = [];
 
-        for (let s = 0; s < PART_SELECTORS.length; s++) {
-          const { selector, type } = PART_SELECTORS[s];
-          const matches = zoneEl.querySelectorAll(selector);
-          for (let m = 0; m < matches.length; m++) {
-            if (foundForZone.length >= MAX_PARTS_PER_ZONE) break;
-            const el = matches[m];
-            if (seenEls.has(el)) continue;
+        for (let m = 0; m < matches.length; m++) {
+          const el = matches[m];
+          const rect = measureOffsetRelativeTo(el, strip);
+          if (!rect || rect.w < 48 || rect.h < 32) continue;
 
-            // Skip invisible or tiny utility icons
-            const rect = measureOffsetRelativeTo(el, strip);
-            if (!rect || rect.w < 36 || rect.h < 22) continue;
-
-            // Skip links that live inside a card if they're tiny inline duplicates
-            if (type === 'link' && rect.w < 96 && rect.h < 28) continue;
-
-            // Deduplicate overlapping quads so blueprint strokes never double-up
-            const dup = foundForZone.some((existing) => isNearlyDuplicateRect(existing.rect, rect));
-            if (dup) continue;
-
-            seenEls.add(el);
-            const prevP = prevProgressByEl.get(el);
-            foundForZone.push({
-              el,
-              type,
-              zoneIndex,
-              rect,
-              progress: typeof prevP === 'number' ? prevP : zoneIndex === 0 ? 0.08 : 0,
-              appliedBucket: -1,
-              wasLocked: typeof prevP === 'number' ? prevP >= 0.85 : false,
-              lockFlash: 0,
-              justLocked: false,
-              textNodes: [],
-              textRestored: true,
-            });
-          }
+          const isOuterPanel = el.classList.contains('glass-panel');
+          const prevP = prevProgressByEl.get(el);
+          zoneCards.push({
+            el,
+            isOuterPanel,
+            zoneIndex,
+            cardOrder: m,
+            originCorner: m % 2 === 0 ? '0% 0%' : '100% 0%',
+            leadX: m % 2 === 0,
+            rect,
+            progress: typeof prevP === 'number' ? prevP : zoneIndex === 0 ? 0.08 : 0,
+            appliedBucket: -1,
+            textNodes: [],
+            textRestored: true,
+          });
         }
 
-        // Assign every leaf text node to its INNERMOST enclosing card/panel so
-        // ASCII processing codes decode in exact sync with each card's own progress.
-        const claimedTextNodes = new Set();
-        const textOwners = foundForZone
-          .filter((p) => p.type === 'card' || p.type === 'panel')
-          .sort((a, b) => a.rect.w * a.rect.h - b.rect.w * b.rect.h);
-
-        for (let o = 0; o < textOwners.length; o++) {
-          const owner = textOwners[o];
-          const candidates = collectScrambleNodes(owner.el, 48);
+        // Assign each leaf text node to its INNERMOST card so text decodes right when its card opens
+        const claimed = new Set();
+        const owners = [...zoneCards].sort((a, b) => a.rect.w * a.rect.h - b.rect.w * b.rect.h);
+        for (let o = 0; o < owners.length; o++) {
+          const owner = owners[o];
+          const nodes = collectScrambleNodes(owner.el, 40);
           const unique = [];
-          for (let c = 0; c < candidates.length; c++) {
-            if (claimedTextNodes.has(candidates[c].node)) continue;
-            claimedTextNodes.add(candidates[c].node);
-            unique.push(candidates[c]);
+          for (let n = 0; n < nodes.length; n++) {
+            if (claimed.has(nodes[n].node)) continue;
+            claimed.add(nodes[n].node);
+            unique.push(nodes[n]);
           }
           owner.textNodes = unique;
         }
 
-        // Order top-to-bottom so the cursor swarm constructs naturally downward
-        foundForZone.sort((a, b) => a.rect.y - b.rect.y || a.rect.x - b.rect.x);
-        nextParts.push(...foundForZone);
+        nextCards.push(...zoneCards);
       });
 
       zones = nextZones;
-      parts = nextParts;
+      cards = nextCards;
     };
 
     measureLayout();
 
-    // Debounced re-measure for dynamic content (e.g. Research tab switches, form state)
-    // Hysteresis prevents ResizeObserver feedback loops from proportional ASCII glyphs.
+    // Hysteresis prevents ResizeObserver feedback loops from proportional ASCII glyphs
     let measureRaf = 0;
     let lastMeasuredHeight = strip.scrollHeight;
-    let lastMeasuredWidth = vpW;
+    let lastMeasuredWidth = window.visualViewport?.width || window.innerWidth;
     const scheduleMeasure = (force = false) => {
       if (measureRaf) return;
       measureRaf = requestAnimationFrame(() => {
@@ -352,7 +282,6 @@ export default function MobileSwarmExperience({
         }
         lastMeasuredWidth = curW;
         lastMeasuredHeight = curH;
-        resizeCanvases();
         measureLayout();
       });
     };
@@ -360,12 +289,9 @@ export default function MobileSwarmExperience({
     const resizeObserver = new ResizeObserver(() => scheduleMeasure(false));
     resizeObserver.observe(strip);
 
-    const mutationObserver = new MutationObserver(() => {
-      scheduleMeasure(true);
-    });
+    const mutationObserver = new MutationObserver(() => scheduleMeasure(true));
     mutationObserver.observe(strip, { childList: true, subtree: true });
 
-    // Form focus flattening (great mobile keyboard ergonomics)
     const onFocusIn = (e) => {
       const tag = e.target?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
@@ -378,71 +304,76 @@ export default function MobileSwarmExperience({
     strip.addEventListener('focusin', onFocusIn);
     strip.addEventListener('focusout', onFocusOut);
 
-    // visualViewport listeners for Chrome mobile address bar collapse/expand
     const vv = window.visualViewport;
     const handleViewportResize = () => scheduleMeasure(true);
-    if (vv) {
-      vv.addEventListener('resize', handleViewportResize);
-    }
+    if (vv) vv.addEventListener('resize', handleViewportResize);
     window.addEventListener('resize', handleViewportResize, { passive: true });
     window.addEventListener('orientationchange', handleViewportResize, { passive: true });
 
-    // Track scroll velocity & critically-damped smooth springs
+    // GPU-only dot -> diagonal corner stretch-explode transform
+    const applyCardTransform = (card, p, forceFlat) => {
+      if (forceFlat || reducedMotion) {
+        if (card.appliedBucket !== 999) {
+          card.appliedBucket = 999;
+          resetCardStyles(card.el);
+        }
+        return;
+      }
+
+      const bucket = p >= 0.96 ? 100 : p <= 0.01 ? 0 : Math.round(p * 100);
+      if (card.appliedBucket === bucket) return;
+      card.appliedBucket = bucket;
+
+      if (bucket >= 100) {
+        resetCardStyles(card.el);
+        return;
+      }
+
+      card.el.style.transformOrigin = card.originCorner;
+      card.el.style.willChange = 'transform, opacity';
+
+      if (bucket <= 0) {
+        // Starts collapsed as a tiny dot at its origin corner
+        card.el.style.opacity = '0';
+        card.el.style.transform = 'scale3d(0.03, 0.03, 1)';
+        card.el.style.borderRadius = '999px';
+        return;
+      }
+
+      // Asymmetric diagonal stretch-explode: one axis shoots fast while the other
+      // snaps slightly behind, creating a sharp corner-to-corner explosion into view!
+      const fastT = clamp((p - 0.02) / 0.56, 0, 1);
+      const trailT = clamp((p - 0.09) / 0.66, 0, 1);
+      const fastScale = lerp(0.03, 1, easeOutCubic(fastT));
+      const trailScale = lerp(0.03, 1, easeOutSnap(trailT));
+
+      const sx = card.leadX ? fastScale : trailScale;
+      const sy = card.leadX ? trailScale : fastScale;
+
+      // Tiny dynamic radius morph from dot -> crisp rounded card
+      const radiusPx = lerp(48, card.isOuterPanel ? 16 : 12, easeOutCubic(clamp(p / 0.42, 0, 1)));
+      const opacity = clamp(p / 0.22, 0, 1);
+
+      card.el.style.opacity = opacity.toFixed(3);
+      card.el.style.transform = `scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1)`;
+      card.el.style.borderRadius = `${radiusPx.toFixed(1)}px`;
+    };
+
+    // Runtime scroll & spring state
     let lastScrollY = window.scrollY || 0;
     let smoothedScrollY = lastScrollY;
     let smoothedScrollVel = 0;
     let scrollVelocity = 0;
     let currentTiltDeg = 0;
     let currentTiltVel = 0;
+    let lastAppliedTilt = -1;
+    let lastAppliedScroll = -1;
     let introTime = 0;
     let lastHudUpdate = 0;
     let lastAsciiTime = 0;
     let asciiTick = 0;
     let lastTime = performance.now();
     let rafId = 0;
-
-    // Apply GPU-friendly DOM materialization to each part (quantized to prevent style thrashing)
-    const applyPartDomStyle = (part, p, forceFlat) => {
-      if (forceFlat || reducedMotion) {
-        if (part.appliedBucket !== 999) {
-          part.appliedBucket = 999;
-          resetPartInlineStyles(part.el);
-        }
-        return;
-      }
-
-      const bucket = p >= 0.86 ? 100 : p <= 0.03 ? 0 : Math.round(p * 50) * 2;
-      if (part.appliedBucket === bucket) return;
-      part.appliedBucket = bucket;
-
-      if (bucket >= 100) {
-        resetPartInlineStyles(part.el);
-        return;
-      }
-
-      if (bucket <= 0) {
-        part.el.style.opacity = '0';
-        part.el.style.clipPath = 'inset(0 0 100% 0)';
-        part.el.style.transform = 'translate3d(0, 10px, 0) scale(0.975)';
-        part.el.style.willChange = 'opacity, clip-path, transform';
-        return;
-      }
-
-      const reveal = easeOutCubic(clamp((p - 0.08) / 0.72, 0, 1));
-      const remPct = ((1 - reveal) * 100).toFixed(1);
-      const op = clamp((p - 0.04) / 0.50, 0, 1).toFixed(3);
-      const ty = ((1 - reveal) * 10).toFixed(2);
-      const sc = lerp(0.978, 1, reveal).toFixed(4);
-
-      part.el.style.opacity = op;
-      if (part.type === 'heading' || part.type === 'button' || part.type === 'link') {
-        part.el.style.clipPath = `inset(0 ${remPct}% 0 0)`;
-      } else {
-        part.el.style.clipPath = `inset(0 0 ${remPct}% 0)`;
-      }
-      part.el.style.transform = `translate3d(0, ${ty}px, 0) scale(${sc})`;
-      part.el.style.willChange = 'opacity, clip-path, transform';
-    };
 
     const tick = (now) => {
       rafId = requestAnimationFrame(tick);
@@ -451,30 +382,27 @@ export default function MobileSwarmExperience({
       lastTime = now;
       introTime += dt;
 
-      // Read native scroll position
       const rawScrollY = window.scrollY || document.documentElement.scrollTop || 0;
       const maxScroll = Math.max(1, docHeight - vpH);
       const scrollProgress = clamp(rawScrollY / maxScroll, 0, 1);
 
-      // Update shared scrollProgressRef for any sibling components
       if (scrollProgressRef) {
         scrollProgressRef.current = scrollProgress;
       }
 
-      // Compute refined velocity & critically-damped scroll/tilt springs
+      // Silky critically-damped springs for scroll position & backward 3D tilt
       const instVel = (rawScrollY - lastScrollY) / Math.max(0.008, dt);
       lastScrollY = rawScrollY;
       scrollVelocity = lerp(scrollVelocity, instVel, 1 - Math.exp(-5.5 * dt));
 
-      const scrollSpring = stepSpring(smoothedScrollY, smoothedScrollVel, rawScrollY, 18, dt);
-      smoothedScrollY = scrollSpring.value;
-      smoothedScrollVel = scrollSpring.velocity;
+      const sSpring = stepSpring(smoothedScrollY, smoothedScrollVel, rawScrollY, 18, dt);
+      smoothedScrollY = sSpring.value;
+      smoothedScrollVel = sSpring.velocity;
       if (Math.abs(smoothedScrollY - rawScrollY) < 0.2 && Math.abs(smoothedScrollVel) < 4) {
         smoothedScrollY = rawScrollY;
         smoothedScrollVel = 0;
       }
 
-      // Compute deeper 3D backward tilt angle with silky settling
       const flat = isFlatModeRef.current || reducedMotion;
       const targetTiltDeg = computeTargetTiltDeg(
         scrollProgress,
@@ -482,38 +410,42 @@ export default function MobileSwarmExperience({
         flat,
         isInputFocused
       );
-      const tiltSpring = stepSpring(currentTiltDeg, currentTiltVel, targetTiltDeg, 5.2, dt);
-      currentTiltDeg = Math.max(0, tiltSpring.value);
-      currentTiltVel = tiltSpring.velocity;
+      const tSpring = stepSpring(currentTiltDeg, currentTiltVel, targetTiltDeg, 5.2, dt);
+      currentTiltDeg = Math.max(0, tSpring.value);
+      currentTiltVel = tSpring.velocity;
       if (flat && currentTiltDeg < 0.04) {
         currentTiltDeg = 0;
         currentTiltVel = 0;
       }
 
-      const tiltRad = (currentTiltDeg * Math.PI) / 180;
+      // Only write plane/strip transforms when changed (zero idle style recalcs)
+      const qTilt = Math.round(currentTiltDeg * 100) / 100;
+      if (qTilt !== lastAppliedTilt) {
+        lastAppliedTilt = qTilt;
+        plane.style.transform = qTilt > 0.01 ? `rotateX(${qTilt.toFixed(2)}deg)` : 'none';
+      }
 
-      // Apply exact 3D tilt + vertical scroll translation to the DOM plane & strip
-      plane.style.transform =
-        currentTiltDeg > 0.01 ? `rotateX(${currentTiltDeg.toFixed(3)}deg)` : 'none';
-      strip.style.transform = `translate3d(0, ${(-smoothedScrollY).toFixed(2)}px, 0)`;
+      const qScroll = Math.round(smoothedScrollY * 10) / 10;
+      if (qScroll !== lastAppliedScroll) {
+        lastAppliedScroll = qScroll;
+        strip.style.transform = `translate3d(0, ${(-qScroll).toFixed(1)}px, 0)`;
+      }
 
-      // Fallback progress rail update if Chrome ScrollTimeline is unavailable
       if (topRailFill && !hasNativeScrollTimelineRef.current) {
         topRailFill.style.transform = `scaleX(${scrollProgress.toFixed(4)})`;
       }
 
-      // Zone 1 crisp live arrival assembly & ASCII decode (~1.35s)
-      const introProgress = reducedMotion ? 1 : clamp(0.06 + (introTime / 1.35) * 0.94, 0, 1);
+      // Fast Zone 1 arrival explosion (~1.05s) so hero starts as a dot & snaps open immediately
+      const introProgress = reducedMotion ? 1 : clamp(0.04 + (introTime / 1.05) * 0.96, 0, 1);
       const nearBottomBoost = rawScrollY >= maxScroll - 48;
 
-      // Advance ASCII processing tick at ~24fps for smooth, legible terminal decoding
-      const shouldStepAscii = now - lastAsciiTime >= 42;
+      // Throttle ASCII text decode to ~18fps for crisp, low-overhead terminal feel
+      const shouldStepAscii = now - lastAsciiTime >= 55;
       if (shouldStepAscii) {
         lastAsciiTime = now;
         asciiTick += 1;
       }
 
-      // Compute per-part scroll-driven construction progress
       let activeZone = 0;
       let activeZoneDist = Infinity;
       const focusDocY = smoothedScrollY + vpH * 0.44;
@@ -528,87 +460,74 @@ export default function MobileSwarmExperience({
           activeZone = zone.index;
         }
         const zStart = smoothedScrollY + vpH * 0.96;
-        const zEnd = smoothedScrollY + vpH * 0.45;
+        const zEnd = smoothedScrollY + vpH * 0.48;
         let zp = clamp((zStart - zone.rect.y) / Math.max(120, zStart - zEnd), 0, 1);
         if (zone.index === 0) zp = Math.max(zp, introProgress);
         if (nearBottomBoost && zone.index >= zones.length - 1) zp = 1;
         zone.progress = zp;
 
-        if (zp >= 0.92 && !lockedZones.has(zone.index)) {
+        if (zp >= 0.94 && !lockedZones.has(zone.index)) {
           lockedZones.add(zone.index);
           triggerMicroHaptic(lastHapticRef);
-        } else if (zp < 0.35 && lockedZones.has(zone.index) && zone.index !== 0) {
+        } else if (zp < 0.30 && lockedZones.has(zone.index) && zone.index !== 0) {
           lockedZones.delete(zone.index);
         }
       }
 
-      for (let i = 0; i < parts.length; i++) {
-        const part = parts[i];
-        const topInVp = part.rect.y - smoothedScrollY;
+      for (let i = 0; i < cards.length; i++) {
+        const card = cards[i];
+        const topInVp = card.rect.y - smoothedScrollY;
 
-        // Starts drafting as component enters bottom 97% of viewport;
-        // 100% locked & crystal-sharp by the time it reaches 56% viewport height!
-        const startLine = vpH * 0.97;
+        // Starts exploding from a corner dot near bottom of screen;
+        // fully snapped & crisp before reaching the reading center!
+        const startLine = vpH * 0.96;
         const endLine = vpH * 0.56;
         let p = clamp((startLine - topInVp) / Math.max(90, startLine - endLine), 0, 1);
 
-        if (part.zoneIndex === 0) {
-          // Stagger Hero elements smoothly during initial arrival
-          const stagger = Math.min(0.32, (part.rect.y / Math.max(1, vpH)) * 0.32);
-          const heroP = clamp((introProgress - stagger * 0.65) / (1 - stagger * 0.65), 0, 1);
+        if (card.zoneIndex === 0) {
+          const stagger = Math.min(0.28, card.cardOrder * 0.14);
+          const heroP = clamp((introProgress - stagger) / (1 - stagger), 0, 1);
           p = Math.max(p, heroP);
         }
 
-        if (nearBottomBoost && part.zoneIndex >= zones.length - 1) {
+        if (nearBottomBoost && card.zoneIndex >= zones.length - 1) {
           p = 1;
         }
 
         if (reducedMotion || flat) {
-          // In explicit 2D flat mode we still keep components visible & crisp
-          if (flat) p = Math.max(p, 1);
+          p = 1;
         }
 
-        part.progress = p;
-        part.lockFlash = Math.max(0, (part.lockFlash || 0) - dt * 2.2);
+        card.progress = p;
 
-        if (p >= 0.85 && !part.wasLocked) {
-          part.wasLocked = true;
-          part.justLocked = true;
-          part.lockFlash = 1.0;
-        } else if (p < 0.60 && part.wasLocked) {
-          part.wasLocked = false;
-        }
-
-        if (part.zoneIndex === activeZone) {
+        if (card.zoneIndex === activeZone) {
           visibleBuildSum += p;
           visibleBuildCount += 1;
         }
 
-        applyPartDomStyle(part, p, isFlatModeRef.current);
+        applyCardTransform(card, p, isFlatModeRef.current);
 
-        // Live processing ASCII codes decoding smoothly across card text nodes
-        if (part.textNodes && part.textNodes.length > 0) {
+        // Processing ASCII decode while the card expands (stops & restores verbatim at >= 0.92)
+        if (card.textNodes.length > 0) {
           const isNearViewport =
-            part.rect.y + part.rect.h >= smoothedScrollY - 220 &&
-            part.rect.y <= smoothedScrollY + vpH + 340;
-          if (flat || reducedMotion || p >= 0.90 || !isNearViewport) {
-            restorePartText(part);
-          } else if (shouldStepAscii) {
-            // Delay slight fraction so ASCII streams while card is visible & sweeping open
-            const textP = clamp((p - 0.04) / 0.86, 0, 0.899);
-            for (let t = 0; t < part.textNodes.length; t++) {
-              const entry = part.textNodes[t];
+            card.rect.y + card.rect.h >= smoothedScrollY - 120 &&
+            card.rect.y <= smoothedScrollY + vpH + 180;
+          if (flat || reducedMotion || p >= 0.92 || !isNearViewport) {
+            restoreCardText(card);
+          } else if (p > 0.16 && shouldStepAscii) {
+            const textP = clamp((p - 0.16) / 0.76, 0, 0.899);
+            for (let t = 0; t < card.textNodes.length; t++) {
+              const entry = card.textNodes[t];
               const scrambled = scrambleText(entry.original, textP, asciiTick, entry.seed);
               if (entry.node.nodeValue !== scrambled) {
                 entry.node.nodeValue = scrambled;
               }
             }
-            part.textRestored = false;
+            card.textRestored = false;
           }
         }
       }
 
-      // Notify parent when active zone changes (syncs HUDNavbar & BDX-01 companion)
       if (activeZone !== activeZoneIdxRef.current) {
         activeZoneIdxRef.current = activeZone;
         const id = ZONE_IDS[activeZone] || 'entry';
@@ -622,8 +541,7 @@ export default function MobileSwarmExperience({
         }
       }
 
-      // Update tiny DOM telemetry pill (throttled ~10fps to keep GC zero)
-      if (now - lastHudUpdate > 95) {
+      if (now - lastHudUpdate > 100) {
         lastHudUpdate = now;
         if (tiltHudRef.current) {
           tiltHudRef.current.textContent = `${Math.round(currentTiltDeg)}°`;
@@ -639,33 +557,6 @@ export default function MobileSwarmExperience({
           buildHudRef.current.textContent = `${pct}%`;
         }
       }
-
-      // Draw BOTH synchronized Canvas 2D passes (floor grid UNDER DOM, swarm/wireframes OVER DOM)
-      const timeSec = now / 1000;
-      engine.renderBackdrop({
-        ctx: bgCtx,
-        vpW,
-        vpH,
-        scrollY: smoothedScrollY,
-        tiltRad,
-        docHeight,
-      });
-
-      engine.renderForeground({
-        ctx: fgCtx,
-        vpW,
-        vpH,
-        scrollY: smoothedScrollY,
-        scrollProgress,
-        scrollVelocity,
-        tiltRad,
-        dt,
-        time: timeSec,
-        parts,
-        zones,
-        reducedMotion,
-        isFlatMode: isFlatModeRef.current,
-      });
     };
 
     rafId = requestAnimationFrame(tick);
@@ -686,16 +577,16 @@ export default function MobileSwarmExperience({
           scrollTimelineAnim.cancel();
         } catch {}
       }
-      parts.forEach((p) => {
-        resetPartInlineStyles(p.el);
-        restorePartText(p);
+      cards.forEach((c) => {
+        resetCardStyles(c.el);
+        restoreCardText(c);
       });
     };
   }, [scrollProgressRef]);
 
   return (
     <div className="relative w-full">
-      {/* 1. Native-height invisible scroll spacer driving real mobile inertia scroll */}
+      {/* 1. Native-height scroll spacer driving real mobile inertia scroll */}
       <div
         ref={spacerRef}
         aria-hidden="true"
@@ -703,26 +594,19 @@ export default function MobileSwarmExperience({
         style={{ minHeight: '500vh' }}
       />
 
-      {/* 2. Ultra-thin top scroll-driven construction progress rail (Chrome ScrollTimeline API) */}
+      {/* 2. Ultra-thin top scroll-driven progress rail (Chrome ScrollTimeline API) */}
       <div
         className="fixed top-0 left-0 right-0 h-[2px] z-[60] pointer-events-none bg-white/[0.06]"
         aria-hidden="true"
       >
         <div
           ref={topRailFillRef}
-          className="h-full w-full origin-left bg-gradient-to-r from-[#A2B29F] via-white to-[#BAE6FD] shadow-[0_0_8px_rgba(186,230,253,0.7)]"
+          className="h-full w-full origin-left bg-gradient-to-r from-[#A2B29F] via-white to-[#BAE6FD]"
           style={{ transform: 'scaleX(0)' }}
         />
       </div>
 
-      {/* 3. Background Canvas 2D: receding 3D drafting grid & vanishing horizon */}
-      <canvas
-        ref={bgCanvasRef}
-        aria-hidden="true"
-        className="fixed inset-0 z-0 pointer-events-none"
-      />
-
-      {/* 4. Fixed 3D Perspective Stage holding the tilted scrolling page plane */}
+      {/* 3. Fixed 3D Perspective Stage holding the tilted scrolling page plane & CSS blueprint grid */}
       <div
         ref={stageRef}
         className="fixed inset-0 z-10 overflow-hidden pointer-events-none"
@@ -739,6 +623,12 @@ export default function MobileSwarmExperience({
             transformStyle: 'preserve-3d',
           }}
         >
+          {/* Pure GPU-composited receding grid tilting in 3D lockstep behind cards (zero Canvas cost) */}
+          <div
+            aria-hidden="true"
+            className="absolute -inset-x-24 -inset-y-[160vh] bg-facility-grid opacity-45 pointer-events-none"
+          />
+
           <div
             ref={stripRef}
             className="relative w-full flex flex-col gap-12 px-2 pt-2 pb-36 will-change-transform pointer-events-auto"
@@ -751,14 +641,7 @@ export default function MobileSwarmExperience({
         </div>
       </div>
 
-      {/* 5. Foreground Canvas 2D: wireframe drafting boxes, corner handles, ripples & cursor swarm */}
-      <canvas
-        ref={fgCanvasRef}
-        aria-hidden="true"
-        className="fixed inset-0 z-20 pointer-events-none"
-      />
-
-      {/* 6. Minimal bottom-left telemetry pill & 3D/2D toggle (keeps right corner free for BDX-01) */}
+      {/* 4. Minimal bottom-left telemetry pill & 3D/2D toggle (keeps right corner free for BDX-01) */}
       <div className="fixed bottom-5 left-4 z-40 pointer-events-auto select-none">
         <button
           type="button"
