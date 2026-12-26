@@ -13,10 +13,10 @@
  *   and brings the BOTTOM of the plane slightly forward (+Z, closer).
  */
 
-export const PERSPECTIVE_PX = 820;
+export const PERSPECTIVE_PX = 680;
 export const ORIGIN_Y_RATIO = 0.42;
-export const MAX_SCROLL_TILT_DEG = 26;
-export const MAX_VELOCITY_KICK_DEG = 8;
+export const MAX_SCROLL_TILT_DEG = 34;
+export const MAX_VELOCITY_KICK_DEG = 10;
 
 export function clamp(v, min, max) {
   return v < min ? min : v > max ? max : v;
@@ -231,13 +231,13 @@ export function computeTargetTiltDeg(scrollProgress, scrollVelocityPxPerSec, isF
 
   // Starts completely flat at the top hero (0°), then leans gracefully backwards
   // into a deeper 3D drafting monolith as you scroll down the library page.
-  const baseCurve = smoothstep(0.0, 0.24, scrollProgress);
-  const deepLean = smoothstep(0.24, 1.0, scrollProgress) * 7.5;
-  const baseTilt = baseCurve * (MAX_SCROLL_TILT_DEG - 7.5) + deepLean;
+  const baseCurve = smoothstep(0.0, 0.22, scrollProgress);
+  const deepLean = smoothstep(0.22, 1.0, scrollProgress) * 9.5;
+  const baseTilt = baseCurve * (MAX_SCROLL_TILT_DEG - 9.5) + deepLean;
 
   // Gentle velocity-reactive lean kick when scrolling quickly
-  const velNorm = clamp(scrollVelocityPxPerSec / 1900, -0.5, 1.0);
+  const velNorm = clamp(scrollVelocityPxPerSec / 1800, -0.45, 1.0);
   const velKick = velNorm * MAX_VELOCITY_KICK_DEG;
 
-  return clamp(baseTilt + velKick, 0, 34);
+  return clamp(baseTilt + velKick, 0, 42);
 }

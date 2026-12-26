@@ -2,6 +2,7 @@ import { Archivo, Inter } from 'next/font/google';
 import './globals.css';
 import GlobalNavShell from '@/components/ui/GlobalNavShell';
 import GlobalFooterShell from '@/components/ui/GlobalFooterShell';
+import GlobalCardStackShell from '@/components/mobile/GlobalCardStackShell';
 import ContentProvider from '@/components/providers/ContentProvider';
 import { getAllPublicCollections } from '@/lib/supabase/contentRepository';
 import {
@@ -142,6 +143,7 @@ export default async function RootLayout({ children }) {
           </a>
           <GlobalNavShell />
           {children}
+          <GlobalCardStackShell />
           <GlobalFooterShell />
         </ContentProvider>
       </body>

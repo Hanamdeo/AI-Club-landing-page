@@ -70,6 +70,7 @@ export default function MobileSwarmExperience({
   const spacerRef = useRef(null);
   const stageRef = useRef(null);
   const planeRef = useRef(null);
+  const gridRef = useRef(null);
   const stripRef = useRef(null);
   const topRailFillRef = useRef(null);
   const tiltHudRef = useRef(null);
@@ -118,6 +119,7 @@ export default function MobileSwarmExperience({
     const strip = stripRef.current;
     const spacer = spacerRef.current;
     const plane = planeRef.current;
+    const grid = gridRef.current;
     const topRailFill = topRailFillRef.current;
     if (!strip || !spacer || !plane) return;
 
@@ -160,13 +162,20 @@ export default function MobileSwarmExperience({
     const lockedZones = new Set([0]);
     let isInputFocused = false;
 
+    const resetZoneStyles = (el) => {
+      if (!el) return;
+      el.style.transform = '';
+      el.style.opacity = '';
+      el.style.willChange = '';
+      el.style.transformOrigin = '';
+    };
+
     const resetCardStyles = (el) => {
       if (!el) return;
       el.style.opacity = '';
       el.style.transform = '';
       el.style.transformOrigin = '';
       el.style.willChange = '';
-      el.style.borderRadius = '';
     };
 
     const restoreCardText = (card) => {
@@ -190,7 +199,7 @@ export default function MobileSwarmExperience({
     const measureLayout = () => {
       restoreAllText();
       vpH = window.visualViewport?.height || window.innerHeight;
-      docHeight = Math.max(strip.scrollHeight + 80, vpH * 1.5);
+      docHeight = Math.max(strip.scrollHeight + 120, vpH * 1.5);
       spacer.style.height = `${docHeight}px`;
 
       const prevProgressByEl = new WeakMap();
@@ -206,12 +215,26 @@ export default function MobileSwarmExperience({
         const zRect = measureOffsetRelativeTo(zoneEl, strip);
         if (!zRect) return;
         const zoneIndex = Number(zoneEl.getAttribute('data-zone-index') ?? idx);
+
+        // Pin short zones cleanly beneath the navbar in a cascading stack;
+        // pin tall zones at their bottom edge so 100% of inner content stays scrollable first.
+        const maxReadableH = vpH - 110;
+        const cascadeOffset = Math.min(zoneIndex, 3) * 10;
+        const pinTop =
+          zRect.h <= maxReadableH ? 78 + cascadeOffset : vpH - zRect.h - 24;
+
+        // Monotonic z-index so incoming cards slide cleanly OVER pinned previous cards
+        zoneEl.style.position = 'relative';
+        zoneEl.style.zIndex = String(10 + zoneIndex);
+
         nextZones.push({
           el: zoneEl,
           index: zoneIndex,
           id: ZONE_IDS[zoneIndex] || 'entry',
           rect: zRect,
+          pinTop,
           progress: idx === 0 ? 0.1 : 0,
+          lastStackKey: '',
         });
 
         const matches = zoneEl.querySelectorAll(CARD_SELECTOR);
@@ -239,12 +262,12 @@ export default function MobileSwarmExperience({
           });
         }
 
-        // Assign each leaf text node to its INNERMOST card so text decodes right when its card opens
+        // Assign each leaf text node to its INNERMOST card (capped to key nodes for 60/120fps)
         const claimed = new Set();
         const owners = [...zoneCards].sort((a, b) => a.rect.w * a.rect.h - b.rect.w * b.rect.h);
         for (let o = 0; o < owners.length; o++) {
           const owner = owners[o];
-          const nodes = collectScrambleNodes(owner.el, 40);
+          const nodes = collectScrambleNodes(owner.el, 18);
           const unique = [];
           for (let n = 0; n < nodes.length; n++) {
             if (claimed.has(nodes[n].node)) continue;
@@ -310,7 +333,7 @@ export default function MobileSwarmExperience({
     window.addEventListener('resize', handleViewportResize, { passive: true });
     window.addEventListener('orientationchange', handleViewportResize, { passive: true });
 
-    // GPU-only dot -> diagonal corner stretch-explode transform
+    // Pure GPU compositor-only dot -> diagonal corner stretch-explode (zero paint churn)
     const applyCardTransform = (card, p, forceFlat) => {
       if (forceFlat || reducedMotion) {
         if (card.appliedBucket !== 999) {
@@ -320,7 +343,7 @@ export default function MobileSwarmExperience({
         return;
       }
 
-      const bucket = p >= 0.96 ? 100 : p <= 0.01 ? 0 : Math.round(p * 100);
+      const bucket = p >= 0.98 ? 100 : p <= 0.01 ? 0 : Math.round(p * 100);
       if (card.appliedBucket === bucket) return;
       card.appliedBucket = bucket;
 
@@ -336,27 +359,22 @@ export default function MobileSwarmExperience({
         // Starts collapsed as a tiny dot at its origin corner
         card.el.style.opacity = '0';
         card.el.style.transform = 'scale3d(0.03, 0.03, 1)';
-        card.el.style.borderRadius = '999px';
         return;
       }
 
       // Asymmetric diagonal stretch-explode: one axis shoots fast while the other
       // snaps slightly behind, creating a sharp corner-to-corner explosion into view!
       const fastT = clamp((p - 0.02) / 0.56, 0, 1);
-      const trailT = clamp((p - 0.09) / 0.66, 0, 1);
+      const trailT = clamp((p - 0.08) / 0.66, 0, 1);
       const fastScale = lerp(0.03, 1, easeOutCubic(fastT));
       const trailScale = lerp(0.03, 1, easeOutSnap(trailT));
 
       const sx = card.leadX ? fastScale : trailScale;
       const sy = card.leadX ? trailScale : fastScale;
-
-      // Tiny dynamic radius morph from dot -> crisp rounded card
-      const radiusPx = lerp(48, card.isOuterPanel ? 16 : 12, easeOutCubic(clamp(p / 0.42, 0, 1)));
-      const opacity = clamp(p / 0.22, 0, 1);
+      const opacity = clamp(p / 0.24, 0, 1);
 
       card.el.style.opacity = opacity.toFixed(3);
       card.el.style.transform = `scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1)`;
-      card.el.style.borderRadius = `${radiusPx.toFixed(1)}px`;
     };
 
     // Runtime scroll & spring state
@@ -390,15 +408,15 @@ export default function MobileSwarmExperience({
         scrollProgressRef.current = scrollProgress;
       }
 
-      // Silky critically-damped springs for scroll position & backward 3D tilt
+      // Crisp, finger-glued scroll tracking + silky critically-damped backward 3D tilt
       const instVel = (rawScrollY - lastScrollY) / Math.max(0.008, dt);
       lastScrollY = rawScrollY;
-      scrollVelocity = lerp(scrollVelocity, instVel, 1 - Math.exp(-5.5 * dt));
+      scrollVelocity = lerp(scrollVelocity, instVel, 1 - Math.exp(-5.0 * dt));
 
-      const sSpring = stepSpring(smoothedScrollY, smoothedScrollVel, rawScrollY, 18, dt);
+      const sSpring = stepSpring(smoothedScrollY, smoothedScrollVel, rawScrollY, 28, dt);
       smoothedScrollY = sSpring.value;
       smoothedScrollVel = sSpring.velocity;
-      if (Math.abs(smoothedScrollY - rawScrollY) < 0.2 && Math.abs(smoothedScrollVel) < 4) {
+      if (Math.abs(smoothedScrollY - rawScrollY) < 0.15 && Math.abs(smoothedScrollVel) < 3) {
         smoothedScrollY = rawScrollY;
         smoothedScrollVel = 0;
       }
@@ -410,7 +428,7 @@ export default function MobileSwarmExperience({
         flat,
         isInputFocused
       );
-      const tSpring = stepSpring(currentTiltDeg, currentTiltVel, targetTiltDeg, 5.2, dt);
+      const tSpring = stepSpring(currentTiltDeg, currentTiltVel, targetTiltDeg, 4.8, dt);
       currentTiltDeg = Math.max(0, tSpring.value);
       currentTiltVel = tSpring.velocity;
       if (flat && currentTiltDeg < 0.04) {
@@ -418,7 +436,7 @@ export default function MobileSwarmExperience({
         currentTiltVel = 0;
       }
 
-      // Only write plane/strip transforms when changed (zero idle style recalcs)
+      // Only write plane/strip/grid transforms when changed (zero idle style recalcs)
       const qTilt = Math.round(currentTiltDeg * 100) / 100;
       if (qTilt !== lastAppliedTilt) {
         lastAppliedTilt = qTilt;
@@ -429,6 +447,11 @@ export default function MobileSwarmExperience({
       if (qScroll !== lastAppliedScroll) {
         lastAppliedScroll = qScroll;
         strip.style.transform = `translate3d(0, ${(-qScroll).toFixed(1)}px, 0)`;
+        if (grid) {
+          // Wrap the lightweight 36px blueprint grid seamlessly via GPU translate3d
+          const wrapY = -(qScroll % 36);
+          grid.style.transform = `translate3d(0, ${wrapY.toFixed(1)}px, 0)`;
+        }
       }
 
       if (topRailFill && !hasNativeScrollTimelineRef.current) {
@@ -439,8 +462,8 @@ export default function MobileSwarmExperience({
       const introProgress = reducedMotion ? 1 : clamp(0.04 + (introTime / 1.05) * 0.96, 0, 1);
       const nearBottomBoost = rawScrollY >= maxScroll - 48;
 
-      // Throttle ASCII text decode to ~18fps for crisp, low-overhead terminal feel
-      const shouldStepAscii = now - lastAsciiTime >= 55;
+      // Throttle ASCII text decode to ~15fps for crisp, low-overhead terminal feel
+      const shouldStepAscii = now - lastAsciiTime >= 66;
       if (shouldStepAscii) {
         lastAsciiTime = now;
         asciiTick += 1;
@@ -471,6 +494,56 @@ export default function MobileSwarmExperience({
           triggerMicroHaptic(lastHapticRef);
         } else if (zp < 0.30 && lockedZones.has(zone.index) && zone.index !== 0) {
           lockedZones.delete(zone.index);
+        }
+
+        // True 3D sticky-deck card stacking inside the tilted plane
+        if (flat || reducedMotion) {
+          if (zone.lastStackKey !== 'flat') {
+            zone.lastStackKey = 'flat';
+            resetZoneStyles(zone.el);
+          }
+          continue;
+        }
+
+        const nextZone = zones[z + 1];
+        const rawTopInVp = zone.rect.y - smoothedScrollY;
+        const isLast = !nextZone;
+
+        // Pin once zone scrolls past its pinTop (capped so it un-pins cleanly after next zone finishes covering)
+        let counterY = 0;
+        if (!isLast && rawTopInVp < zone.pinTop) {
+          const maxHold = Math.max(0, nextZone.rect.y - zone.rect.y + vpH * 0.35);
+          counterY = clamp(zone.pinTop - rawTopInVp, 0, maxHold);
+        }
+
+        // Smooth depth recession as the NEXT zone glides up over this pinned card
+        let cover = 0;
+        if (nextZone) {
+          const nextTopInVp = nextZone.rect.y - smoothedScrollY;
+          const coverStart = vpH * 0.96;
+          const coverEnd = Math.max(zone.pinTop + 20, vpH * 0.24);
+          cover = clamp((coverStart - nextTopInVp) / Math.max(140, coverStart - coverEnd), 0, 1);
+        }
+
+        const stackScale = lerp(1, 0.915, easeOutCubic(cover));
+        const stackOpacity = lerp(1, 0.56, easeOutCubic(cover));
+        const stackLift = lerp(0, -10, easeOutCubic(cover));
+
+        const qCounter = Math.round(counterY * 10) / 10;
+        const qScale = Math.round(stackScale * 1000) / 1000;
+        const qOp = Math.round(stackOpacity * 100) / 100;
+        const stackKey = `${qCounter}|${qScale}|${qOp}`;
+
+        if (zone.lastStackKey !== stackKey) {
+          zone.lastStackKey = stackKey;
+          if (qCounter === 0 && qScale === 1 && qOp === 1) {
+            resetZoneStyles(zone.el);
+          } else {
+            zone.el.style.transformOrigin = '50% 0%';
+            zone.el.style.willChange = 'transform, opacity';
+            zone.el.style.transform = `translate3d(0, ${(qCounter + stackLift).toFixed(1)}px, 0) scale3d(${qScale}, ${qScale}, 1)`;
+            zone.el.style.opacity = qOp.toFixed(2);
+          }
         }
       }
 
@@ -577,6 +650,11 @@ export default function MobileSwarmExperience({
           scrollTimelineAnim.cancel();
         } catch {}
       }
+      zones.forEach((z) => {
+        resetZoneStyles(z.el);
+        z.el.style.position = '';
+        z.el.style.zIndex = '';
+      });
       cards.forEach((c) => {
         resetCardStyles(c.el);
         restoreCardText(c);
@@ -609,7 +687,7 @@ export default function MobileSwarmExperience({
       {/* 3. Fixed 3D Perspective Stage holding the tilted scrolling page plane & CSS blueprint grid */}
       <div
         ref={stageRef}
-        className="fixed inset-0 z-10 overflow-hidden pointer-events-none"
+        className="mobile-swarm-stage fixed inset-0 z-10 overflow-hidden pointer-events-none"
         style={{
           perspective: `${PERSPECTIVE_PX}px`,
           perspectiveOrigin: `50% ${ORIGIN_Y_RATIO * 100}%`,
@@ -621,18 +699,21 @@ export default function MobileSwarmExperience({
           style={{
             transformOrigin: `50% ${ORIGIN_Y_RATIO * 100}%`,
             transformStyle: 'preserve-3d',
+            backfaceVisibility: 'hidden',
           }}
         >
-          {/* Pure GPU-composited receding grid tilting in 3D lockstep behind cards (zero Canvas cost) */}
+          {/* Compact GPU-wrapped 36px blueprint grid tilting in 3D lockstep (tiny VRAM footprint) */}
           <div
+            ref={gridRef}
             aria-hidden="true"
-            className="absolute -inset-x-24 -inset-y-[160vh] bg-facility-grid opacity-45 pointer-events-none"
+            className="absolute -inset-x-24 -top-24 -bottom-48 bg-facility-grid opacity-55 will-change-transform pointer-events-none"
+            style={{ backfaceVisibility: 'hidden' }}
           />
 
           <div
             ref={stripRef}
             className="relative w-full flex flex-col gap-12 px-2 pt-2 pb-36 will-change-transform pointer-events-auto"
-            style={{ touchAction: 'pan-y' }}
+            style={{ touchAction: 'pan-y', backfaceVisibility: 'hidden' }}
           >
             {renderZones({
               zoneIds: ZONE_DOM_IDS,
