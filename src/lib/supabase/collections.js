@@ -24,7 +24,13 @@ export const COLLECTION_NAMES = {
 };
 
 export const COLLECTION_CONFIG = {
-  events: { table: 'events', type: 'list', orderBy: 'created_at', ascending: false },
+  events: {
+    table: 'events',
+    type: 'list',
+    orderBy: 'created_at',
+    ascending: false,
+    imageBucket: process.env.SUPABASE_EVENT_BUCKET || process.env.SUPABASE_GALLERY_BUCKET || 'gallery-images',
+  },
   projects: { table: 'projects', type: 'list', orderBy: 'created_at', ascending: false },
   team: {
     table: 'team_members',
@@ -104,6 +110,11 @@ export function fromDb(collection, row) {
         status: row.status,
         prerequisites: row.prerequisites,
         coordinator: row.coordinator,
+        registrationEnabled: bool(row.registration_enabled),
+        registrationLimit:
+          typeof row.registration_limit === 'number' ? row.registration_limit : null,
+        registrationStart: row.registration_start || '',
+        registrationEnd: row.registration_end || '',
       };
     case 'projects':
       return {
@@ -195,13 +206,9 @@ export function fromDb(collection, row) {
         id: row.id,
         title: row.title,
         content: row.content,
-        date: row.date,
         expiresAt: row.expires_at,
-        urgency: row.urgency,
         actionText: row.action_text,
         actionLink: row.action_link,
-        featured: bool(row.featured),
-        status: row.status,
       };
     case 'blog':
       return {
@@ -235,6 +242,7 @@ export function fromDb(collection, row) {
         featured: bool(row.featured),
         image: row.image_url,
         imagePath: row.image_path,
+        images: arr(row.images),
       };
     default:
       return row;
@@ -264,6 +272,23 @@ export function toDb(collection, item, index = 0) {
         status: s(item.status, 'upcoming'),
         prerequisites: s(item.prerequisites),
         coordinator: s(item.coordinator),
+        ...(item.registrationEnabled !== undefined
+          ? { registration_enabled: bool(item.registrationEnabled) }
+          : {}),
+        ...(item.registrationLimit !== undefined
+          ? {
+              registration_limit:
+                item.registrationLimit === '' || item.registrationLimit == null
+                  ? null
+                  : Math.max(0, Number(item.registrationLimit) || 0),
+            }
+          : {}),
+        ...(item.registrationStart !== undefined
+          ? { registration_start: item.registrationStart || null }
+          : {}),
+        ...(item.registrationEnd !== undefined
+          ? { registration_end: item.registrationEnd || null }
+          : {}),
       };
     case 'projects':
       return {
@@ -349,13 +374,9 @@ export function toDb(collection, item, index = 0) {
         id,
         title: s(item.title),
         content: s(item.content),
-        date: s(item.date),
         expires_at: s(item.expiresAt),
-        urgency: s(item.urgency, 'normal'),
         action_text: s(item.actionText),
         action_link: s(item.actionLink),
-        featured: bool(item.featured),
-        status: s(item.status, 'active'),
       };
     case 'blog':
       return {
@@ -387,6 +408,7 @@ export function toDb(collection, item, index = 0) {
         featured: bool(item.featured),
         image_url: s(item.image || item.imageUrl),
         image_path: s(item.imagePath),
+        images: arr(item.images),
       };
     default:
       return item;

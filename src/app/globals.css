@@ -236,6 +236,97 @@ code, pre, kbd, samp {
   background: var(--accent-sage);
 }
 
+/* Smooth GPU-accelerated card reveal for See More pagination */
+@keyframes revealCard {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-reveal-card {
+  animation: revealCard 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Smooth Menu Bar Drawer & Morphing Hamburger Animations */
+@keyframes menuDrawerIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes menuItemSlide {
+  from {
+    opacity: 0;
+    transform: translate3d(-10px, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.menu-drawer-panel {
+  animation: menuDrawerIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top center;
+}
+
+.menu-drawer-item {
+  animation: menuItemSlide 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hamburger-icon {
+  position: relative;
+  width: 16px;
+  height: 12px;
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.hamburger-bar {
+  display: block;
+  width: 100%;
+  height: 1.75px;
+  border-radius: 999px;
+  background: currentColor;
+  transform-origin: center;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, width 0.22s ease;
+}
+
+.hamburger-icon.is-open .hamburger-bar:nth-child(1) {
+  transform: translateY(5.1px) rotate(45deg);
+}
+
+.hamburger-icon.is-open .hamburger-bar:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0);
+}
+
+.hamburger-icon.is-open .hamburger-bar:nth-child(3) {
+  transform: translateY(-5.1px) rotate(-45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-reveal-card,
+  .menu-drawer-panel,
+  .menu-drawer-item {
+    animation: none !important;
+  }
+  .hamburger-bar {
+    transition: none !important;
+  }
+}
+
 /* ============================================================== */
 /* ARCHITECTURAL SURFACES & SUBTLE GLASSMORPHISM                  */
 /* ============================================================== */
@@ -296,7 +387,6 @@ code, pre, kbd, samp {
               background-color 150ms ease,
               border-color 150ms ease,
               box-shadow 150ms ease;
-  will-change: transform;
 }
 .btn-tactile:hover {
   transform: translateY(-1px);
@@ -431,10 +521,18 @@ code, pre, kbd, samp {
   }
 }
 
-/* Global Viewport Overflow Guard for Mobile Responsiveness */
-html, body {
-  overflow-x: hidden;
+/* Global Viewport Overflow Guard & Mobile UX Defaults */
+html {
+  scroll-padding-top: 96px;
+}
+
+body {
+  overflow-x: clip;
   max-width: 100%;
+}
+
+button, a {
+  touch-action: manipulation;
 }
 
 /* ============================================================== */
@@ -461,22 +559,41 @@ html, body {
     -webkit-backdrop-filter: none !important;
   }
 
-  /* 3. Simplify deep box-shadows to reduce fragment pipeline pressure */
+  /* 3. Simplify deep box-shadows & drop-shadow filters to reduce GPU fillrate pressure */
   .solo-leveling-card,
   .solo-leveling-card-featured {
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65) !important;
   }
 
-  /* 4. Smooth native touch momentum */
+  /* 4. Native momentum scroll without sluggish smooth-scroll overrides on low-end CPUs */
   html {
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
     -webkit-overflow-scrolling: touch;
+  }
+
+  /* 5. Defer rendering of off-screen home sections on mobile */
+  main#main-content > div > section:not(#section-arrival) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 520px;
   }
 
   /* 6. Expand cards naturally on mobile so users can scroll and read all content */
   .safe-viewport-card {
     max-height: none !important;
     overflow-y: visible !important;
+  }
+
+  /* 7. Prevent iOS Safari auto-zoom on input focus */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="url"],
+  input[type="tel"],
+  input[type="number"],
+  select,
+  textarea {
+    font-size: max(16px, 1em);
   }
 }
 

@@ -3,8 +3,8 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { usePathname, useRouter } from 'next/navigation';
-import { Terminal, Menu, X } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { Terminal, ArrowUpRight } from 'lucide-react';
 import AudioToggle from './AudioToggle';
 import { audioManager } from '@/utils/audioManager';
 
@@ -29,7 +29,6 @@ export default function HUDNavbar({ onToggleTerminal, onPrefetchTerminal }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [navigatingId, setNavigatingId] = useState(null);
   const pathname = usePathname();
-  const router = useRouter();
 
   // Reset routing indicator on route completion
   React.useEffect(() => {
@@ -70,7 +69,7 @@ export default function HUDNavbar({ onToggleTerminal, onPrefetchTerminal }) {
 
   return (
     <header className="fixed top-4 left-0 right-0 z-50 flex justify-center px-4 pointer-events-none select-none font-sans">
-      <nav className="pointer-events-auto flex items-center justify-between gap-3 px-3.5 sm:px-5 py-2 rounded-xl bg-[#050C12]/60 backdrop-blur-[8px] border border-[rgba(255,255,255,0.10)] shadow-[0_8px_32px_rgba(0,0,0,0.25)] max-w-5xl w-full transition-all duration-200">
+      <nav className="relative z-50 pointer-events-auto flex items-center justify-between gap-3 px-3.5 sm:px-5 py-2 rounded-2xl bg-[#05070B]/90 backdrop-blur-xl border border-white/[0.14] shadow-[0_12px_40px_rgba(0,0,0,0.55)] max-w-5xl w-full transition-all duration-200">
         {/* Brand Node: Architectural Identification Pill */}
         <Link
           href="/"
@@ -113,7 +112,6 @@ export default function HUDNavbar({ onToggleTerminal, onPrefetchTerminal }) {
               <Link
                 key={link.id}
                 href={link.href}
-                prefetch={true}
                 onClick={(e) => handleLinkClick(e, link)}
                 className={`relative px-3 py-1 text-xs rounded-md transition-all cursor-pointer font-medium whitespace-nowrap btn-tactile ${
                   isNavigating || isActive
@@ -148,51 +146,62 @@ export default function HUDNavbar({ onToggleTerminal, onPrefetchTerminal }) {
           {/* Procedural Audio Ambience Toggle */}
           <AudioToggle />
 
-          {/* Mobile Hamburger Button */}
+          {/* Animated Morphing Hamburger Button */}
           <button
+            type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="lg:hidden p-1.5 rounded-lg bg-[#08121A]/70 border border-[rgba(255,255,255,0.10)] text-white hover:text-[#FFFFFF] transition-colors cursor-pointer btn-tactile"
+            className="lg:hidden w-9 h-9 flex items-center justify-center rounded-xl bg-[#05070B]/80 border border-white/[0.14] text-white hover:border-white/35 active:scale-95 transition-all duration-200 cursor-pointer"
             aria-label="Toggle navigation menu"
+            aria-expanded={mobileMenuOpen}
           >
-            {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            <span className={`hamburger-icon ${mobileMenuOpen ? 'is-open' : ''}`}>
+              <span className="hamburger-bar" />
+              <span className="hamburger-bar" />
+              <span className="hamburger-bar" />
+            </span>
           </button>
         </div>
       </nav>
 
-      {/* Mobile Drawer Menu */}
+      {/* Floating Rounded-Pill Stack Menu (Mobile / Tablet) */}
       {mobileMenuOpen && (
-        <div className="fixed inset-x-4 top-20 z-50 p-4 rounded-xl bg-[#050C12]/90 backdrop-blur-[12px] border border-[rgba(255,255,255,0.15)] shadow-2xl pointer-events-auto flex flex-col gap-1.5 animate-fade-in lg:hidden font-sans max-h-[calc(100vh-6rem)] overflow-y-auto">
-          <div className="flex items-center justify-between text-[10px] font-mono uppercase text-[#B8C7D4] px-2 py-1 mb-1 border-b border-[rgba(255,255,255,0.08)]">
-            <span>FACILITY DIRECTORY</span>
-            <span className="text-[#FFFFFF] font-bold">ROUTES</span>
-          </div>
-          {NAV_LINKS.map((link) => {
-            const isActive = getIsActive(link);
-            const isNavigating = navigatingId === link.id;
+        <div
+          onClick={() => setMobileMenuOpen(false)}
+          className="fixed inset-0 z-40 bg-black/[0.94] backdrop-blur-sm lg:hidden pointer-events-auto flex flex-col px-4 pt-24 pb-8 overflow-y-auto animate-fade-in"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation menu"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-[440px] mx-auto my-auto flex flex-col gap-3"
+          >
+            {NAV_LINKS.map((link, idx) => {
+              const isActive = getIsActive(link);
+              const isNavigating = navigatingId === link.id;
 
-            return (
-              <Link
-                key={link.id}
-                href={link.href}
-                prefetch={true}
-                onClick={(e) => handleLinkClick(e, link)}
-                className={`flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium text-left transition-all btn-tactile ${
-                  isNavigating || isActive
-                    ? 'bg-[rgba(255,255,255,0.08)] border border-[rgba(255,255,255,0.20)] text-[#FFFFFF] font-semibold shadow-[0_0_12px_rgba(255,255,255,0.08)]'
-                    : 'text-[#B8C7D4] hover:bg-white/[0.04] hover:text-white border border-transparent'
-                }`}
-              >
-                <span>{link.label}</span>
-                {isNavigating ? (
-                  <span className="text-[10px] font-mono text-white uppercase tracking-wider animate-pulse font-bold">
-                    ROUTING...
-                  </span>
-                ) : isActive ? (
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#FFFFFF] shadow-[0_0_6px_#FFFFFF]" />
-                ) : null}
-              </Link>
-            );
-          })}
+              return (
+                <Link
+                  key={link.id}
+                  href={link.href}
+                  style={{ animationDelay: `${idx * 35}ms` }}
+                  onClick={(e) => handleLinkClick(e, link)}
+                  className={`menu-drawer-item flex items-center justify-between px-7 py-4 rounded-[28px] font-display font-bold text-[22px] leading-tight tracking-tight transition-all duration-200 active:scale-[0.97] ${
+                    isNavigating || isActive
+                      ? 'bg-white text-black shadow-[0_12px_32px_rgba(255,255,255,0.18)]'
+                      : 'bg-black/40 hover:bg-white/[0.08] text-white border border-white/[0.14]'
+                  }`}
+                >
+                  <span>{link.label}</span>
+                  <ArrowUpRight
+                    className={`w-5 h-5 shrink-0 transition-transform ${
+                      isNavigating || isActive ? 'text-black' : 'text-white/55'
+                    }`}
+                  />
+                </Link>
+              );
+            })}
+          </div>
         </div>
       )}
     </header>

@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import dynamic from 'next/dynamic';
 import {
   ChevronLeft,
   ChevronRight,
@@ -23,7 +22,6 @@ const PROJECTION_MODES = [
   { key: 'FEATURED_PROJECTS', label: 'Projects' },
   { key: 'RESEARCH_UPDATES', label: 'Research' },
   { key: 'RECRUITMENT', label: 'Intake' },
-  { key: 'ANNOUNCEMENTS', label: 'Bulletins' },
 ];
 
 /**
@@ -76,7 +74,7 @@ export default function BdxHolographicProjector({
       case 'chamber':
       case 'entry':
       case 'hero':
-        setCurrentMode('ANNOUNCEMENTS');
+        setCurrentMode('EVENTS');
         setCurrentIndex(0);
         break;
       default:
@@ -114,7 +112,13 @@ export default function BdxHolographicProjector({
   }, []);
 
   return (
-    <div className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 select-none font-sans pointer-events-none">
+    <div
+      className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 select-none font-sans pointer-events-none"
+      style={{
+        paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+        paddingRight: 'env(safe-area-inset-right, 0px)',
+      }}
+    >
       <div className="relative flex flex-col items-end pointer-events-auto">
         {/* ============================================================== */}
         {/* 1. HOLOGRAPHIC PROJECTION INTERFACE SURFACE                     */}
@@ -158,11 +162,10 @@ export default function BdxHolographicProjector({
                   <button
                     key={m.key}
                     onClick={() => handleModeChange(m.key)}
-                    className={`px-2.5 py-1 rounded-md text-[10px] font-sans font-medium whitespace-nowrap transition-all cursor-pointer btn-tactile ${
-                      isActive
-                        ? 'bg-white/[0.08] border border-sage/40 text-sage font-semibold'
-                        : 'bg-transparent border border-transparent text-ivory/60 hover:text-ivory hover:bg-white/[0.03]'
-                    }`}
+                    className={`px-2.5 py-1 rounded-md text-[10px] font-sans font-medium whitespace-nowrap transition-all cursor-pointer btn-tactile ${isActive
+                      ? 'bg-white/[0.08] border border-sage/40 text-sage font-semibold'
+                      : 'bg-transparent border border-transparent text-ivory/60 hover:text-ivory hover:bg-white/[0.03]'
+                      }`}
                   >
                     {m.label}
                   </button>
@@ -267,11 +270,10 @@ export default function BdxHolographicProjector({
           {/* Hologram Launch Button / Status Pill */}
           <button
             onClick={toggleOpen}
-            className={`group flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0D1011]/90 backdrop-blur-md border transition-all cursor-pointer btn-tactile shadow-[0_4px_16px_rgba(0,0,0,0.4)] ${
-              isOpen && !isMinimized
-                ? 'border-white/50 text-white'
-                : 'border-white/[0.12] text-slate-200 hover:border-white/40 hover:text-white'
-            }`}
+            className={`group flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0D1011]/90 backdrop-blur-md border transition-all cursor-pointer btn-tactile shadow-[0_4px_16px_rgba(0,0,0,0.4)] ${isOpen && !isMinimized
+              ? 'border-white/50 text-white'
+              : 'border-white/[0.12] text-slate-200 hover:border-white/40 hover:text-white'
+              }`}
             aria-label="Toggle BDX-01 Hologram"
           >
             <div className="relative flex items-center justify-center">
@@ -304,7 +306,7 @@ export default function BdxHolographicProjector({
             <RobotFace
               size={44}
               variant={isOpen && !isMinimized ? 'friendly' : 'neutral'}
-              className="drop-shadow-[0_2px_8px_rgba(255,255,255,0.2)]"
+              className="md:drop-shadow-[0_2px_8px_rgba(255,255,255,0.2)]"
             />
           </div>
         </div>

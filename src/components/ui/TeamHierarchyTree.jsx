@@ -190,7 +190,7 @@ export default function TeamHierarchyTree({ photos: externalPhotos }) {
         {/* ================================================================ */}
         <section
           className="hierarchy-level relative z-10 mb-16 sm:mb-20"
-          data-depth="L1 // Leadership"
+          data-depth="L1 · Leadership"
         >
           {/* Level Header Tag */}
           <div className="level-tag flex justify-center mb-6 sm:mb-8">
@@ -232,7 +232,7 @@ export default function TeamHierarchyTree({ photos: externalPhotos }) {
         {/* ================================================================ */}
         <section
           className="hierarchy-level relative z-10 mb-20 sm:mb-24"
-          data-depth="L2 // Administration"
+          data-depth="L2 · Administration"
         >
           {/* Level Header Tag */}
           <div className="level-tag flex justify-center mb-8 sm:mb-10">
@@ -270,7 +270,7 @@ export default function TeamHierarchyTree({ photos: externalPhotos }) {
         {/* ================================================================ */}
         <section
           className="hierarchy-level relative z-10 mb-20 sm:mb-24"
-          data-depth="L3 // Core Heads"
+          data-depth="L3 · Core Heads"
         >
           {/* Level Header Tag */}
           <div className="level-tag flex justify-center mb-8 sm:mb-10">
@@ -309,7 +309,7 @@ export default function TeamHierarchyTree({ photos: externalPhotos }) {
         {/* ================================================================ */}
         <section
           className="hierarchy-level relative z-10"
-          data-depth="L4 // Sub-Heads & Coordinators"
+          data-depth="L4 · Sub-Heads & Coordinators"
         >
           {/* Level Header Tag */}
           <div className="level-tag flex justify-center mb-8 sm:mb-10">

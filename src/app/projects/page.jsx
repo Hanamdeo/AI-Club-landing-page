@@ -1,28 +1,32 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import Link from 'next/link';
 import {
-  Code,
   Github,
   ExternalLink,
   ChevronRight,
-  Layers,
   Search,
-  CheckCircle2,
-  Archive,
-  Wrench,
-  Sparkles,
 } from 'lucide-react';
 import { getAllProjects } from '@/lib/contentSelectors';
 import { audioManager } from '@/utils/audioManager';
 import RobotFace from '@/components/ui/RobotFace';
+
+const PAGE_SIZE = 6;
 
 export default function ProjectsPage() {
   const projects = getAllProjects();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTech, setSelectedTech] = useState('All');
   const [selectedState, setSelectedState] = useState('all'); // 'all' | 'published' | 'archived' | 'draft'
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [lastBatchStart, setLastBatchStart] = useState(0);
+  const gridRef = useRef(null);
+
+  const resetPaging = () => {
+    setLastBatchStart(0);
+    setVisibleCount(PAGE_SIZE);
+  };
 
   const allTechs = ['All', 'Rust', 'CUDA', 'WebGPU', 'PyTorch', 'vLLM', 'FastAPI'];
   const stateFilters = [
@@ -53,6 +57,8 @@ export default function ProjectsPage() {
 
     return matchesSearch && matchesTech;
   });
+  const visibleProjects = filteredProjects.slice(0, visibleCount);
+  const remainingProjects = filteredProjects.length - visibleProjects.length;
 
   return (
     <main className="relative min-h-screen bg-[#07090A] text-white font-manrope pt-24 sm:pt-28 pb-20 sm:pb-24 px-4 sm:px-8 md:px-12 lg:px-16 overflow-hidden">
@@ -101,6 +107,7 @@ export default function ProjectsPage() {
                     onClick={() => {
                       try { audioManager.playClick(); } catch {}
                       setSelectedTech(tech);
+                      resetPaging();
                     }}
                     className={`px-4 py-2 text-xs font-mono rounded-full transition-all cursor-pointer whitespace-nowrap ${
                       active
@@ -121,7 +128,10 @@ export default function ProjectsPage() {
                 type="text"
                 placeholder="Filter repositories..."
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  resetPaging();
+                }}
                 className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#0C1014] border border-white/10 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-white/30 transition-colors"
               />
             </div>
@@ -140,6 +150,7 @@ export default function ProjectsPage() {
                   onClick={() => {
                     try { audioManager.playClick(); } catch {}
                     setSelectedState(st.id);
+                    resetPaging();
                   }}
                   className={`px-3 py-1 text-[11px] font-mono rounded-lg transition-all cursor-pointer whitespace-nowrap ${
                     active
@@ -155,11 +166,16 @@ export default function ProjectsPage() {
         </div>
 
         {/* Projects Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-14">
-          {filteredProjects.map((proj, idx) => (
+        <div ref={gridRef} className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10 scroll-mt-28">
+          {visibleProjects.map((proj, idx) => {
+            const isNewCard = idx >= lastBatchStart && lastBatchStart > 0;
+            return (
             <div
               key={proj.id}
-              className="p-5 sm:p-7 rounded-2xl bg-[#0C1014]/90 border border-white/10 hover:border-white/25 transition-colors shadow-[0_4px_24px_rgba(0,0,0,0.4)] flex flex-col justify-between"
+              style={isNewCard ? { animationDelay: `${(idx - lastBatchStart) * 55}ms` } : undefined}
+              className={`p-5 sm:p-7 rounded-2xl bg-[#0C1014]/90 border border-white/10 hover:border-white/25 transition-colors shadow-[0_4px_24px_rgba(0,0,0,0.4)] flex flex-col justify-between ${
+                isNewCard ? 'animate-reveal-card' : ''
+              }`}
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-4">
@@ -260,8 +276,47 @@ export default function ProjectsPage() {
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
+
+        {/* Pagination Controls */}
+        {(remainingProjects > 0 || visibleCount > PAGE_SIZE) && (
+          <div className="flex flex-col items-center gap-3 mb-14">
+            <span className="text-[11px] font-sans text-[#A7B0C0]">
+              Showing {visibleProjects.length} of {filteredProjects.length} projects
+            </span>
+            <div className="flex items-center gap-3">
+              {remainingProjects > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    try { audioManager.playClick(); } catch {}
+                    setLastBatchStart(visibleCount);
+                    setVisibleCount((prev) => prev + PAGE_SIZE);
+                  }}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-black hover:bg-neutral-200 active:scale-[0.97] font-display font-bold text-xs uppercase tracking-wider transition-all duration-200 cursor-pointer shadow-[0_6px_18px_rgba(255,255,255,0.12)]"
+                >
+                  <span>See More ({Math.min(PAGE_SIZE, remainingProjects)})</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+              {visibleCount > PAGE_SIZE && remainingProjects === 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    try { audioManager.playClick(); } catch {}
+                    resetPaging();
+                    gridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] active:scale-[0.97] border border-white/[0.14] text-white text-xs font-sans font-medium transition-all duration-200 cursor-pointer"
+                >
+                  Show Less
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </main>
   );

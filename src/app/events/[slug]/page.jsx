@@ -13,7 +13,8 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { getPublicCollection } from '@/lib/supabase/contentRepository';
-import { isPast, formatEventDateRange } from '@/lib/dateUtils';
+import { formatEventDateRange } from '@/lib/dateUtils';
+import { getEventRegistrationState } from '@/lib/eventStatus';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,9 +29,16 @@ export default async function EventDetailPage({ params }) {
     notFound();
   }
 
-  const isEventConcluded = isPast(event.date, event.endDate);
-  const isRegistrationOpen =
-    event.registrationStatus === 'open' && !isEventConcluded && Boolean(event.registrationUrl);
+  const {
+    isConcluded: isEventConcluded,
+    isClosed: isRegistrationClosed,
+    isWaitlist: isRegistrationWaitlist,
+    isRegistrationOpen,
+    safeRegistrationUrl,
+    detailBadgeLabel,
+  } = getEventRegistrationState(event);
+  const useInternalRegistration = Boolean(event.registrationEnabled) && !isEventConcluded;
+  const eventSlug = event.slug || event.id;
   const dateDisplay = formatEventDateRange(event.date, event.endDate);
 
   return (
@@ -66,7 +74,18 @@ export default async function EventDetailPage({ params }) {
         </Link>
 
         {/* Header Hero Card */}
-        <div className="p-5 sm:p-8 md:p-10 rounded-3xl bg-[#0C1014]/90 border border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.4)] mb-8">
+        <div className="rounded-3xl bg-[#0C1014]/90 border border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.4)] mb-8 overflow-hidden">
+          {(event.featuredImage || event.imageUrl || event.image) && (
+            <div className="relative h-56 sm:h-72 md:h-96 w-full overflow-hidden bg-[#05070B] border-b border-white/10">
+              <img
+                src={event.featuredImage || event.imageUrl || event.image}
+                alt={event.title}
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0C1014] via-[#0C1014]/25 to-transparent pointer-events-none" />
+            </div>
+          )}
+          <div className="p-5 sm:p-8 md:p-10">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             {/* Category Badge: IBM Plex Mono */}
             <span className="events-mono-meta px-3 py-1 rounded-full bg-[#FFFFFF]/15 border border-[#FFFFFF]/35 text-white font-semibold">
@@ -84,11 +103,7 @@ export default async function EventDetailPage({ params }) {
               }`}
             >
               <span className="w-2 h-2 rounded-full bg-current animate-pulse" />
-              {isEventConcluded
-                ? 'OPERATION CONCLUDED'
-                : isRegistrationOpen
-                ? 'CLEARANCE OPEN // ACTIVE'
-                : 'SCHEDULED // INTAKE PENDING'}
+              {detailBadgeLabel}
             </span>
           </div>
 
@@ -127,6 +142,7 @@ export default async function EventDetailPage({ params }) {
                 <span className="text-white font-semibold truncate tracking-wide">{event.venue}</span>
               </div>
             </div>
+          </div>
           </div>
         </div>
 
@@ -173,9 +189,17 @@ export default async function EventDetailPage({ params }) {
                 {event.seats || 'Open Capacity'}
               </span>
 
-              {isRegistrationOpen && event.registrationUrl ? (
+              {useInternalRegistration ? (
+                <Link
+                  href={`/events/${eventSlug}/register`}
+                  className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#FFFFFF] to-[#E2E8F0] hover:brightness-95 text-black events-mono-btn transition-all shadow-[0_0_14px_rgba(255,255,255,0.4)] font-bold"
+                >
+                  <span>REGISTER NOW</span>
+                  <ChevronRight className="w-4 h-4 text-black" />
+                </Link>
+              ) : isRegistrationOpen && safeRegistrationUrl ? (
                 <a
-                  href={event.registrationUrl}
+                  href={safeRegistrationUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#FFFFFF] to-[#E2E8F0] hover:brightness-95 text-black events-mono-btn transition-all shadow-[0_0_14px_rgba(255,255,255,0.4)] font-bold"
@@ -185,7 +209,13 @@ export default async function EventDetailPage({ params }) {
                 </a>
               ) : (
                 <div className="w-full py-3 px-4 rounded-xl bg-white/[0.04] border border-white/10 text-xs font-mono text-slate-300">
-                  {isEventConcluded ? 'REGISTRATION CONCLUDED' : 'INTAKE DETAILS ANNOUNCING SOON'}
+                  {isEventConcluded
+                    ? 'REGISTRATION CONCLUDED'
+                    : isRegistrationClosed
+                    ? 'REGISTRATION CLOSED'
+                    : isRegistrationWaitlist
+                    ? 'WAITLIST ONLY'
+                    : 'INTAKE DETAILS ANNOUNCING SOON'}
                 </div>
               )}
             </div>

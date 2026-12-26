@@ -144,7 +144,7 @@ export default function StartupIntro({ onComplete }) {
         { threshold: 45, text: 'FORMING SYNAPTIC WEIGHTS [LAYER 1]...' },
         { threshold: 72, text: 'DEEP TENSOR PROPAGATION [LAYER 2]...' },
         { threshold: 92, text: 'NEURAL CONVERGENCE REACHED...' },
-        { threshold: 100, text: 'NETWORK SYNCHRONIZED // ACCESS GRANTED' },
+        { threshold: 100, text: 'SYSTEM READY' },
       ];
 
       // Initial visual states
@@ -324,7 +324,7 @@ export default function StartupIntro({ onComplete }) {
       >
         <div className="flex items-center gap-2.5 font-mono text-[11px] text-[#CBD5E1] tracking-widest uppercase">
           <span className="w-2 h-2 rounded-full bg-[#FFFFFF] animate-pulse shadow-[0_0_8px_#FFFFFF]" />
-          <span>NEURAL NETWORK BOOT // FACILITY CORE</span>
+          <span>AI CLUB FACILITY</span>
         </div>
 
         <button
@@ -341,7 +341,7 @@ export default function StartupIntro({ onComplete }) {
         className="absolute bottom-0 left-0 w-full h-1/2 bg-[#0A0E10] border-t border-white/[0.08] z-10 flex items-end justify-between p-6 sm:p-8"
       >
         <div className="font-mono text-[10px] text-slate-500 uppercase tracking-widest hidden sm:block">
-          MADHAV INSTITUTE OF TECHNOLOGY & SCIENCE // AI CLUB
+          MADHAV INSTITUTE OF TECHNOLOGY &amp; SCIENCE · AI CLUB
         </div>
         <div className="font-mono text-[10px] text-slate-500 uppercase tracking-widest">
           SYSTEM: NEURAL FABRIC v2.4

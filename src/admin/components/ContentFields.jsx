@@ -3,10 +3,12 @@
 import { Plus, X } from 'lucide-react';
 import ArticleBodyEditor from './ArticleBodyEditor';
 import ImageUploader from './ImageUploader';
+import MultiImageUploader from './MultiImageUploader';
 import TagListInput from './TagListInput';
 import { blankShape, humanize, updateAtPath } from '../lib/helpers';
 
 const IMAGE_FIELD_FOR_SECTION = {
+  events: { key: 'featuredImage', label: 'Event Banner Image' },
   gallery: { key: 'image', label: 'Gallery Photo' },
   discussions: { key: 'imageUrl', label: 'GD Cover Image' },
   team: { key: 'imageUrl', label: 'Profile Photo' },
@@ -25,10 +27,29 @@ export default function ContentFields({
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
 
   const isRoot = path.length === 0;
-  const imgSpec = isRoot && imageBucket ? IMAGE_FIELD_FOR_SECTION[section] : null;
+  const isGalleryRoot = isRoot && section === 'gallery' && Boolean(imageBucket);
+  const imgSpec = !isGalleryRoot && isRoot && imageBucket ? IMAGE_FIELD_FOR_SECTION[section] : null;
 
   return (
     <div className="admin-form-fields">
+      {isGalleryRoot && (
+        <MultiImageUploader
+          label="Event Gallery Photos"
+          bucket={imageBucket}
+          recordId={value.id || value.eventSlug || 'gallery'}
+          images={Array.isArray(value.images) ? value.images : []}
+          featureUrl={value.image || ''}
+          onChange={({ images: nextImages, featureUrl, featurePath }) => {
+            onChange({
+              ...value,
+              images: nextImages,
+              image: featureUrl,
+              imagePath: featurePath,
+            });
+          }}
+        />
+      )}
+
       {imgSpec && (
         <ImageUploader
           label={imgSpec.label}
@@ -54,7 +75,21 @@ export default function ContentFields({
       )}
 
       {Object.entries(value)
-        .filter(([key]) => !['id', 'imagePath', 'sortOrder', 'updatedAt', '_isNew'].includes(key))
+        .filter(([key]) => {
+          const hidden = ['id', 'imagePath', 'sortOrder', 'updatedAt', '_isNew', 'statusCode'];
+          if (isRoot && section === 'gallery') {
+            hidden.push('images', 'image');
+          }
+          if (isRoot && section === 'events') {
+            hidden.push(
+              'registrationEnabled',
+              'registrationLimit',
+              'registrationStart',
+              'registrationEnd'
+            );
+          }
+          return !hidden.includes(key);
+        })
         .map(([key, child]) => {
           const nextPath = [...path, key];
           const label = humanize(key);
@@ -184,13 +219,14 @@ export default function ContentFields({
           const isDate = /^(date|endDate|publishDate|publishedDate|expiresAt)$/i.test(key);
           const isLink = /url|github|linkedin|website|image/i.test(key);
           const isEmail = /email/i.test(key);
-          const isStatus = /^(status|statusCode|registrationStatus)$/i.test(key);
+          const isStatus = /^(status|registrationStatus)$/i.test(key);
           const stringValue = child == null ? '' : String(child);
-          const options = isStatus
-            ? [
-                ...new Set(
-                  [
-                    stringValue,
+          const statusPresets =
+            key === 'registrationStatus'
+              ? ['open', 'closed', 'waitlist']
+              : section === 'events' && key === 'status'
+                ? ['upcoming', 'open', 'past', 'cancelled', 'closed']
+                : [
                     'draft',
                     'published',
                     'archived',
@@ -201,9 +237,9 @@ export default function ContentFields({
                     'open',
                     'closed',
                     'waitlist',
-                  ].filter(Boolean)
-                ),
-              ]
+                  ];
+          const options = isStatus
+            ? [...new Set([stringValue, ...statusPresets].filter(Boolean))]
             : [];
 
           return (
@@ -251,14 +287,18 @@ export default function ContentFields({
                         [key],
                         typeof child === 'number'
                           ? Number(event.target.value)
-                          : event.target.value
+                          : key === 'registrationUrl'
+                            ? event.target.value.trim()
+                            : event.target.value
                       )
                     )
                   }
                   placeholder={
                     key === 'slug'
                       ? 'Leave blank to create from the title'
-                      : `Enter ${label.toLowerCase()}`
+                      : key === 'registrationUrl'
+                        ? 'https://forms.gle/...'
+                        : `Enter ${label.toLowerCase()}`
                   }
                 />
               )}

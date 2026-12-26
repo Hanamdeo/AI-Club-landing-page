@@ -16,9 +16,17 @@ const ServerBladeModal = dynamic(() => import('@/components/ui/ServerBladeModal'
 const MobileSwarmExperience = dynamic(() => import('@/components/mobile/MobileSwarmExperience'), {
   ssr: false,
 });
+const AnnouncementsPopup = dynamic(() => import('@/components/ui/AnnouncementsPopup'), {
+  ssr: false,
+});
 
 import ServerSideNav from '@/components/ui/ServerSideNav';
-import BdxHolographicProjector from '@/components/ui/BdxHolographicProjector';
+const BdxHolographicProjector = dynamic(
+  () => import('@/components/ui/BdxHolographicProjector'),
+  { ssr: false }
+);
+import { useLiveContent } from '@/components/providers/ContentProvider';
+import { getActiveAnnouncements } from '@/lib/contentSelectors';
 
 // 6 PROGRESSIVE DEPTH ZONES (Zone 1 stays eager for immediate first paint; Zones 2-6 chunked)
 import Zone1Hero from '@/components/ui/zones/Zone1Hero';
@@ -42,16 +50,24 @@ let hasGlobalIntroPlayed = false;
 function checkWebGLSupport() {
   if (typeof window === 'undefined') return false;
 
-  // Never run heavy WebGL on automated bots, headless crawlers, or Lighthouse
-  if (
-    typeof navigator !== 'undefined' &&
-    (navigator.webdriver ||
+  // Never run heavy WebGL on automated bots, headless crawlers, Lighthouse, Data Saver, or ultra-low-end hardware
+  if (typeof navigator !== 'undefined') {
+    if (
+      navigator.webdriver ||
       /Lighthouse|PageSpeed|HeadlessChrome|Chrome-Lighthouse|Googlebot/i.test(navigator.userAgent) ||
       (typeof window !== 'undefined' &&
         window.matchMedia &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches))
-  ) {
-    return false;
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    ) {
+      return false;
+    }
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (conn?.saveData || conn?.effectiveType === '2g' || conn?.effectiveType === 'slow-2g') {
+      return false;
+    }
+    if ((navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2)) {
+      return false;
+    }
   }
 
   try {
@@ -120,6 +136,20 @@ export default function Home() {
 
   // Modal State
   const [isRackModalOpen, setIsRackModalOpen] = useState(false);
+  const [isAnnouncementsOpen, setIsAnnouncementsOpen] = useState(false);
+  const hasShownAnnouncementsRef = useRef(false);
+
+  // Subscribe to live content updates and resolve active (non-expired) announcements
+  useLiveContent();
+  const activeAnnouncements = getActiveAnnouncements();
+
+  useEffect(() => {
+    if (!mounted || isIntro || hasShownAnnouncementsRef.current) return;
+    if (activeAnnouncements.length > 0) {
+      hasShownAnnouncementsRef.current = true;
+      setIsAnnouncementsOpen(true);
+    }
+  }, [mounted, isIntro, activeAnnouncements.length]);
 
   const scrollTrackRef = useRef(null);
   const lenisRef = useRef(null);
@@ -162,7 +192,8 @@ export default function Home() {
     if (!isMobile && !hasGlobalIntroPlayed && !isBot) {
       setIsIntro(true);
     }
-    const canRunWebGL = checkWebGLSupport();
+    // Skip creating a throwaway WebGL context on mobile devices (saves 50-300ms + GPU VRAM)
+    const canRunWebGL = isMobile ? false : checkWebGLSupport();
     setHasWebGL(canRunWebGL);
     setMounted(true);
 
@@ -383,23 +414,25 @@ export default function Home() {
         </div>
       )}
 
-      {/* 2. Interactive Data Server Facility Navigation Rail */}
-      <div
-        className={`transition-opacity duration-700 ${
-          isIntro ? 'opacity-0 pointer-events-none' : 'opacity-100'
-        }`}
-      >
-        <ServerSideNav
-          activeNavId={activeSection}
-          scrollProgressRef={scrollProgressRef}
-          onNavigateToSection={handleNavigateToSection}
-          onToggleTerminal={() => {
-            if (typeof window !== 'undefined') {
-              window.dispatchEvent(new CustomEvent('toggle-terminal'));
-            }
-          }}
-        />
-      </div>
+      {/* 2. Interactive Data Server Facility Navigation Rail (Desktop only) */}
+      {!isMobileDevice && (
+        <div
+          className={`transition-opacity duration-700 ${
+            isIntro ? 'opacity-0 pointer-events-none' : 'opacity-100'
+          }`}
+        >
+          <ServerSideNav
+            activeNavId={activeSection}
+            scrollProgressRef={scrollProgressRef}
+            onNavigateToSection={handleNavigateToSection}
+            onToggleTerminal={() => {
+              if (typeof window !== 'undefined') {
+                window.dispatchEvent(new CustomEvent('toggle-terminal'));
+              }
+            }}
+          />
+        </div>
+      )}
 
       {/* 3. Interactive BDX-01 Autonomous Holographic Projector (Persistent) */}
       <div
@@ -418,6 +451,15 @@ export default function Home() {
         <ServerBladeModal
           isOpen={isRackModalOpen}
           onClose={() => setIsRackModalOpen(false)}
+        />
+      )}
+
+      {/* Facility Announcements Popup */}
+      {isAnnouncementsOpen && (
+        <AnnouncementsPopup
+          isOpen={isAnnouncementsOpen}
+          onClose={() => setIsAnnouncementsOpen(false)}
+          announcements={activeAnnouncements}
         />
       )}
 
@@ -461,23 +503,23 @@ export default function Home() {
         />
       ) : (
         <div className="fixed inset-0 pointer-events-none z-10 overflow-hidden">
-          {/* ZONE 01: ENTRY ZONE (Robot RIGHT -> Card docked & slides in from LEFT) */}
+          {/* ZONE 01: ENTRY ZONE (Robot RIGHT -> Card projects out from RIGHT) */}
           <div
-            className={`w-full h-full absolute inset-0 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] transform pointer-events-none ${
+            className={`w-full h-full absolute inset-0 origin-right transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] transform pointer-events-none ${
               activeZoneIndex === 0
                 ? 'opacity-100 translate-x-0 scale-100 visible'
-                : 'opacity-0 -translate-x-24 scale-[0.98] invisible pointer-events-none'
+                : 'opacity-0 translate-x-12 scale-[0.86] invisible pointer-events-none'
             }`}
           >
             <Zone1Hero onExploreClick={() => handleNavigateToZone(1)} />
           </div>
 
-          {/* ZONE 02: FEATURED ZONE (Robot LEFT -> Card docked & slides in from RIGHT) */}
+          {/* ZONE 02: FEATURED ZONE (Robot LEFT -> Card projects out from LEFT beam) */}
           <div
-            className={`w-full h-full absolute inset-0 flex items-center justify-end p-4 sm:p-6 lg:pr-10 xl:pr-14 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] transform ${
+            className={`w-full h-full absolute inset-0 origin-left flex items-center justify-end p-4 sm:p-6 lg:pr-10 xl:pr-14 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] transform ${
               activeZoneIndex === 1
                 ? 'opacity-100 translate-x-0 scale-100 visible'
-                : 'opacity-0 translate-x-24 scale-[0.98] invisible pointer-events-none'
+                : 'opacity-0 -translate-x-12 scale-[0.86] invisible pointer-events-none'
             }`}
           >
             <div className="w-full md:w-[68%] lg:w-[56%] xl:w-[52%] max-w-[740px]">
@@ -485,12 +527,12 @@ export default function Home() {
             </div>
           </div>
 
-          {/* ZONE 03: COMMUNITY ZONE (Robot RIGHT -> Card docked & slides in from LEFT) */}
+          {/* ZONE 03: COMMUNITY ZONE (Robot RIGHT -> Card projects out from RIGHT beam) */}
           <div
-            className={`w-full h-full absolute inset-0 flex items-center justify-start p-4 sm:p-6 lg:pl-16 xl:pl-20 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] transform ${
+            className={`w-full h-full absolute inset-0 origin-right flex items-center justify-start p-4 sm:p-6 lg:pl-16 xl:pl-20 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] transform ${
               activeZoneIndex === 2
                 ? 'opacity-100 translate-x-0 scale-100 visible'
-                : 'opacity-0 -translate-x-24 scale-[0.98] invisible pointer-events-none'
+                : 'opacity-0 translate-x-12 scale-[0.86] invisible pointer-events-none'
             }`}
           >
             <div className="w-full md:w-[68%] lg:w-[56%] xl:w-[52%] max-w-[740px]">
@@ -498,12 +540,12 @@ export default function Home() {
             </div>
           </div>
 
-          {/* ZONE 04: RESEARCH ZONE (Robot LEFT -> Card docked & slides in from RIGHT) */}
+          {/* ZONE 04: RESEARCH ZONE (Robot LEFT -> Card projects out from LEFT beam) */}
           <div
-            className={`w-full h-full absolute inset-0 flex items-center justify-end p-4 sm:p-6 lg:pr-10 xl:pr-14 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] transform ${
+            className={`w-full h-full absolute inset-0 origin-left flex items-center justify-end p-4 sm:p-6 lg:pr-10 xl:pr-14 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] transform ${
               activeZoneIndex === 3
                 ? 'opacity-100 translate-x-0 scale-100 visible'
-                : 'opacity-0 translate-x-24 scale-[0.98] invisible pointer-events-none'
+                : 'opacity-0 -translate-x-12 scale-[0.86] invisible pointer-events-none'
             }`}
           >
             <div className="w-full md:w-[68%] lg:w-[56%] xl:w-[52%] max-w-[740px]">
@@ -511,12 +553,12 @@ export default function Home() {
             </div>
           </div>
 
-          {/* ZONE 05: PROJECTS ZONE (Robot RIGHT -> Card docked & slides in from LEFT) */}
+          {/* ZONE 05: PROJECTS ZONE (Robot RIGHT -> Card projects out from RIGHT beam) */}
           <div
-            className={`w-full h-full absolute inset-0 flex items-center justify-start p-4 sm:p-6 lg:pl-16 xl:pl-20 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] transform ${
+            className={`w-full h-full absolute inset-0 origin-right flex items-center justify-start p-4 sm:p-6 lg:pl-16 xl:pl-20 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] transform ${
               activeZoneIndex === 4
                 ? 'opacity-100 translate-x-0 scale-100 visible'
-                : 'opacity-0 -translate-x-24 scale-[0.98] invisible pointer-events-none'
+                : 'opacity-0 translate-x-12 scale-[0.86] invisible pointer-events-none'
             }`}
           >
             <div className="w-full md:w-[68%] lg:w-[56%] xl:w-[52%] max-w-[740px]">
@@ -524,12 +566,12 @@ export default function Home() {
             </div>
           </div>
 
-          {/* ZONE 06: DISCOVERY / EXIT ZONE (Robot LEFT -> Card docked & slides in from RIGHT) */}
+          {/* ZONE 06: DISCOVERY / EXIT ZONE (Robot LEFT -> Card projects out from LEFT beam) */}
           <div
-            className={`w-full h-full absolute inset-0 flex items-center justify-end p-4 sm:p-6 lg:pr-10 xl:pr-14 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] transform ${
+            className={`w-full h-full absolute inset-0 origin-left flex items-center justify-end p-4 sm:p-6 lg:pr-10 xl:pr-14 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] transform ${
               activeZoneIndex === 5
                 ? 'opacity-100 translate-x-0 scale-100 visible'
-                : 'opacity-0 translate-x-24 scale-[0.98] invisible pointer-events-none'
+                : 'opacity-0 -translate-x-12 scale-[0.86] invisible pointer-events-none'
             }`}
           >
             <div className="w-full md:w-[68%] lg:w-[56%] xl:w-[52%] max-w-[740px]">

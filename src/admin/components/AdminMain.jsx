@@ -1,15 +1,15 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import {
   ArrowLeft,
   Check,
   ChevronRight,
   LogOut,
   Plus,
+  QrCode,
   RotateCcw,
   Search,
-  ShieldCheck,
   Star,
   Trash2,
   X,
@@ -43,17 +43,22 @@ export default function AdminMain({
   onConfirmDelete,
   onDiscardChanges,
   onSaveRecord,
+  onOpenRegistration,
   renderFields,
 }) {
   const sectionTitle = sectionNames[section] || 'Content';
   const listRef = useRef(null);
   const editorRef = useRef(null);
-  const featuredCount = isSingleton
-    ? 0
-    : entries.filter((item) => Boolean(item?.featured)).length;
+  const [mobilePane, setMobilePane] = useState('list');
+  const supportsFeatured = !isSingleton && section !== 'announcements';
+  const featuredCount = supportsFeatured
+    ? entries.filter((item) => Boolean(item?.featured)).length
+    : 0;
+  const selectedItem = isSingleton ? entries[0] : entries[selected];
 
   function handlePickEntry(index) {
     onSelectEntry(index);
+    setMobilePane('editor');
     if (typeof window !== 'undefined' && window.innerWidth <= 920 && editorRef.current) {
       window.setTimeout(() => {
         editorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -71,10 +76,6 @@ export default function AdminMain({
           {isDirty && <span className="admin-dirty-pill">UNSAVED</span>}
         </div>
         <div className="admin-top-actions">
-          <span className="admin-local-pill" title={userEmail || 'Connected to Supabase'}>
-            <span className="admin-live-dot" />
-            SUPABASE LIVE
-          </span>
           <button type="button" className="admin-logout" onClick={onSignOut}>
             <LogOut size={14} /> Sign out
           </button>
@@ -106,23 +107,41 @@ export default function AdminMain({
                 <span className="active">
                   {entries.length} {entries.length === 1 ? 'RECORD' : 'RECORDS'}
                 </span>
-                {!isSingleton ? (
+                {supportsFeatured ? (
                   <span>{featuredCount} FEATURED</span>
-                ) : (
+                ) : isSingleton ? (
                   <span>{isDirty ? 'MODIFIED' : 'SYNCED'}</span>
-                )}
+                ) : null}
               </div>
             </div>
           </div>
 
           <div className="admin-divider" />
 
-          <div className="admin-workspace-meta">
-            <span>SUPABASE POSTGRES · REAL-TIME SYNC &amp; STORAGE</span>
-            <span>{isSingleton ? 'SINGLE PROFILE RECORD' : 'FEATURED ITEMS APPEAR ON FACILITY PAGE'}</span>
-          </div>
+          {!isSingleton && (
+            <div className="admin-mobile-pane-tabs" role="tablist" aria-label="Workspace view">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mobilePane === 'list'}
+                className={mobilePane === 'list' ? 'active' : ''}
+                onClick={() => setMobilePane('list')}
+              >
+                Items ({entries.length})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mobilePane === 'editor'}
+                className={mobilePane === 'editor' ? 'active' : ''}
+                onClick={() => setMobilePane('editor')}
+              >
+                Edit{isDirty ? ' *' : ''}
+              </button>
+            </div>
+          )}
 
-          <div className="admin-workspace">
+          <div className={`admin-workspace ${!isSingleton ? `mobile-pane-${mobilePane}` : 'mobile-pane-editor'}`}>
             <section className="admin-list-panel" ref={listRef}>
               <div className="admin-panel-heading">
                 <div>
@@ -157,7 +176,7 @@ export default function AdminMain({
                 )}
               </label>
 
-              {!isSingleton && (
+              {supportsFeatured && (
                 <div className="admin-filter-chips" role="tablist" aria-label="Filter by featured">
                   {[
                     ['all', `All (${entries.length})`],
@@ -181,7 +200,7 @@ export default function AdminMain({
                   visibleEntries.map(({ item, index }) => {
                     const { badge, sub } = metaForItem(item);
                     const isSelected = selected === index;
-                    const isFeatured = Boolean(item?.featured);
+                    const isFeatured = supportsFeatured && Boolean(item?.featured);
                     return (
                       <div
                         key={item?.id || item?.slug || index}
@@ -209,7 +228,7 @@ export default function AdminMain({
                           </span>
                           <ChevronRight size={14} className="admin-item-chevron" />
                         </button>
-                        {!isSingleton && (
+                        {supportsFeatured && (
                           <button
                             type="button"
                             className={`admin-star-btn ${isFeatured ? 'active' : ''}`}
@@ -266,7 +285,10 @@ export default function AdminMain({
                     <button
                       type="button"
                       className="admin-back-to-list"
-                      onClick={() => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                      onClick={() => {
+                        setMobilePane('list');
+                        listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }}
                     >
                       <ArrowLeft size={12} /> List
                     </button>
@@ -276,6 +298,16 @@ export default function AdminMain({
                   <h2>{selectedLabel}</h2>
                 </div>
                 <div className="admin-editor-tools">
+                  {section === 'events' && !isSingleton && selectedItem && !selectedItem._isNew && onOpenRegistration && (
+                    <button
+                      type="button"
+                      className="admin-secondary-button"
+                      onClick={() => onOpenRegistration(selectedItem)}
+                      title="Open dynamic form builder, QR code, and participants"
+                    >
+                      <QrCode size={13} /> Registration &amp; QR
+                    </button>
+                  )}
                   {isDirty && (
                     <button
                       type="button"
@@ -311,10 +343,11 @@ export default function AdminMain({
               </div>
 
               <div className="admin-editor-footer">
-                <span className={isDirty ? 'dirty' : ''}>
-                  <ShieldCheck size={14} />
-                  {isDirty ? 'You have unsaved changes' : 'Synced with Supabase Postgres'}
-                </span>
+                {isDirty ? (
+                  <span className="dirty">You have unsaved changes</span>
+                ) : (
+                  <span />
+                )}
                 <div className="admin-editor-footer-actions">
                   <kbd className="admin-kbd">Ctrl+S</kbd>
                   <button
@@ -329,17 +362,6 @@ export default function AdminMain({
                 </div>
               </div>
             </section>
-          </div>
-
-          <div className="admin-bottom-note">
-            <div className="admin-note-icon">
-              <ShieldCheck size={16} />
-            </div>
-            <div>
-              <strong>SUPABASE PROTECTED WORKSPACE</strong>
-              <span>Signed in as {userEmail || 'admin'} · Changes sync to Postgres &amp; Storage.</span>
-            </div>
-            <span className="admin-note-lock">RLS ENABLED</span>
           </div>
         </div>
       </div>
